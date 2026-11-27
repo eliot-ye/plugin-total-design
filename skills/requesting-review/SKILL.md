@@ -197,7 +197,7 @@ review 对象不是代码，是 proposal 的**方案整体**——分系统切�
 1. 当前 agent 环境自带 code review 工具 → 优先调用，把上方 review 对象与深度档位作为范围输入。**Impact plan 预处理**：若工具支持从 diff 生成结构化探索计划（如按 changed files + 高风险符号 + 生命周期/契约节点渲染 review plan），先取该计划作为 reviewer 的探索入口，把无依赖的 `read_file` / `grep` / `ast_grep` 调用并发发出；否则直接从 diff 起。**可选透传参数**：若工具支持按语言/文件模式注入领域规则目录（`rules_dir` 类）与轮次/时长上限（`max_rounds` / `max_duration` 类），把 tier 分层的强度上限作为范围输入传入——这些是工具原生能力，本 skill 不内置规则内容。
 2. 工具 review 失败（不可用 / 报错 / 超时）或环境无 review 工具 → LLM 人工 review：按第 1 节维度、第 2 节分级、第 3 节报告格式执行（报告标题用 change 名）。**逐 finding 复验**：报告中的每个 finding 在进报告前须对照代码逐条实证——重新打开对应文件与行，确认问题**真实存在于被改代码本身**（不是既有旧代码、不是无关兄弟路径），且**触发条件可由 diff 与周边代码推出**（不必已发生，但须能说出「在什么条件下发生什么失败」）；指不出对应行区间或说不出触发条件的候选 → 剔除，不进报告。不得凭实施记忆直接写入——实施者自审场景下记忆性误报率最高，复验是兜底路径的独立性补偿
 
-**深度档位**：以 `td-apply` 步骤 6.3 持有的 change-scope 为准（change-scope 判据与 proposal review 同源，见第 5 节；scope-medium / scope-large 按全部任务 `风险` 最高档；scope-small 保底抽查）。
+**深度档位**：以 `td-apply` 步骤 6.3 持有的 change-scope 为准（change-scope 判据与 proposal review 同源，判据见 `td-propose` 步骤 7；scope-medium / scope-large 按全部任务 `风险` 最高档（tasks 全无 `风险` 字段时按第 1 节 medium 处理）；scope-small 保底抽查）。
 
 **critical 阻塞**：沿用第 4 节——修复后重跑 `verification-before-completion`（修复使既有验证证据失效，见其「之前测过」条），重跑通过且无 critical，change 才算 done。
 

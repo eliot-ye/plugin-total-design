@@ -233,7 +233,7 @@ openspec status --change "<name>" --json
 
 ### 7. 方案 review（proposal 定型后）
 
-**判读 change-scope**（本 review 的强度收口，与 tier 正交。**change-scope 判据以本表为准**——与其它位置的 change-scope 表述冲突时，以本表为准）：单分系统 + 无四类变更点（定义见 `td-apply/references/change-point-classes.md`）+ 净修改面 ≤10 文件 → `scope-small`；跨 2 分系统 / 命中 1 类变更点 / 净修改面 >10 文件 → `scope-medium`；跨 3+ 分系统 / 命中 2+ 类变更点 / 触碰 ①③ 类高危变更点 / 含"偏离既有架构" → `scope-large`。取最高。
+**判读 change-scope**（本 review 的强度收口，与 tier 正交。**change-scope 判据以本表为准**——与其它位置的 change-scope 表述冲突时，以本表为准）：单分系统 + 无四类变更点（定义见 `td-apply/references/change-point-classes.md`）+ 净修改面 ≤10 文件（**净修改面 = 本 change 净改动的源文件数：新增 + 修改 − 删除，排除测试/文档/配置类生成文件**）→ `scope-small`；跨 2 分系统（**计数 = proposal 影响评估的受影响分系统数，与 `change-point-classes.md` 触发条件口径一致**）/ 命中 1 类变更点 / 净修改面 >10 文件 → `scope-medium`；跨 3+ 分系统 / 命中 2+ 类变更点 / 触碰 ①③ 类高危变更点 / 含"偏离既有架构" → `scope-large`。取最高。
 
 **按 change-scope 分流**：`scope-small` → 跳过完整方案 review，只做一行自检："本 change 是否引入新的分系统切分或偏离既有架构？"——无 → **把"跳过方案 review：无实质新架构决策（scope-small）"记录到 proposal.md 的"系统工程影响评估"节末尾**（`td-apply` 步骤 4 复核时读该落点，确认此前已做过自检），直接进步骤 8；有 → 按下方完整流程走。`scope-medium` / `scope-large` → 完整流程：
 

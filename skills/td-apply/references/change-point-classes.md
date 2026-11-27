@@ -1,6 +1,6 @@
 # 四类变更点（caller impact）
 
-四类变更点与 caller impact 触发条件的单一事实源（其他位置的表述与本文件冲突时，以本文件为准）。命中触发条件即进入 caller impact 三层防护：propose 侧的变更点预判标注（前馈层）、apply 侧的 caller 实测（实时层）、方案 review 清单的校验（校验层）。
+四类变更点与 caller impact 触发条件的单一事实源（其他位置的表述与本文件冲突时，以本文件为准）。命中触发条件即进入 caller impact 三层防护：前馈层（propose 侧变更点预判标注，触发即必填）+ 实时层（apply 侧 caller 实测，**其执行强度按 tier 分层**——tier-large 硬闸门 / tier-medium 信号触发 / tier-small 提醒，见 `td-apply` 步骤 4）+ 校验层（方案 review 校验，scope-large 查 D 节）。
 
 ## 触发条件
 
