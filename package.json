@@ -23,6 +23,17 @@
     "type": "git",
     "url": "https://atomgit.com/eliot-ye/plugin-total-design"
   },
+  "files": [
+    "skills/",
+    "commands/",
+    "hooks/",
+    "extensions/dsh/",
+    "extensions/pi-agent/index.ts",
+    ".claude-plugin/plugin.json",
+    "plugin.json",
+    "docs/user/",
+    "README.md"
+  ],
   "pi": {
     "skills": [
       "./skills"
