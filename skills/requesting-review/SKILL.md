@@ -13,7 +13,7 @@ user-invocable: true
 ## 触发时机
 
 - **`td-propose` 完成后、`td-apply` 动手前（方案 review）**——proposal 刚定型，进入实施前先检查方案整体（分系统切分、设计决策、需求对齐、预期行为模型、取舍可逆性、caller impact 完备性），此时改架构成本最低。change-scope 分层强度由第 5 节持有，判读落点在 `td-propose` 步骤 7（scope-small 降为一行自检，不入本 review）
-- `executing-plans` 的 checkpoint 时机（含每完成一个关键链任务——关键链任务完成 → 触发 checkpoint（`executing-plans` 步骤 1）→ checkpoint 时做本 review；不是独立于 checkpoint 的触发点）
+- `executing-plans` 的 checkpoint 时机（含每完成一个关键链任务——关键链任务完成 → 触发 checkpoint（`executing-plans` 步骤 1）→ checkpoint 时做本 review；不是独立于 checkpoint 的触发点。**checkpoint 内务通道里本 review 默认静默完成**——只有判出 critical 才升级为真必停显式打断（见 `executing-plans` 步骤 1.2），无 critical 静默落账不打断用户）
 - **`td-apply` 步骤 6.3 的 change 级收尾**——两层验证（change-level + 系统级）全绿后、change 判 done 前（触发条件与 change-scope 分层强度见该步骤，执行语义见本 skill 第 6 节）
 - 用户显式要求 review
 

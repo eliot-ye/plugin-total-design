@@ -87,7 +87,7 @@ argument-hint: <change-name>
 
 **复杂场景按需委托 `executing-plans`**：以下任一条件命中时，在基本执行循环的对应位置触发 `executing-plans` 的 checkpoint / 失败处理能力——td-apply 仍是执行主体，`executing-plans` 提供管理层能力（checkpoint 调度 + 失败处理回路），不接管基本执行循环：
 
-- **关键链 checkpoint**：完成一个关键链任务时 → 触发 `executing-plans` 的 checkpoint
+- **关键链 checkpoint**：完成一个关键链任务时 → 触发 `executing-plans` 的 checkpoint。**默认静默过门**（内务 review/audit/记账静默完成），只在命中真必停（`human-in-loop` 必停基线 / 四类值得问 / checkpoint review 判出 critical）时才打断用户——执行语义见 `executing-plans` 的「工作方式」节 1.1 / 1.2 / 1.3
 - **任务执行失败**：触发 `executing-plans` 的失败处理
 - **current-change audit**（tier-medium）：每个关键链任务完成时随 checkpoint 触发，见步骤 6.4
 
