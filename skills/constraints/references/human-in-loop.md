@@ -87,5 +87,5 @@ Ruling: <决定> — <为什么> — <错了的代价>
 ## 与其他 skill 的关系
 
 - 与 `delay-decision` 配合：可逆决策延迟，但延迟期内触及不可逆点时，本文件触发
-- 与 `brooks-law` 配合：用户考虑"加人手"时，brooks-law 提醒，本文件要求用户显式确认
+- 与 `brooks-law` 配合：用户考虑"扩大并行"时，brooks-law 提醒，本文件要求用户显式确认
 - 与 `wip-limit` 配合：用户想并行硬解超过 wip-limit 上限的 change 时，wip-limit 硬阻塞，本文件在 override 流程里要求用户显式确认风险（第 6 类）。

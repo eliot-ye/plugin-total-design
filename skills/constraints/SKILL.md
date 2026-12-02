@@ -23,7 +23,7 @@ user-invocable: false
 
 | 触发场景 | 子约束 | references 文件 | 服务主基调 |
 |---|---|---|---|
-| 加人手前 / 协调成本 / 并行多 subagent 加速 | `brooks-law` | `references/brooks-law.md` | 第 1 条（系统工程） |
+| 扩大并行前 / 协调成本 / 并行多 subagent 加速 | `brooks-law` | `references/brooks-law.md` | 第 1 条（系统工程） |
 | 关键链识别 / project buffer 保护 / 隐性 buffer 压缩 | `critical-buffer` | `references/critical-buffer.md` | 第 1、2 条 |
 | 可逆决策延迟 / 分层决策 / 层次观 | `delay-decision` | `references/delay-decision.md` | 第 3 条 |
 | 何时停下等用户 / 必停场景 / 强度叠加 | `human-in-loop` | `references/human-in-loop.md` | 第 2、3 条 |
