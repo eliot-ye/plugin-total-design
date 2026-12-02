@@ -70,6 +70,10 @@ checkpoint 格式（真必停时使用）：
 2. root cause 在 plan 之外 → 停下来问用户
 3. 不"硬刚"——失败次数阈值分两个层面、各自持有：**同一任务失败 2 次 → 触发 `systematic-debugging`（阈值归该 skill 的「触发时机」节）；3 次 → 反思 plan（回到 checkpoint 询问用户，阈值归本节）**
 
+### 3. 多智能体编排（apply 执行期的 subagent 派发）
+
+用户要求"并行多开 subagent / 多个 agent 一起干" / tasks.md 出现显式"并行"标注的任务组时，读 `references/multi-agent-orchestration.md` 执行编排——该文件回答"哪些任务可派给 subagent、派发时给什么、结果怎么合并回 artifact"。它**不新增停车判定**：是否停下等用户仍走 `constraints` 的 `references/human-in-loop.md`；是否允许扩大并行仍先过 `constraints` 的 `references/brooks-law.md`（该文件答"要不要并行"，编排文件答"怎么并行"，两者串联）。派发强度按 `field-assessment` 表 1 的 brooks-law 行取值（表 1 见 `field-assessment/references/strength-matrix.md`）。subagent 承担的是**实施**（分系统工程师），与 `requesting-review` 的 subagent 承担**隔离评审**不混用——实施产出仍要回主上下文过隔离闸门，见该文件「与 `requesting-review` 的职责边界」节。
+
 ## 常见合理化
 
 | 合理化（agent 对自己说的话） | 现实 |
