@@ -186,7 +186,7 @@ review 对象不是代码，是 proposal 的**方案整体**——分系统切�
 
 ### 6. change 级收尾 review
 
-`td-apply` 完成判定链的最后阶段：先全绿拿验证证据（6.1 + 6.2），再对整体做 review。触发条件与 change-scope 分层强度由 `td-apply` 步骤 6.3 持有，本节只定义执行语义。
+`td-apply` 完成判定链的最后阶段：先全绿拿验证证据（6.1 + 6.2），再对整体做 review。触发条件与 change-scope 分层强度由 `td-apply` 步骤 6.3 持有（该步骤读 proposal.md 影响评估节的 `change-scope:` 锚点行取当前档位，见 `td-propose` 步骤 7 的锚点行约定），本节只定义执行语义。
 
 **与 checkpoint review 的分工**：checkpoint review（第 1–4 节）是任务粒度的增量检查；本节是 change 级的整体检查——跨任务接口衔接、模块拼装后的整体 Spec compliance。每个任务各自绿，拼起来仍可能失调（接口对不上、风格两套、边界互相踩）。
 

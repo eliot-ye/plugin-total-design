@@ -237,6 +237,12 @@ openspec status --change "<name>" --json
 
 **按 change-scope 分流**：`scope-small` → 跳过完整方案 review，只做一行自检："本 change 是否引入新的分系统切分或偏离既有架构？"——无 → **把"跳过方案 review：无实质新架构决策（scope-small）"记录到 proposal.md 的"系统工程影响评估"节末尾**（`td-apply` 步骤 4 复核时读该落点，确认此前已做过自检），直接进步骤 8；有 → 按下方完整流程走。`scope-medium` / `scope-large` → 完整流程：
 
+**落 scope 机械锚点行（C2）**：无论走自检还是完整 review，判读出 change-scope 后，在 proposal.md 的"系统工程影响评估"节末尾落一行机械可检锚点：
+```
+change-scope: scope-small   # 或 scope-medium / scope-large
+```
+**锚点行是本步骤判据的落盘投影，不是第二判据源**——判据单一事实源仍是本步骤上方那张判读表，下游读到锚点行与本表冲突时以重判（本表）为准。下游 `td-apply` 步骤 6.3 收尾 review、`td-archive` 步骤 2 读此锚点行取当前 scope 档位；change-scope 升级时（`td-apply` 步骤 4 实测发现超 scope）由该步骤更新锚点行，**任何 change-scope 都不得无锚点行**（缺锚点行 → 下游视为未判读，按保守档 `scope-large` 处理）。
+
 所有 artifact 创建完成后，**进入实施前先做方案 review**。
 
 调 `requesting-review` 的方案 review（见该 skill 第 5 节），review 对象是 proposal 的**方案整体**——分系统切分与设计决策（高内聚/低耦合）+ 需求对齐 + 预期行为模型质量 + 设计取舍可逆性 + caller impact 完备性，检查清单见该 skill 的 `references/proposal-review-checklist.md`（按 change-scope 查对应节）。
