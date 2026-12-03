@@ -170,14 +170,15 @@ openspec instructions <artifact-id> --change "<name>" --json
 
 - **proposal.md 必填：tier-large 总体设计文档**
 
-若 `$_TD_TIER == tier-large`，proposal 里必须附"总体设计文档"，4 个必填字段：
+若 `$_TD_TIER == tier-large`，proposal 里必须附"总体设计文档"，5 个必填字段：
 
 1. 这个改动在系统层次里的位置
 2. 影响的所有分系统
 3. 与最近 archive 的 change 的关系
 4. 是否触发跨分系统协调
+5. 术语表：本 change 引入的新领域概念，逐个给标准名 + 需避免的同义词；无新概念时写"沿用既有术语，无新增"（字段定义见 `field-assessment` 的 `references/tier-large.md`「总体设计文档必填」第 5 项）
 
-（字段定义的单一事实源见 `field-assessment` 的 `references/tier-large.md`「总体设计文档必填」节）
+（前 4 字段定义的单一事实源见 `field-assessment` 的 `references/tier-large.md`「总体设计文档必填」节）
 
 没这份文档，proposal 不算 apply-ready。
 
@@ -221,7 +222,7 @@ specs 被 `skip_specs: true` 跳过（6.a 纯重构逃生阀命中）时**不产
 
 unmapped scenario → 回 6.b 补 scenario 的测试意图，或在账本里显式标 `N/A` 并给机械校验项。缺账本（且 specs 未被跳过）→ 不算 apply-ready。
 
-tier 分层：tier-small 仅当 `applyRequires` 含 `specs` **且**含可执行测试面时强制，否则跳过并在账本头注明理由；tier-medium / tier-large 强制。三向闭合的 task 侧核对在 tier-small 降级为提醒（不阻塞），scenario 侧与断言强度三判据仍强制（分层口径见 `references/scenario-test-map-template.md`「tier 分层」节）。
+tier 分层：tier-small 仅当 `applyRequires` 含 `specs` **且**含可执行测试面时强制，否则跳过并在账本头注明理由；tier-medium / tier-large 强制。三向闭合的 task 侧核对在 tier-small 降级为提醒（不阻塞），scenario 侧与断言强度三判据仍强制（分层口径见 `references/scenario-test-map-template.md`「tier 分层」节）。**tier-large 追加需求条目侧核对**（每个需求条目至少被一行覆盖，孤儿判 blocking defect）——判据与账本格式见 `references/scenario-test-map-template.md`「需求条目侧核对（tier-large 追加）」节。
 
 **6.d 循环判定**：
 
