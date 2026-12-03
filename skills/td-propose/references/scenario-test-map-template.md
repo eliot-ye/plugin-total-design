@@ -37,9 +37,11 @@
 
 三判据任一不过 → 该行不得标 🟢，回改测试补强断言，或经 `td-apply` 步骤 6.1 判为 blocking defect。
 
+**时序区分（propose 期 vs apply 期套同一组判据，校验对象不同）**：propose 期（`td-propose` 步骤 6.c）测试多半尚未实现（状态 🔴），此时校验的是**测试意图是否承接场景承诺**——写进账本的测试意图若只能推出弱断言（如只测"调用成功"）→ 回 6.b 改测试意图，不等实现后再改；apply 期（`td-apply` 步骤 6.1）对**已实现**的测试复验同一组三判据，判其真实断言是否承接承诺。
+
 ### 三向闭合（spec ↔ task ↔ test 双向无孤儿）
 
-账本与 tasks.md 的 `覆盖 scenario` 字段（见 `writing-plans/references/task-template.md`「必填字段模板」节）构成双向闭合，两侧孤儿都是 blocking defect：
+账本与 tasks.md 的 `覆盖 scenario` 字段（见 `writing-plans/references/task-template.md`「必填字段模板」节）构成双向闭合，两侧孤儿都是 blocking defect（tier 分层例外见下方「tier 分层」表——tier-small 的 task 侧孤儿降级为提醒）：
 
 - **scenario 侧无孤儿**：账本每行的 `实现 task` 列必须非空（`N/A` 状态行除外——无可执行测试面的 scenario 可无 task 承载，但须在 `实现 task` 列标 `—` 并在等价机械校验项里说明理由）；每个 scenario 至少被一个 task 声明覆盖。
 - **task 侧无孤儿**：tasks.md 里每条声明了 `覆盖 scenario` 的 task，其列出的每个 scenario 名必须能在账本 Scenario 列逐字找到；task 实现了某 scenario 却没在账本登记 → 孤儿 task，回 `td-propose` 步骤 6.c 补账本行。
