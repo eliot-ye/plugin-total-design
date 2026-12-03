@@ -46,6 +46,8 @@
 
 同一场景可由多个 task 实现（`实现 task` 列多值），同一 task 可覆盖多个 scenario（`覆盖 scenario` 字段多值）——多对多关系，双向都要闭合。
 
+**需求条目侧核对（tier-large 追加，非默认）**：tier-large 的账本追加一层——账本 `Requirement` 列的每个需求条目至少被一行覆盖（需求条目是 requirements 级承诺，区别于 scenario 级）。需求条目侧孤儿（某需求条目没有任何 scenario 映射到它）在 tier-large 判为 blocking defect；tier-small / tier-medium 不追加本层（scenario 侧闭合已足够）。tier 分层表见本文件「tier 分层」节。
+
 ### 机械校验（产出账本时逐行做，任一不过即回改，不得带病交付）
 
 1. **路径存在性**：账本内每个测试文件路径必须实际存在（逐一核对文件系统，不得凭记忆转写路径）
@@ -62,4 +64,4 @@
 |---|---|
 | `tier-small` | 仅当 `applyRequires` 含 `specs` **且**含可执行测试面时强制；否则跳过并在账本头注明理由（`applyRequires` 不含 `specs` 或 specs 全部为纯文档 / 配置类无可执行测试面）。三向闭合的 task 侧核对在 tier-small 降级为提醒（不阻塞），scenario 侧与断言强度三判据仍强制 |
 | `tier-medium` | 强制（同上条件），三向闭合双向核对 + 断言强度三判据全强制；`N/A` 条目在复盘里汇总说明数量与理由 |
-| `tier-large` | 强制，三向闭合双向核对 + 断言强度三判据全强制；`N/A` 条目须在 archive 复盘里逐条说明等价机械校验，不允许静默 |
+| `tier-large` | 强制，三向闭合双向核对 + 断言强度三判据全强制；**追加需求条目侧核对**（每个 `Requirement` 列需求条目至少被一行覆盖，孤儿判 blocking defect）；`N/A` 条目须在 archive 复盘里逐条说明等价机械校验，不允许静默 |

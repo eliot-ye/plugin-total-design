@@ -40,7 +40,7 @@ argument-hint: <change-name>
 
 - **change 完整性**：artifact 是否齐全？proposal 是否有"系统工程影响评估"节？没有 → 不算 apply-ready，停下来问用户。"预期行为模型"字段缺失时**不阻塞**，降级提示："proposal 缺'预期行为模型'字段（旧 change 兼容），apply 时以步骤 6.2 实际行为验证为准；新 change 应回 `/td-propose` 步骤 6.c 补填。"
 - **tier-large 总体设计文档必填**：若 `$_TD_TIER == tier-large`，检查 proposal 是否附了"总体设计文档"（见 `field-assessment` 的 `references/tier-large.md`「总体设计文档必填」节）。没这份文档 → **阻塞 apply**，提示用户回 `/td-propose` 补文档。
-- **caller impact 分析节必填**（按 change-scope，不按 tier）：若 change 命中 caller impact 触发条件（条件与四类变更点定义见 `references/change-point-classes.md`，命中即 change-scope 为 medium/large），检查 proposal 是否附了「caller impact 分析」节（变更点类别标注 + 高危标记，见 `td-propose` 步骤 6.c）。**不加 tier 前置**——tier-small 项目里的大 change 照样要填，否则 propose 阶段的方案 review 查「caller impact 完备性」时对的是一个本可不填的节。缺项 → **不算 apply-ready**，提示用户回 `/td-propose` 步骤 6.c 补节。后续步骤 4 实测子节不再重复此检查。
+- **caller impact 分析节必填**（按 change-scope，不按 tier）：若 change 命中 caller impact 触发条件（条件与四类变更点定义见 `references/change-point-classes.md`，命中即 change-scope 为 medium/large），检查 proposal 是否附了「caller impact 分析」节（变更点类别标注 + 高危标记，见 `td-propose` 步骤 6.c）。**不加 tier 前置**——tier-small 项目里的大 change 照样要填，否则 propose 阶段的方案 review（scope-large 的 D 节「caller impact 完备性」）查的是一个本可不填的节。缺项 → **不算 apply-ready**，提示用户回 `/td-propose` 步骤 6.c 补节。后续步骤 4 实测子节不再重复此检查。
 - **`constraints` 的 `references/wip-limit.md`（硬阻塞 + override，补拦）**：当前活跃 change 数已达上限？（apply 一个已达上限意味着 propose 阶段的 WIP 硬阻塞被 override 穿透，或 propose 阶段漏拦）。已达 → **阻塞本步骤，不执行步骤 3**，执行 `constraints` 的 `references/wip-limit.md` 的「硬约束 + override 机制」节（权威在该文件；override 通过后继续步骤 3）。
 - **`constraints` 的 `references/critical-buffer.md`**：tasks.md 是否已标注关键链 + project buffer（比例按表 1 当前 tier 行；表 1 见 `field-assessment/references/strength-matrix.md`）？没有 → 触发 `writing-plans` 补上（关键链标注应在 propose 阶段完成，这里只补漏）。
 - **scenario→test 覆盖账本必填 + 三向闭合完整性**：若 change 的 `applyRequires` 含 `specs` artifact **且 specs 未被 `skip_specs` 跳过**（`td-propose` 步骤 6.a 纯重构逃生阀；跳过时 `.openspec.yaml` 顶层有 `skip_specs: true`，无 spec delta 也无账本可查），检查 proposal 是否附了 scenario→test 覆盖账本（见 `td-propose/references/scenario-test-map-template.md`），且账本 **scenario ↔ task ↔ test 三向闭合**——逐项核对：① 无 unmapped scenario（每个 spec scenario 至少一行）；② 账本 `实现 task` 列引用的 task 编号在 tasks.md 里存在，且 tasks.md 里声明 `覆盖 scenario` 的 task 反向能在账本找到（双向无孤儿，判据见账本模板「三向闭合」节）。缺账本、有 unmapped scenario 未标 `N/A`、或任一侧孤儿 → **不算 apply-ready**，提示用户回 `/td-propose` 步骤 6.c 补账本。specs 被跳过 → 本项整体跳过，不索要账本。tier-small 仅在 `applyRequires` 含 `specs`、未被跳过、且含可执行测试面时检查（task 侧孤儿在 tier-small 降级为提醒，不阻塞）。
@@ -57,7 +57,7 @@ argument-hint: <change-name>
 
 ### 4. 方案 review 复核 + caller impact 实测 + 触发行为层
 
-**进入任务实施前，复核方案 review 结论**：`td-propose` 步骤 7 已完成方案 review 且无 critical 才放行 apply——本步骤只复核：proposal / design 在 propose 之后是否被改过？**未改动 → 沿用步骤 7 结论，继续执行下方「Caller Impact 实测」子节**；**有改动 → 重判 change-scope（判据见 `requesting-review` 第 5 节）并重新触发该 skill 的方案 review**（对照 proposal 的"系统工程影响评估"节与 design.md，按 change-scope 查 `references/proposal-review-checklist.md` 对应节——分系统切分 / 设计决策 / 需求对齐 / 预期行为模型质量 / 设计取舍可逆性 / caller impact 完备性）。**架构级 critical 未修复 → 阻塞 apply**，提示用户回 `/td-propose` 步骤 6 改 proposal 再重新 review。
+**进入任务实施前，复核方案 review 结论**：`td-propose` 步骤 7 已完成方案 review 且无 critical 才放行 apply——本步骤只复核：proposal / design 在 propose 之后是否被改过？**未改动 → 沿用步骤 7 结论，继续执行下方「Caller Impact 实测」子节**；**有改动 → 重判 change-scope（判据见 `td-propose` 步骤 7）并重新触发该 skill 的方案 review**（对照 proposal 的"系统工程影响评估"节与 design.md，按 change-scope 查 `references/proposal-review-checklist.md` 对应节——分系统切分 / 设计决策 / 需求对齐 / 预期行为模型质量 / 设计取舍可逆性 / caller impact 完备性）。**架构级 critical 未修复 → 阻塞 apply**，提示用户回 `/td-propose` 步骤 6 改 proposal 再重新 review。
 
 #### Caller Impact 实测（任务实施前的闸门）
 
@@ -69,7 +69,17 @@ argument-hint: <change-name>
 2. 逐 caller 确认兼容（签名匹配 / 返回值未被消费 / 装配点已接 / 语义不变），记录确认结论。
 3. 实测发现 proposal 未标注的 caller，或与已知 caller 的预判结论冲突 → 补做兼容确认，或经步骤 5 的 apply 全局必停通道上报「超出当前 change scope」——不得静默跳过。
 
-**tier 分层**（本层是实测层，预判标注见 `td-propose` 步骤 6.c 的 caller impact 分析节）：tier-large = 硬闸门（无条件实测；caller 清单 + 逐 caller 结论未产出，不进入任务实施）；tier-medium = 信号触发（满足任一信号则强制实测：变更点命中四类变更点任一类 / proposal 对某已知 caller 标注"需适配" / 方案 review 对 caller 影响提出疑问；纯内部实现细节且无信号 → 可跳过并在 tasks.md 记录理由）；tier-small = 提醒（默认跳过）。caller 清单与结论记录到 tasks.md（对应任务的验证证据或单独附注）。
+#### scope 升级回路（实测发现超 scope 时，C1）
+
+实测发现 proposal 未标注的 caller 且命中 `references/change-point-classes.md` 的更高档触发条件（触碰 ①③ 类高危变更点 / 跨分系统数超出原判 / 含"偏离既有架构"）→ **不得静默沿用原 scope 档位**，按以下四步执行：
+
+1. **重判 change-scope**：判据见 `td-propose` 步骤 7（单一事实源），按当前实测到的真实影响面重新判读。
+2. **升级则更新锚点行**：proposal.md 影响评估节的 `change-scope:` 锚点行改写为新档位（锚点行是判据的投影，投影更新 ≠ 引入第二判据源）。
+3. **留 `Ruling:` 记账**：为什么升级、命中哪条更高档触发条件、升级前后档位变化——记在 tasks.md 对应任务验证证据附注（`Ruling:` 形态见 `constraints` 的 `references/human-in-loop.md`）。
+4. **重触发对应新 scope 档位的方案 review**：调 `requesting-review` 的方案 review（§5），按新 scope 查 `references/proposal-review-checklist.md` 对应节（scope-large 查 A–D 全量，scope-medium 查内聚/耦合/A/B）；**升级触发 review 判出 critical → 阻塞实施**，按 `requesting-review` 的 Verdict 分级语义处理。
+5. **触发既有验证证据重跑**：scope 升级扩了影响面，升级前的既有验证（change-level / 跨分系统边界）按 `verification-before-completion` 的「之前测过」条视为失效，重跑受影响边界的验证，全绿才继续实施。
+
+**tier 分层**（本层是实测层，预判标注见 `td-propose` 步骤 6.c 的 caller impact 分析节）：tier-large = 硬闸门（无条件实测；caller 清单 + 逐 caller 结论未产出，不进入任务实施）；tier-medium = 信号触发（满足任一信号则强制实测：变更点命中四类变更点任一类 / proposal 对某已知 caller 标注"需适配" / 方案 review 对 caller 影响提出疑问；纯内部实现细节且无信号 → 可跳过并在 tasks.md 记录理由）；tier-small = 提醒（默认跳过）。caller 清单与结论记录到 tasks.md（对应任务的验证证据或单独附注）。**注意**：tier-small 项目里若实测真发现了超 scope 的未标注 caller，仍走本节升级回路——**tier 门控制"要不要主动实测"，不控制"实测发现问题时怎么办"**（后者是 change-scope 轴，与 tier 正交）。
 
 方案 review 与 caller impact 实测均通过后，按 `tasks.md` 的任务序列实施。
 
@@ -87,7 +97,7 @@ argument-hint: <change-name>
 
 **复杂场景按需委托 `executing-plans`**：以下任一条件命中时，在基本执行循环的对应位置触发 `executing-plans` 的 checkpoint / 失败处理能力——td-apply 仍是执行主体，`executing-plans` 提供管理层能力（checkpoint 调度 + 失败处理回路），不接管基本执行循环：
 
-- **关键链 checkpoint**：完成一个关键链任务时 → 触发 `executing-plans` 的 checkpoint
+- **关键链 checkpoint**：完成一个关键链任务时 → 触发 `executing-plans` 的 checkpoint。**默认静默过门**（内务 review/audit/记账静默完成），只在命中真必停（`human-in-loop` 必停基线 / 四类值得问 / checkpoint review 判出 critical）时才打断用户——执行语义见 `executing-plans` 的「工作方式」节 1.1 / 1.2 / 1.3
 - **任务执行失败**：触发 `executing-plans` 的失败处理
 - **current-change audit**（tier-medium）：每个关键链任务完成时随 checkpoint 触发，见步骤 6.4
 
@@ -107,7 +117,7 @@ argument-hint: <change-name>
 
 本步骤触发 **apply 全局粒度**的工程管理约束：
 
-- `constraints` 的 `references/brooks-law.md`：用户在 apply 期间想加人手 / 并行 subagent 加速时
+- `constraints` 的 `references/brooks-law.md`：用户在 apply 期间想扩大并行 / 多 subagent 加速时
 - `constraints` 的 `references/delay-decision.md`：apply 期间遇到顶层架构层次的可逆决策时（与任务粒度的"实现细节可逆决策"不重叠）
 - `constraints` 的 `references/human-in-loop.md`：apply 期间遇到"超出当前 change scope 的影响"等 apply 全局必停场景时（任务粒度的 checkpoint 必停由 executing-plans 负责）。步骤 6.2 边界验证失败时的"root cause 在 plan 之外 → 停下来问用户"也走本类 apply 全局必停通道。
 
@@ -152,7 +162,7 @@ change-level 验证通过后，对照 `proposal.md` 的"系统工程影响评估
 
 #### 6.3 change 级收尾 code review（硬步骤）
 
-两层验证（6.1 + 6.2）全部通过后，对本 change 的全部新增 / 修改代码做一次 change 级收尾 review——review 是完成判定链的最后阶段：先全绿拿验证证据，再对整体做 review。**执行语义由 `requesting-review` 的「change 级收尾 review」节承载**（review 对象、工具优先 / LLM 兜底的执行方式、与 checkpoint review 的分工在那里），本步骤只定义触发条件与 change-scope 分层强度（与 proposal review 的 change-scope 口径对齐，不按 tier——tier-small 项目里的大 change 收尾不能只保底抽查）：
+两层验证（6.1 + 6.2）全部通过后，对本 change 的全部新增 / 修改代码做一次 change 级收尾 review——review 是完成判定链的最后阶段：先全绿拿验证证据，再对整体做 review。**执行语义由 `requesting-review` 的「change 级收尾 review」节承载**（review 对象、工具优先 / LLM 兜底的执行方式、与 checkpoint review 的分工在那里），本步骤只定义触发条件与 change-scope 分层强度（与 proposal review 的 change-scope 口径对齐，不按 tier——tier-small 项目里的大 change 收尾不能只保底抽查）。**change-scope 档位读 proposal.md 影响评估节的 `change-scope:` 锚点行**（不是会话记忆——跨 compaction 后锚点行是唯一可靠读点；该锚点行在 `td-apply` 步骤 4 实测可能已被 scope 升级回路更新，读当前值）：
 
 - `scope-small`：保底抽查——只查 Spec compliance + 安全红线。小 change 可能全程轮不到 checkpoint review，收尾是它唯一的 review 机会，不整体跳过
 - `scope-medium` / `scope-large`：review 深度按 tasks.md 全部任务 `风险` 字段的最高档取

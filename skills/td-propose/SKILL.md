@@ -170,14 +170,15 @@ openspec instructions <artifact-id> --change "<name>" --json
 
 - **proposal.md 必填：tier-large 总体设计文档**
 
-若 `$_TD_TIER == tier-large`，proposal 里必须附"总体设计文档"，4 个必填字段：
+若 `$_TD_TIER == tier-large`，proposal 里必须附"总体设计文档"，5 个必填字段：
 
 1. 这个改动在系统层次里的位置
 2. 影响的所有分系统
 3. 与最近 archive 的 change 的关系
 4. 是否触发跨分系统协调
+5. 术语表：本 change 引入的新领域概念，逐个给标准名 + 需避免的同义词；无新概念时写"沿用既有术语，无新增"（字段定义见 `field-assessment` 的 `references/tier-large.md`「总体设计文档必填」第 5 项）
 
-（字段定义的单一事实源见 `field-assessment` 的 `references/tier-large.md`「总体设计文档必填」节）
+（前 4 字段定义的单一事实源见 `field-assessment` 的 `references/tier-large.md`「总体设计文档必填」节）
 
 没这份文档，proposal 不算 apply-ready。
 
@@ -221,7 +222,7 @@ specs 被 `skip_specs: true` 跳过（6.a 纯重构逃生阀命中）时**不产
 
 unmapped scenario → 回 6.b 补 scenario 的测试意图，或在账本里显式标 `N/A` 并给机械校验项。缺账本（且 specs 未被跳过）→ 不算 apply-ready。
 
-tier 分层：tier-small 仅当 `applyRequires` 含 `specs` **且**含可执行测试面时强制，否则跳过并在账本头注明理由；tier-medium / tier-large 强制。三向闭合的 task 侧核对在 tier-small 降级为提醒（不阻塞），scenario 侧与断言强度三判据仍强制（分层口径见 `references/scenario-test-map-template.md`「tier 分层」节）。
+tier 分层：tier-small 仅当 `applyRequires` 含 `specs` **且**含可执行测试面时强制，否则跳过并在账本头注明理由；tier-medium / tier-large 强制。三向闭合的 task 侧核对在 tier-small 降级为提醒（不阻塞），scenario 侧与断言强度三判据仍强制（分层口径见 `references/scenario-test-map-template.md`「tier 分层」节）。**tier-large 追加需求条目侧核对**（每个需求条目至少被一行覆盖，孤儿判 blocking defect）——判据与账本格式见 `references/scenario-test-map-template.md`「需求条目侧核对（tier-large 追加）」节。
 
 **6.d 循环判定**：
 
@@ -233,9 +234,15 @@ openspec status --change "<name>" --json
 
 ### 7. 方案 review（proposal 定型后）
 
-**判读 change-scope**（本 review 的强度收口，与 tier 正交。**change-scope 判据以本表为准**——与其它位置的 change-scope 表述冲突时，以本表为准）：单分系统 + 无四类变更点（定义见 `td-apply/references/change-point-classes.md`）+ 净修改面 ≤10 文件 → `scope-small`；跨 2 分系统 / 命中 1 类变更点 / 净修改面 >10 文件 → `scope-medium`；跨 3+ 分系统 / 命中 2+ 类变更点 / 触碰 ①③ 类高危变更点 / 含"偏离既有架构" → `scope-large`。取最高。
+**判读 change-scope**（本 review 的强度收口，与 tier 正交。**change-scope 判据以本表为准**——与其它位置的 change-scope 表述冲突时，以本表为准）：单分系统 + 无四类变更点（定义见 `td-apply/references/change-point-classes.md`）+ 净修改面 ≤10 文件（**净修改面 = 本 change 净改动的源文件数：新增 + 修改 − 删除，排除测试/文档/配置类生成文件**）→ `scope-small`；跨 2 分系统（**计数 = proposal 影响评估的受影响分系统数，与 `change-point-classes.md` 触发条件口径一致**）/ 命中 1 类变更点 / 净修改面 >10 文件 → `scope-medium`；跨 3+ 分系统 / 命中 2+ 类变更点 / 触碰 ①③ 类高危变更点 / 含"偏离既有架构" → `scope-large`。取最高。
 
 **按 change-scope 分流**：`scope-small` → 跳过完整方案 review，只做一行自检："本 change 是否引入新的分系统切分或偏离既有架构？"——无 → **把"跳过方案 review：无实质新架构决策（scope-small）"记录到 proposal.md 的"系统工程影响评估"节末尾**（`td-apply` 步骤 4 复核时读该落点，确认此前已做过自检），直接进步骤 8；有 → 按下方完整流程走。`scope-medium` / `scope-large` → 完整流程：
+
+**落 scope 机械锚点行（C2）**：无论走自检还是完整 review，判读出 change-scope 后，在 proposal.md 的"系统工程影响评估"节末尾落一行机械可检锚点：
+```
+change-scope: scope-small   # 或 scope-medium / scope-large
+```
+**锚点行是本步骤判据的落盘投影，不是第二判据源**——判据单一事实源仍是本步骤上方那张判读表，下游读到锚点行与本表冲突时以重判（本表）为准。下游 `td-apply` 步骤 6.3 收尾 review、`td-archive` 步骤 2 读此锚点行取当前 scope 档位；change-scope 升级时（`td-apply` 步骤 4 实测发现超 scope）由该步骤更新锚点行，**任何 change-scope 都不得无锚点行**（缺锚点行 → 下游视为未判读，按保守档 `scope-large` 处理）。
 
 所有 artifact 创建完成后，**进入实施前先做方案 review**。
 

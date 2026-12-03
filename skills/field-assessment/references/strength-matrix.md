@@ -39,7 +39,7 @@ constraint 列为子约束逻辑名，路径同表 1。`critical-buffer` 不单�
 | constraint | tier-small 注解 | tier-medium 注解 | tier-large 注解 |
 |---|---|---|---|
 | `wip-limit` | 小系统允许稍微并行 | 中系统并行开始有协调成本 | 大系统并行硬解 = 失控 |
-| `brooks-law` | 小团队加人手影响有限，不强制 | 中团队加人手要考虑 onboarding，提醒 | 大系统加人手几乎必然拖慢，强制 |
+| `brooks-law` | 小系统扩大并行影响有限，不强制 | 中系统扩大并行要评估冲突窗口与 buffer，提醒 | 大系统扩大并行几乎必然拖慢，强制 |
 | `delay-decision` | 表 1 说"强"（三个 tier 都强）。小系统回滚成本低，更该延迟——这是"强"在小系统的具体含义 | 强 | 强（仅模块层以下延迟；顶层架构进 tier-large 总体设计文档，不靠延迟决策处理） |
 | `human-in-loop` | —（语义见上方「表 1 第 5 行（human-in-loop）语义说明」节） | —（同左） | + 总体设计文档审阅 |
 

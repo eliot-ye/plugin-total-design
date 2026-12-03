@@ -53,6 +53,7 @@ AI coding agent 的失控不是"模型不够强"，是**没有工程纪律**：
 | Claude Code | `claude plugin marketplace add <repo>` → `claude plugin install total-design`（或 `--plugin-dir`） |
 | Pi Agent | `pi install git:<repo-url>` |
 | DeepSeek Harness (DSH) | 侧边栏「插件 → 添加插件」填仓库绝对路径，或 `dsh plugin --profile <name> add <path>` |
+| npm | `npm install total-design` → 在 agent 配置里把 plugin 路径指到 `node_modules/total-design/`（`skills/` + `commands/` + `extensions/`） |
 
 各平台的详细步骤、hook 授权（atomcode / Claude Code）、DSH 安装细节见 **[docs/user/install.md](docs/user/install.md)**。
 

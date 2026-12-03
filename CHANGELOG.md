@@ -2,6 +2,24 @@
 
 本文件记录 total-design plugin 的版本变更。格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本遵循 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [1.22.0] - 2026-12-03
+
+### Added
+
+- **`executing-plans` 新增多智能体编排配方**（`references/multi-agent-orchestration.md`）：apply 执行期 subagent 派发与合并的正面配方——可并行四条件 / 派发四项 / 合并三步 / 与 `requesting-review` 的职责边界（分系统工程师实施 ≠ 隔离评审员 review，不混用）。并行强度引用表 1 `brooks-law` 行（不写死数值）；停车判定指向 `human-in-loop`，均指向权威不复述。SKILL.md 以「按需触发指针」节承载，不预加载。
+- **tier-large 总体设计文档第 5 必填字段：术语表**（`field-assessment` 的 `tier-large.md`）：新领域概念标准名 + 需避免同义词；不作为 apply 放行条件。配套四处一句规则：`scenario-test-map-template` 账本 tier-large 追加需求条目侧核对（Requirement 列每条目至少一行覆盖，孤儿判 blocking defect）；`td-archive` 复盘增补原始需求陈述对齐字段（交付 vs 最初要的，scope creep 显形）；`requesting-review` 增补多份报告对账规则（以最新报告为权威，后序推翻须 Ruling 记录）。零新增 artifact / 文件 / skill。
+- **npm 发布支持（开发态）**：`package.json` 补 npm 发布元数据（repository / bugs / homepage / files 白名单），新增 `.github/workflows/npm-publish.yml`。开发态工具，不进 `skills/`、使用态不可见。
+
+### Fixed
+
+- **`td-apply` 中途 scope 升级补 review 回路 + change-scope 机械锚点行**：执行中实测发现未标注 caller / 命中更高档变更点时，此前只"补兼容确认或上报"，缺"重判 scope → 升级 → 重触发 review"回路，导致步骤 6.3 收尾仍按升级前旧档位轻量做。现新增四步回路：重判 → 更新锚点 → `Ruling:` 记账 → 重触发对应新档位方案 review + 既有验证重跑。`td-propose` 步骤 7 判据单一事实源不变，proposal 影响评估节末尾新增 `change-scope: scope-X` 机械锚点行（判据的落盘投影，冲突以重判为准），下游 `td-apply` 步骤 6.3 / `td-archive` 步骤 2 读锚点行取档位，跨 compaction 不靠会话记忆。
+- **change-scope 判据指针修正与 scope/tier 定义澄清**（`requesting-review` / `field-assessment`）：review 深度查节映射的判据指向与两轴定义措辞对齐，消除双轴混淆残留。
+
+### Changed
+
+- **checkpoint 默认静默过门，只保留真必停显式打断**：拆分原先捆在一起的"停下问用户"动作为三通道——1.1 真必停通道（human-in-loop 必停基线 + 四类值得问，绝不静默）；1.2 内务通道（checkpoint review / current-change audit / 验证边界登记静默落账，判出 critical 或严重失调才升级为显式打断）；1.3 超估时降为 `Ruling:` 记账、下次真必停一并呈报。checkpoint 触发时机与 audit 归属不变。
+- **`brooks-law` 重写：删除人事外壳，换轴为 agent 并行协调成本约束**："加人手"是传统人工开发概念，对 AI agent 无 target；保留结构性事实（并行单元↑ → 协调开销超线性↑ → 总体吞吐↓），把协调成本锚定到 agent 真实瓶颈：同一 codebase 冲突窗口 / project buffer 抢占 / review 阶段串行化 / context 注意力分散。六文件措辞换轴，逻辑 / 编排 / 数值不变，tier 强度递进不变。
+
 ## [1.21.0] - 2026-11-26
 
 ### Added
