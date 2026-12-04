@@ -58,7 +58,7 @@ review 判出 critical issue → **change 不算 done**，修复后重跑 6.1 ch
 声明 change done / 调 goal complete 前，必须逐条打勾并贴出证据；缺一项即 apply 未完成，不得进入最终报告：
 
 - [ ] 6.1 change-level 验证证据（命令 + 结果行）
-- [ ] 6.1 验证面命中声明：逐交付物标注"失败面 → 证据模态 → 是否命中"，未命中面须有"未验证（原因）"标注——报告缺此声明或含未标注的未命中面 = 6.1 未完成，机械可检
+- [ ] 6.1 验证面命中声明：逐交付物标注"失败面 → 证据模态 → 是否命中"，未命中面须有"未验证（原因）"标注——报告缺此声明或含未标注的未命中面 = 6.1 未完成，机械可检。**纯逻辑/数据面 change 轻量豁免**：全部交付物既无视觉/渲染面也无交互/端到端往返面时，可一行声明"全部交付物为逻辑/数据面，既有测试命中"，不逐面铺陈
 - [ ] 6.2 跨分系统边界验证证据（对照影响评估逐分系统结论）
 - [ ] 6.3 收尾 review 报告路径 `openspec/changes/<change-name>/reviews/<YYYYMMDD-HHMMSS>-closing.md` + critical / warning 结论（**报告文件不存在 = 6.3 未做，机械可检**）
 - [ ] 6.3 报告含 Verdict 锚点行 **且** `reviewed-by:` 隔离标注行（两者缺一 = 6.3 未做，机械可检）——`reviewed-by: subagent` 须有**逐字回传的报告原文**支撑（否则按 `requesting-review`「防编造 gate」等同编造 Verdict）；`reviewed-by: unisolated-self` 须是**如实标注的降级自评**（任何 change-scope 都不得无标注自评）。审查者读落盘报告的这两行判定隔离状态，不靠会话记忆
