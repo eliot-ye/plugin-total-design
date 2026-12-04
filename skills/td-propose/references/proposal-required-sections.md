@@ -47,7 +47,7 @@
 4. 是否触发跨分系统协调
 5. 术语表：本 change 引入的新领域概念，逐个给标准名 + 需避免的同义词；无新概念时写"沿用既有术语，无新增"（字段定义见 `field-assessment` 的 `references/tier-large.md`「总体设计文档必填」第 5 项）
 
-（前 4 字段定义的单一事实源见 `field-assessment` 的 `references/tier-large.md`「总体设计文档必填」节——本节只列必填清单，不重复定义字段语义。）
+（前 4 字段的完整语义见 `field-assessment` 的 `references/tier-large.md`「总体设计文档必填」节，此处不重复；本节只列必填清单。）
 
 没这份文档，proposal 不算 apply-ready。
 
