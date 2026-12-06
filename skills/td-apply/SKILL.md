@@ -61,7 +61,7 @@ argument-hint: <change-name>
 
 #### Caller Impact 实测（任务实施前的闸门）
 
-触发条件、四类变更点定义与边界裁定见 `references/change-point-classes.md`（单一事实源）；实测动作、scope 升级回路（C1，实测发现超 scope 时的五步：重判 scope / 更新锚点行 / `Ruling:` 记账 / 重触发对应档位方案 review / 失效验证重跑）与 tier 分层见 `references/caller-impact-execution.md`。触发条件未命中 → 跳过本子节（不给小改动加流程开销）；实测发现 proposal 未标注的 caller → 不得静默跳过，按升级回路或步骤 5 的 apply 全局必停通道处置。
+触发条件、四类变更点定义与边界裁定见 `references/change-point-classes.md`（单一事实源）；实测动作、scope 升级回路（C1，实测发现超 scope 时的五步：重判 scope / 更新锚点行 / `Ruling:` 记账 / 重触发对应档位方案 review / 失效验证重跑）与 tier 分层见 `references/caller-impact-execution.md`。是否主动实测由 tier 分层判定（tier-large 无条件实测；tier-medium 满足信号才实测；tier-small 默认跳过——不给小改动加流程开销）；实测发现 proposal 未标注的 caller → 不得静默跳过，按升级回路或步骤 5 的 apply 全局必停通道处置。
 
 方案 review 与 caller impact 实测均通过后，按 `tasks.md` 的任务序列实施。
 
@@ -113,8 +113,6 @@ argument-hint: <change-name>
 4. 继续实施。
 
 ### 6. 完成判定
-
-所有任务 `[x]` 后，做**两层最终验证**，两层都通过才算 done：
 
 所有任务 `[x]` 后，做**两层最终验证**，两层都通过才算 done。6.1–6.5 五个闸门的**判据正文、tier/change-scope 分层强度、终局 checklist 全部见 `references/completion-gates.md`（单一事实源）**；本步骤只持顺序与"缺一不算 done"的判定结论。
 
