@@ -136,6 +136,16 @@ argument-hint: <change-name>
 
 声明 done 前逐条打勾并贴证据，缺一项即未完成。完整 checklist（含 6.3 报告的两行机械可检锚点、禁止替代与如实报告纪律）见 `references/completion-gates.md` 6.5。
 
+### 7. 输出总结（必填）
+
+完成判定全部通过后，向用户输出以下摘要：
+
+- Change 名 + 位置
+- 完成的任务数 + 总任务数
+- change 级收尾 review 结果：scope-small 自检通过 / scope-medium·scope-large 通过 / 有 warning（已记录） / 未做 review（无 review 时必须写明）
+- 若有 critical issue 未清，change 不算 done（由步骤 6.3 判定）。
+- 完成后可运行 `/td-archive` 进行归档。
+
 ## Guardrails
 
 - 不跳过任务，按 tasks.md 顺序；tasks.md 显式标注并行的任务除外

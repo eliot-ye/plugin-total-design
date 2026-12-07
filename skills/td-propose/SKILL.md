@@ -162,7 +162,7 @@ openspec validate "<name>" --type change --json
 
 - Change 名 + 位置
 - 创建的 artifact 列表 + 简述
-- 方案 review 结果（含 change-scope）：scope-small 自检通过 / scope-medium·scope-large 通过 / 有 warning（已记录）
+- 方案 review 结果（含 change-scope）：scope-small 自检通过 / scope-medium·scope-large 通过 / 有 warning（已记录） / 未做 review（无 review 时必须写明）
 - "All artifacts created! Ready for implementation."
 - "Run `/td-apply` to start implementing."
 
