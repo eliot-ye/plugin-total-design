@@ -67,16 +67,16 @@ explore 阶段不落盘 spec，成果以对话形式交付（见步骤 6）。�
 
 **产物要求**：每个候选方向标注系统工程影响与可逆性。产物留在会话上下文里（explore 不落盘 spec，见文末 Guardrails）。
 
-**先验证为事实（提问与产出都适用）**：事实性陈述——无论是要问用户的问题（"现在 X 是怎么做的""有没有 Y 配置"），还是探索产出里的陈述（候选方向的优缺点、系统工程影响评估、对现状的判断如"文件是否 tracked""命令实际行为""配置字段作用范围"）——都是 agent 自己的工作，先验证为事实再陈述，分两层：
-
-- **仓库内能查到的**（代码、`openspec/specs/`、`openspec/config.yaml`、README 与配置文件里的事实）：读到的就引用，不凭推断补全或外推；可当场验证的（跑命令、读文件、grep）当场验证，不能靠直觉。
-- **仓库内查不到、但属于外部世界客观事实的**（某库/框架的 API 行为、CLI 参数实际作用、依赖版本兼容性、配置字段语义、生态现状）：凭模型记忆推断会过时或出错，必须联网搜索官方文档 / 源码 / issue 验证，不能直接当事实陈述。
-
-验证过的陈述带证据来源（仓库路径 / 文件:行 或文档、issue 链接）；两层都验证不到的明确标注为假设（"未在仓库或文档中验证，推测为…"），不假装已确认。需要用户拍板的决策点才能进入 frontier 轮次交给用户；确实需要问时，问题附**基于现场证据的推荐默认值**（"建议走 A，依据是 <代码 / spec 里的信号 + 解释>，可以吗"），不出裸问题。仓库证据与用户认知冲突时，摆出证据让用户裁决，不默默采信任一方。某项自查正在进行中不算阻塞——只有依赖其结论的决策点延后，frontier 其余问题照常抛出。
+**先验证为事实（提问与产出都适用）**：事实性陈述（要问用户的问题、探索产出里的陈述）先验证为事实再陈述——两层判据（仓库内可当场验证 / 仓库外须联网查官方文档或 issue）、证据来源标注、附推荐默认值的提问纪律，执行细则见 `references/fact-verification.md`（单一事实源）。本节只持触发结论：问题与产出都要过该文件。
 
 **与 `constraints` 的 `references/delay-decision.md` 的连接**：explore 阶段"不落盘 spec"本质上是延迟决策（语义与触发提醒见该文件「触发时机」节的"与 `td-explore` 的连接"条）。**完成候选方向评估后立即执行 delay-decision 检查**，判定与处理路径见该文件的「示例：探索阶段场景」节。这与 `td-propose` 步骤 3 的"greenfield explore 检查"协同——greenfield 项目先 explore 再 propose。
 
 ### 5. 系统工程视角评估
+
+**先判完整性口径，再评五维度**（本判据在 delay-decision 之前——延迟"怎么实现"的决策，不延迟"这个交付物该长成什么形状"的判断；漏判完整性口径是"最小实现交付"的首要来源）：
+
+- **完整形状分流**：该方向的目标交付物，完整形状是什么（核心路径 + 错误路径 + 边界情况 + 可配置面 + 该有的测试）？逐项标注：**本轮全做 / 刻意裁剪（裁了哪块、为什么、记入候选方向描述）/ 不适用**。判据：裁剪项必须有明确理由（YAGNI / 依赖未就绪 / 用户已另行拍板），**不得默认倒向"先做最小"**——默认是最小 = 用户拿到骨架，不是拿到能用的东西。用户目标态是"完整可用的功能"时，完整性口径 = 完整形状；用户目标态是"先验证方向"时，完整性口径 = 验证所需的最小切片。拿不准 → 作为决策点问用户，不替用户默认裁剪。
+- 完整性口径标注进候选方向描述——`/td-propose` 的 What Changes / Non-Goal 据此对齐，避免 explore 定了完整形状、propose 却悄悄缩回最小。
 
 对每个候选方向，评估（步骤 4 标注的深化）：
 
@@ -86,11 +86,7 @@ explore 阶段不落盘 spec，成果以对话形式交付（见步骤 6）。�
 - 局部优化对全局失调的风险
 - 可逆性（two-way door / one-way door）——`constraints` 的 `references/delay-decision.md` 检查的输入
 
-评估侧重按步骤 1 判读的 `$_TD_PROFILE` 调整（各 profile 的特殊规则与流程侧重见 `field-assessment` 的对应变体文件：`profile-greenfield` → `references/profile-greenfield.md`、`profile-brownfield` → `references/profile-brownfield.md`、`profile-maintenance` → `references/profile-maintenance.md`）：
-
-- `profile-greenfield`：重候选方向的**取舍与可逆性**——没有存量约束，方向选错成本低，但要用 `constraints` 的 `references/delay-decision.md` 避免"想到了就建"和"先把架构设计完美"两个陷阱
-- `profile-brownfield`：重**动老代码的影响**——候选方向会触碰哪些存量分系统、改动范围能否最小化、是否触发公共契约变更（对照 `constraints` 的 `references/human-in-loop.md` 的必停场景）
-- `profile-maintenance`：重**生产稳定性**——候选方向对线上契约、部署 pipeline、回归测试的影响，是否需要在生产环境改动前停下问用户
+评估侧重按步骤 1 判读的 `$_TD_PROFILE` 调整（各 profile 的特殊规则与流程侧重见 `field-assessment` 的对应变体文件：`profile-greenfield` → `references/profile-greenfield.md`、`profile-brownfield` → `references/profile-brownfield.md`、`profile-maintenance` → `references/profile-maintenance.md`——单一事实源，本节不复述侧重正文，只列五点评估维度与"按命中的 profile 变体调侧重"的指向）。
 
 ### 6. 总结给用户看
 
