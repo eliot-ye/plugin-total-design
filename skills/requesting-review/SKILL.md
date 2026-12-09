@@ -12,21 +12,20 @@ user-invocable: true
 
 ## 触发时机
 
-- **`td-propose` 完成后、`td-apply` 动手前（方案 review）**——proposal 刚定型，进入实施前先检查方案整体（分系统切分、设计决策、需求对齐、预期行为模型、取舍可逆性、caller impact 完备性），此时改架构成本最低。change-scope 分层强度由第 5 节持有，判读落点在 `td-propose` 步骤 7（scope-small 降为一行自检，不入本 review）
-- `executing-plans` 的 checkpoint 时机（含每完成一个关键链任务——关键链任务完成 → 触发 checkpoint（`executing-plans` 步骤 1）→ checkpoint 时做本 review；不是独立于 checkpoint 的触发点。**checkpoint 内务通道里本 review 默认静默完成**——只有判出 critical 才升级为真必停显式打断（见 `executing-plans` 步骤 1.2），无 critical 静默落账不打断用户）
-- **`td-apply` 步骤 6.3 的 change 级收尾**——两层验证（change-level + 系统级）全绿后、change 判 done 前（触发条件与 change-scope 分层强度见该步骤，执行语义见本 skill 第 6 节）
-- 用户显式要求 review
+- **`td-propose` 完成后、`td-apply` 动手前（方案 review）** — proposal 刚定型，进入实施前检查方案整体，此时改架构成本最低。change-scope 分层强度由第 5 节持有，判读落点在 `td-propose` 步骤 7（scope-small 降为一行自检，不入本 review）。
+- **`executing-plans` 的 checkpoint 时机** — 含每完成一个关键链任务（关键链任务完成 → 触发 checkpoint（`executing-plans` 步骤 1）→ checkpoint 时做本 review；不是独立于 checkpoint 的触发点）。**checkpoint 内务通道里本 review 默认静默完成**——只有判出 critical 才升级为真必停显式打断（见 `executing-plans` 步骤 1.2），无 critical 静默落账不打断用户。
+- **`td-apply` 步骤 6.3 的 change 级收尾** — 两层验证（change-level + 系统级）全绿后、change 判 done 前（触发条件与 change-scope 分层强度见该步骤，执行语义见本 skill 第 6 节）。
+- 用户显式要求 review。
 
 ## 工作方式
 
 ### 1. Review 维度
 
-review 深度由 tasks.md 对应任务的 `风险` 字段决定（风险判据见 `writing-plans` 任务模板）：
+review 深度由 tasks.md 对应任务的 `风险` 字段决定（风险判据见 `writing-plans` 任务模板）；无 `风险` 字段（无 tasks.md 的独立 review 请求）→ 按 medium。
 
 - **high** → 全查下方四个维度（安全维度必查）
-- **medium** → 查 Spec compliance / Code quality / Code consistency 三维度；安全维度只查红线（硬编码凭证、关闭鉴权等）
+- **medium** → 查 Spec compliance / Code quality / Code consistency；安全维度只查红线（硬编码凭证、关闭鉴权等）
 - **low** → 抽查 Spec compliance
-- 无 `风险` 字段（无 tasks.md 的独立 review 请求）→ 按 medium
 
 #### Spec compliance（契约符合度）
 
@@ -44,17 +43,13 @@ review 深度由 tasks.md 对应任务的 `风险` 字段决定（风险判据�
 
 #### Code quality（代码质量）
 
-- 命名清晰吗？
-- 重复代码（DRY）？
-- 函数长度 / 复杂度？
-- 错误处理完整吗？
-- 测试覆盖了边界情况吗？
+- 命名清晰吗？重复代码（DRY）？函数长度 / 复杂度？
+- 错误处理完整吗？测试覆盖了边界情况吗？
 
 #### Code consistency（与既有风格一致性）
 
-- 新代码与项目既有代码风格 / 命名 / 模块组织一致吗？
-- 沿用了既有实现模式，还是另起一套？
-- 偏离既有风格但 proposal 的"与既有架构/风格的遵循关系"未写明 → warning（字段定义见 `td-propose` 步骤 6.c）
+- 新代码与项目既有代码风格 / 命名 / 模块组织一致吗？沿用了既有实现模式，还是另起一套？
+- 偏离既有风格但 proposal 的"与既有架构/风格的遵循关系"未写明 → warning（字段定义见 `td-propose` 步骤 6.c）。
 
 ### 2. Issue 分级
 
@@ -66,39 +61,17 @@ review 深度由 tasks.md 对应任务的 `风险` 字段决定（风险判据�
 
 ### Review 上下文隔离
 
-review 对象与作者为同一 agent 的产出时，review 不得在 authoring context 内内联执行。本节是第 5 节方案 review 与第 6 节 change 级收尾 review 的共享前置约束（第 1–4 节的 checkpoint review 同样适用）。
+review 对象与作者为同一 agent 的产出时，review **不得在 authoring context 内内联执行**。本条是第 5 节方案 review 与第 6 节收尾 review 的共享前置约束（第 1–4 节 checkpoint review 同样适用）。
 
-**隔离载体（按优先级）**：
-
-1. **环境自带的 code review 工具**（最强隔离——工具进程外）——`references/review-execution.md` 第四节「工具优先」已是此档。**仅当本 skill 定义的 review 维度就是工具 reviewer 内置覆盖的维度时适用**；本 skill 第 5 节方案 review 的检查清单（高内聚 / 低耦合 / 循环依赖 / 隐式依赖）超出该工具 reviewer 覆盖范围，跳过此档从第 2 档 subagent 起
-2. **subagent**（fresh-context，同模型）——平台支持 subagent 派发时，agent 必须尝试走 subagent 隔离，不允许跳过直接自评；subagent 在独立上下文执行 review，作者上下文拿回 review 报告继续决策。**"拿回"以结果回传到作者上下文为准**：subagent「已派出」≠「结果已到手」——两者是独立事件。**只有逐字收到 subagent 报告原文，才可将其结论（Verdict / issues / `reviewed-by: subagent` 标注）写入 artifact**；subagent 完成但报告未回传到当前上下文时，等同第 3 档降级触发（见下），不得凭自己的判断推测、代填、复述"subagent 大概会得出什么"
-3. **同上下文 LLM review（降级）**——平台不支持 subagent 派发、**或 subagent 已派出但其报告结果未回传到当前上下文**时，降级到同上下文自评，不阻塞、不询问用户。降级产物**不得**携带任何归属给 subagent 的内容
-
-**降级必须如实标注**（唯一硬约束）：降级时 review 报告的 Verdict 锚点行后须标注 `reviewed-by: unisolated-self`（形态见第 3 节 Verdict 模板）。不得无标注地降级、不得因无隔离而跳过检查维度、不得编造 Verdict——降级后给出的 Verdict 仍须写出具体检查结论。
-
-**防编造 gate**（第 2 档 subagent 结果未回传时的硬约束，与上方降级标注绑定）：
-
-- 写 `reviewed-by: subagent` 前必须通过可机械自检的判据——**"subagent 的报告原文我逐字看到了吗？"没逐字看到就不准写这行、不准写任何归属给 subagent 的 Verdict / issues / critical**。
-- subagent 结果未回传时，对应 review 段落如实写"委派已发起、结果未回传、结论待补"并停在那里等回传；**不得**用「派发了 review」这个动作冒充「已收到 review 结论」。
-- 违反此 gate（凭推测填入归属 subagent 的结论）**等同编造 Verdict**，属严重纪律违规——它会向实施链下游传递一个未经真实评审的伪造结论，掩盖真问题（真实 subagent 可能判 critical 而被编造的 APPROVED 掩盖）。
-
-**change-scope 对标注的强调程度**：change-scope 不决定能否降级，只影响标注强调——`scope-large` 自评降级时须显著标注「本次 critical 判断基于无隔离自评，置信度低于有隔离版本」；`scope-medium` / `scope-small` 常规标注即可。第 5 节方案 review、第 6 节 change 级收尾 review 的 change-scope 判读落点分别见 `td-propose` 步骤 7 与 `td-apply` 步骤 6.3（与 review 深度同一收口轴）；第 1–4 节 checkpoint review 是任务粒度、不持 change-scope 轴，降级一律常规标注。
-
-**review 只读**：review 过程中只允许产出 review 报告，不得修改被审 artifact 与源码（review 判出 critical 后的修复是作者动作，不是 reviewer 动作）。
+**三档隔离载体**（code review 工具 / subagent / 同上下文降级）、**降级必须如实标注 `reviewed-by: unisolated-self`**、**防编造 gate**（没逐字看到 subagent 报告原文就不准写 `reviewed-by: subagent`）、change-scope 对标注的强调程度、review 只读约束——全部见 `references/review-isolation.md`（单一事实源）。本节只持执行结论：**升级顺序固定，能隔离就必须隔离，降级必须如实标注且仍须写出具体检查结论**。
 
 ### 3. Review 报告
 
-证据与判级约束（证据强制指位 / 证据充分性判级 / Issues 上限 / 噪声抑制 / 工具 P0–P3 严重度映射）、报告模板、Verdict 锚点说明（`APPROVED` / `APPROVED_WITH_CHANGES` / `MUST_FIX_CRITICAL` / `PENDING_RESULT` 四态 + `reviewed-by:` 标注）、报告落盘路径与多份报告对账——全部见 `references/review-execution.md` 第一至三节（单一事实源）。本节只持判定结论：报告必须含 Verdict 锚点行 + `reviewed-by:` 标注，缺锚点行 → 下游按 `MUST_FIX_CRITICAL` 保守处理。
+证据与判级约束（证据强制指位 / 证据充分性判级 / Issues 上限 / 噪声抑制 / 工具 P0–P3 严重度映射）、报告模板、Verdict 锚点说明（`APPROVED` / `APPROVED_WITH_CHANGES` / `MUST_FIX_CRITICAL` / `PENDING_RESULT` 四态 + `reviewed-by:` 标注）、报告落盘路径与多份报告对账——全部见 `references/review-execution.md` 第一至三节（单一事实源）。本节只持判定结论：报告必须含 Verdict 锚点行 + `reviewed-by:` 标注，**缺锚点行 → 下游按 `MUST_FIX_CRITICAL` 保守处理**。
 
 ### 4. Critical 阻塞
 
-如果有 critical issue：
-
-1. **不继续下一个任务**
-2. 立即修复 critical issue
-3. 修复后重新 review
-
-warning 不阻塞，但要记录在 tasks.md 的"已知问题"里。
+有 critical issue 时：① 不继续下一个任务；② 立即修复；③ 修复后重新 review。warning 不阻塞，但要记录在 tasks.md 的"已知问题"里。
 
 ### 5. 方案 review（proposal 完成后、apply 前）
 
@@ -110,19 +83,8 @@ warning 不阻塞，但要记录在 tasks.md 的"已知问题"里。
 
 ## 常见合理化
 
-| 合理化（agent 对自己说的话） | 现实 |
-|---|---|
-| "我自己写的我清楚，不用派 subagent" | 作者上下文自评=既当运动员又当裁判，隔离就是为了打破这个（见「Review 上下文隔离」节）——必须尝试 subagent |
-| "change-scope 是 scope-small，保底抽查，我自评一遍就行" | scope 降的是**查的维度数**，不降**隔离要求**——两者正交。`scope-small` 保底指的是"只查 Spec compliance + 安全红线"，不是"由谁来查"；自评仍只可能是降级形态，须标 `reviewed-by: unisolated-self`，或走 subagent 隔离。拿 scope 小当自评默认路径 = 把隔离要求静默豁免（`td-apply` 步骤 6.3 明写此正交关系） |
-| "subagent 派出去了，先按 APPROVED 往下走" | 「已派出」≠「已回传」——没逐字看到报告就不准写 `reviewed-by: subagent`，写 `PENDING_RESULT` 等回传（防编造 gate） |
-| "这个 critical 太吹毛求疵了，降成 warning" | 判级由证据位置和触发条件决定，不由"我觉得严不严重"决定——指得出 `file:line` 且说得出触发条件就是 critical |
-| "warning 不阻塞，先记着继续" | warning 确实不阻塞，但 critical 不行——先分清这条到底是 warning 还是 critical，别拿 warning 规则豁免 critical |
-| "记进 tasks.md「已知问题」节了，不阻塞" | "记录下来"≠"已处置"——记已知问题只对真 warning 有效；拿它豁免 critical / Important 等于 park 掉阻塞问题继续走。Important 修完或经裁决 park 才能往下（见第 4 节分级阻塞） |
-| "这是 spec §X 明确指示的行为，改它违背 spec + YAGNI 排除——不改" | 拿 spec / YAGNI 当权威把 review finding 合法化掉，是 park 的隐蔽形态。spec 确实这么写 → 走「设计回写」改 artifact 再评；spec 没写 → 这条就是该修的 finding。两条路都通，唯独"引用权威然后不改"不通 |
-| "review 太慢了，跳过直接 apply" | review 是完成判定链的一环，跳过=未完成——apply 前/收尾前的 review 不可省 |
-| "工具 review 报了一堆，都是 nit" | 按严重度映射逐条判，别一锅端——P0/P1 是 critical，混在 nit 里也要捞出来 |
-| "架构看起来合理，不用查清单" | 方案 review 查的是高内聚/低耦合/循环依赖/隐式依赖，"看起来"不是判据——过 `references/proposal-review-checklist.md` |
+agent 对自己的 10 条常见合理化及现实处置全部见 `references/review-anti-patterns.md`（防自欺清单）。命中任一行即按该表右列处置，尤其：**subagent「已派出」≠「已回传」**、**scope 降维度数不降隔离要求**、**"记录下来"≠"已处置"**。
 
 ## 与其他 skill 的关系
 
-- 与 `constraints` 的 `references/human-in-loop.md` 配合：critical issue 是 agent 自己能修就修，修不了触发 human-in-loop
+- 与 `constraints` 的 `references/human-in-loop.md` 配合：critical issue 是 agent 自己能修就修，修不了触发 human-in-loop。

@@ -72,15 +72,8 @@ checkpoint 格式（真必停时使用）：
 
 ### 3. 多智能体编排（apply 执行期的 subagent 派发）
 
-用户要求"并行多开 subagent / 多个 agent 一起干" / tasks.md 出现显式"并行"标注的任务组时，读 `references/multi-agent-orchestration.md` 执行编排——该文件回答"哪些任务可派给 subagent、派发时给什么、结果怎么合并回 artifact"。它**不新增停车判定**：是否停下等用户仍走 `constraints` 的 `references/human-in-loop.md`；是否允许扩大并行仍先过 `constraints` 的 `references/brooks-law.md`（该文件答"要不要并行"，编排文件答"怎么并行"，两者串联）。派发强度按 `field-assessment` 表 1 的 brooks-law 行取值（表 1 见 `field-assessment/references/strength-matrix.md`）。subagent 承担的是**实施**（分系统工程师），与 `requesting-review` 的 subagent 承担**隔离评审**不混用——实施产出仍要回主上下文过隔离闸门，见该文件「与 `requesting-review` 的职责边界」节。
+用户要求"并行多开 subagent / 多个 agent 一起干" / tasks.md 出现显式"并行"标注的任务组时，读 `references/multi-agent-orchestration.md` 执行编排——该文件回答"哪些任务可派给 subagent、派发时给什么、结果怎么合并回 artifact"，**不新增停车判定**。本节只持两条边界：① 是否停下等用户走 `constraints` 的 `references/human-in-loop.md`；② 派发强度按 `field-assessment` 表 1 的 brooks-law 行取值（表 1 见 `field-assessment/references/strength-matrix.md`），是否允许扩大并行先过 `constraints` 的 `references/brooks-law.md`（该文件答"要不要并行"，编排文件答"怎么并行"，两者串联）。subagent 承担**实施**（分系统工程师），与 `requesting-review` 的 subagent 承担**隔离评审**不混用——实施产出仍要回主上下文过隔离闸门（见编排文件「与 `requesting-review` 的职责边界」节）。
 
 ## 常见合理化
 
-| 合理化（agent 对自己说的话） | 现实 |
-|---|---|
-| "关键链任务做完了，但用户正忙，跳过 checkpoint" | 关键链完成是 checkpoint 的**检查触发**——内务（review/audit/记账）静默做，命中真必停才停车。跳过的是"检查"本身，不是"打扰用户" |
-| "这个 checkpoint 内容不多，合并到下一个一起问" | 每个关键链任务完成是一次独立检查——静默内务可以累积，但**命中真必停绝不能攒到下一个门一起问**，one-way door 要当场纠偏 |
-| "任务失败 2 次了，再试一次说不定就过" | 2 次失败=触发 `systematic-debugging` 找根因，不是再蛮干一次（阈值归该 skill）——3 次才回来反思 plan |
-| "失败原因我大概知道，不用走 4-phase" | "大概知道"是猜——4-phase 是防猜的，走 `systematic-debugging` |
-| "checkpoint 时 review 太重了，这任务风险低" | 静默 checkpoint 里 review 深度由任务风险字段决定（见 `requesting-review` 第 1 节），低风险本就轻且不打断用户——不是跳过的理由；判出 critical 仍显式打断 |
-| "估时超了但我觉得能追回来，不用记" | >2x 估时不是独立停车理由，但要留 `Ruling:` 记账（见步骤 1.3），"能追回来"是赌——记账让总体设计部在下一次门看到偏差 |
+agent 的 6 条常见合理化及现实处置见 `references/checkpoint-anti-patterns.md`（防自欺清单）。命中任一行即按该表右列处置，尤其：**命中真必停绝不能攒到下一个门一起问**、**静默 checkpoint 里 review 深度由任务风险字段决定**。
