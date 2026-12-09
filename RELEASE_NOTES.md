@@ -1,34 +1,37 @@
-# total-design v1.22.0 发布说明
+# total-design v1.23.0 发布说明
 
-> 面向使用态用户：本次为**多智能体编排 + scope 升级回路 + 协调成本换轴版**——`executing-plans` 新增 apply 执行期 subagent 编排正面配方、`td-apply` 补中途 scope 升级的 review 回路、`brooks-law` 从"加人手"换轴为 agent 并行协调成本约束。skill 数量、命令数量、references 净增 1、hooks、td-* 契约流、四平台加载均不变，**无行为破坏性变更**。
+> 面向使用态用户：本次为**完整性口径 + 验证面命中 + 按需加载版**——`td-explore` / `td-propose` 新增"先判完整性口径"判据治理最小实现骨架交付，`verification-before-completion` 新增验证面命中判据堵住"证据命中错误交付面即全绿"的洞，契约层四 skill 判据下沉 references 实现按需加载。skill 数量、命令数量、hooks、td-* 契约流、四平台加载均不变，**无行为破坏性变更**。
 
 ## 本版本是什么
 
-1.22.0 是 **1.21.0 之后的 minor 版**。1.21.0 做的是机械闭合与终局闸门；本版本回答三个执行期问题：**多个 subagent 怎么派、change 变大了怎么办、并行的代价怎么算**，外加 tier-large 文档与对账规则补强：
+1.23.0 是 **1.22.0 之后的 minor 版**。1.22.0 做的是执行期编排与协调成本换轴；本版本回答三个问题：**该做多少、绿测试证明的是不是该用的那面、SKILL 常驻体积怎么再瘦一层**：
 
-- **Added — `executing-plans` 多智能体编排配方**（`references/multi-agent-orchestration.md`）：apply 执行期 subagent 派发与合并的正面配方——可并行四条件 / 派发四项 / 合并三步。核心分工边界：subagent 分系统工程师（实施）≠ `requesting-review` 隔离评审员（review），两者不混用。并行强度引用 `field-assessment` 表 1 `brooks-law` 行，不写死数值；停车判定指向 `human-in-loop`——全部指向权威、不复述。SKILL.md 以按需触发指针承载，不进预加载。
-- **Added — tier-large 术语表 + 需求条目覆盖 + 原始需求对齐**：tier-large 总体设计文档新增第 5 必填字段**术语表**（新领域概念标准名 + 需避免同义词；不作为 apply 放行条件）；`scenario-test-map-template` 覆盖账本 tier-large 追加**需求条目侧核对**（Requirement 列每条目至少一行覆盖，孤儿判 blocking defect——1.21.0 补了 task 侧，本版本补齐 requirement 侧）；`td-archive` 复盘增补**原始需求陈述对齐**字段（交付 vs 最初要的，scope creep 显形）；`requesting-review` 增补**多份报告对账规则**（以最新报告为权威，后序推翻须 Ruling 记录）。全部 tier-large-only 或一句规则，零新增 artifact。
-- **Fixed — `td-apply` 中途 scope 升级补 review 回路**：执行中实测发现未标注 caller / 命中更高档变更点时，此前只"补兼容确认或上报"，缺"重判 scope → 升级 → 重触发 review"回路——大 change 在小项目里收尾仍按旧档位轻量 review。现补四步回路：重判 → 更新锚点 → `Ruling:` 记账 → 重触发对应新档位方案 review + 既有验证重跑。proposal 影响评估节末尾新增 `change-scope: scope-X` **机械锚点行**：它是 `td-propose` 步骤 7 判据的落盘投影（非第二判据源，冲突以重判为准），下游 `td-apply` 步骤 6.3 / `td-archive` 步骤 2 读锚点行取档位，跨 compaction 不靠会话记忆。
-- **Fixed — change-scope 判据指针修正与 scope/tier 定义澄清**：review 深度查节映射的判据指向与两轴定义措辞对齐，消除双轴混淆残留。
-- **Changed — checkpoint 默认静默过门**：拆分原先捆在一起的"停下问用户"为三通道——真必停（human-in-loop 必停基线 + 四类值得问）绝不静默；内务（checkpoint review / audit / 验证边界登记）静默落账，判出 critical 才升级打断；超估时降为 `Ruling:` 记账、下次真必停一并呈报。用户感知：内务类停车从打断列表里消失，只在真需要决策时被叫停。
-- **Changed — `brooks-law` 换轴重写**："加人手"是传统人工开发概念，对 AI agent 无 target（招人 / onboarding / 沟通路径 n² 在 agent 语境不成立）。保留结构性事实（并行单元↑ → 协调开销超线性↑ → 总体吞吐↓），把协调成本锚定到 agent 真实瓶颈：同一 codebase 冲突窗口 / project buffer 抢占 / review 阶段串行化 / context 注意力分散。六文件措辞换轴，逻辑 / 编排 / 数值不变。
-- **Added（开发态）— npm 发布支持**：`package.json` 补 npm 发布元数据与 files 白名单，新增 `.github/workflows/npm-publish.yml`。使用态不可见。
+- **Added — 完整性口径判据（治理"最小实现骨架"）**：`td-explore` 步骤 5 新增「先判完整性口径，再评五维度」——完整形状 = 核心路径 + 错误路径 + 边界情况 + 可配置面 + 该有的测试，逐项标注**本轮全做 / 刻意裁剪（写理由）/ 不适用**，标注进候选方向描述供 `/td-propose` 的 What Changes / Non-Goal 对齐。判据明确**禁止默认倒向"先做最小"**。配套 artifact 层：proposal 系统工程影响评估节新增必填**「完整形状与裁剪记录」**字段，每条裁剪须写理由。与既有 scope-creep 检查方向相反、口径同源：scope-creep 拦"多做了没背书的"，本字段拦"少做了没记录的"。判据在 `delay-decision` 之前——延迟"怎么实现"的决策，不延迟"交付物该长成什么形状"的判断。
+- **Added — 验证面命中判据**：`verification-before-completion` 第 1 节新增「交付失败面 → 需要的证据模态 → 不够的证据」表（逻辑 / 数据、视觉 / 渲染、交互 / 端到端往返）。**验证证据命中的面 ≠ 交付失败面 = 该面未验证 = 不得宣布完成**——真实翻车形态：协议层集成测试全绿、浏览器里按钮全部点不动，闸门据此误判完成。含 render→look 执行语义，以及环境无浏览器 / 截图能力时的降级规则（如实标注"未验证（原因）"交用户裁决，不伪造命中）。已接入 `td-apply` 6.1 前置判据与 6.5 终局 checklist（机械可检锚点）。
+- **Added — 纯逻辑 / 数据面轻量豁免**：6.5 验证面命中 checklist 追加轻量豁免——全部交付物既无视觉 / 渲染面也无交互 / 端到端往返面时，一行声明即可，不逐面铺陈。纯后端 / 脚本 change 不被强加仪式性声明开销，也仍是 change 级单条声明、不引入人工阻塞门。
+- **Added — propose / apply 结束总结强制含 review 结果**：`td-apply` 新增步骤 7「输出总结（必填）」，收尾必须向用户报 change 级收尾 review 结果（scope-small 自检通过 / scope-medium·large 通过 / 有 warning 已记录 / **未做 review 必须写明**）；`td-propose` 步骤 8 同口径。用户不再面对"流程跑完了但 review 到底做没做"的黑箱。两处均为只读输出步骤，不改完成判定。
+- **Changed — 契约层四 skill 判据下沉 references（按需加载）**：`td-propose` / `td-apply` / `requesting-review` 的内联判据正文下沉到 6 个新 references（skip-specs 逃生阀、proposal 必填节与四判据、change-scope 判读表、caller impact 实测与 scope 升级回路、完成闸门 6.1–6.5、review 报告格式与执行语义），SKILL.md 只持触发 + 判定结论；`td-explore` / `test-driven-development` 另有四份条件分支内容抽 references。**三个契约层 SKILL.md 合计必载 41177 → 26471 字符（-36%），全部 SKILL.md 必载 91060 → 76368 字符（-16%），references 总数 27 → 38**。闸门数量与步骤号不变，跨 skill 契约引用全解析，change-scope 查节映射单一归口。
+- **Fixed — 抽取残留与触发歧义**：caller-impact 触发句改 tier 分层判定指向（消除与 tier-large 硬闸门的互斥）、跨文件复述删除、`td-apply` 步骤 6 重复导语与悬空冒号清理、TDD 理想路径陷阱指针改指 `test-smells.md`。
+- **Docs / ci**：移除未采纳的 autonomy-mode 讨论草稿；npm-publish 移除 `npm ci`（零依赖包无 lockfile）。
 
 ## 行为变更表（升级用户感知差异）
 
 | 环节 | 变更 | 感知 |
 |---|---|---|
-| apply 执行期并行 | 新增多智能体编排配方（可并行四条件 / 派发四项 / 合并三步） | subagent 派发从临场发挥变有据可依；实施与 review 角色不混用 |
-| checkpoint 停车 | 默认静默过门，只保留真必停显式打断 | 内务类停车（review / audit / 登记）不再打断；超估时降为记账下次一并呈报 |
-| `brooks-law` 触发语境 | 从"加人手"换轴为 agent 并行协调成本 | 触发词与提醒落在并行派发 / 冲突窗口 / 串行化等 agent 真实场景，tier 强度不变 |
-| apply 中途 scope 升级 | 补 review 回路四步 + proposal 落 change-scope 锚点行 | 执行中发现 change 变大不再漏升级 review；档位跨 compaction 可机械读取 |
-| tier-large 设计文档 | 新增第 5 必填字段：术语表 | propose 阶段多写一节；不作为 apply 放行条件 |
-| 覆盖账本（tier-large） | 追加需求条目侧核对（Requirement 列） | 1.21.0 补了 task 侧，本版本补齐 requirement 侧；孤儿条目判 blocking defect |
-| archive 复盘 | 增补原始需求陈述对齐字段 | 交付 vs 最初要的一目了然，scope creep 显形 |
-| 多份 review 报告 | 以最新报告为权威，后序推翻须 Ruling 记录 | 报告打架不再各说各话 |
+| explore 候选方向评估 | 五维度评估前多一道「完整性口径」判定 | 方向描述里多出"本轮全做 / 刻意裁剪（理由）/ 不适用"标注；不再默认倒向最小实现 |
+| proposal 影响评估节 | 新增必填字段「完整形状与裁剪记录」 | propose 阶段多写一字段；每条裁剪必须写理由，"少做"变得可审计 |
+| 声明完成前 | 新增验证面命中判定（三面证据表） | UI / 交互类交付不再靠"测试全绿"放行；证据命中错误面会被拦下并要求补 E2E / 渲染证据或如实标注未验证 |
+| 纯后端 / 脚本 change | 验证面声明走一行轻量豁免 | 不逐面铺陈，声明开销回到合理水平 |
+| td-apply 收尾 | 新增步骤 7「输出总结（必填）」，强制含 review 结果 | 收尾消息里必然看到 review 结论；没做 review 会被明说，不静默 |
+| td-propose 收尾 | 输出清单的 review 结果行含"未做 review"状态 | 同上口径，propose 侧不再模糊 |
+| SKILL 加载体积 | 契约层判据下沉 references，按需读取 | 行为与闸门不变；触发后按需读变体，常驻上下文更省 |
 
 ## 升级方式
 
-- **atomcode / Claude Code**：更新 plugin 后重载即可，四处 manifest 版本已同步 1.22.0。
+- **atomcode / Claude Code**：更新 plugin 后重载即可，四处 manifest 版本已同步 1.23.0。
 - **Pi Agent / DSH**：同一份 `skills/`，按各自加载机制重新安装 / 打 bundle。
-- 无状态迁移、无新前置依赖、无 hook 变更。
+- 无状态迁移、无新前置依赖、无 hook 变更、无 skill / 命令增删。
+
+## 完整变更列表
+
+见 [CHANGELOG.md](CHANGELOG.md) 的 [1.23.0] 条目。

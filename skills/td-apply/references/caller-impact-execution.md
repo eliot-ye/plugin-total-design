@@ -1,6 +1,6 @@
 # Caller Impact 实测与 scope 升级回路
 
-> `td-apply` 步骤 4 Caller Impact 实测子节的判据文件——进入任务实施前，复核方案 review 结论通过后执行。触发条件、四类变更点定义与边界裁定见 `change-point-classes.md`（单一事实源）。
+> `td-apply` 步骤 4 Caller Impact 实测子节的判据文件——进入任务实施前，复核方案 review 结论通过后执行。触发条件、四类变更点定义与边界裁定见 `td-apply/references/change-point-classes.md`（单一事实源）。
 
 ## 一、Caller Impact 实测（任务实施前的闸门）
 
@@ -14,12 +14,12 @@
 
 ## 二、scope 升级回路（实测发现超 scope 时，C1）
 
-实测发现 proposal 未标注的 caller 且命中 `change-point-classes.md` 的更高档触发条件（触碰 ①③ 类高危变更点 / 跨分系统数超出原判 / 含"偏离既有架构"）→ **不得静默沿用原 scope 档位**，按以下五步执行：
+实测发现 proposal 未标注的 caller 且命中 `td-apply/references/change-point-classes.md` 的更高档触发条件（触碰 ①③ 类高危变更点 / 跨分系统数超出原判 / 含"偏离既有架构"）→ **不得静默沿用原 scope 档位**，按以下五步执行：
 
 1. **重判 change-scope**：判据见 `td-propose` 步骤 7 的 `references/change-scope-criteria.md`（单一事实源），按当前实测到的真实影响面重新判读。
 2. **升级则更新锚点行**：proposal.md 影响评估节的 `change-scope:` 锚点行改写为新档位（锚点行是判据的投影，投影更新 ≠ 引入第二判据源）。
 3. **留 `Ruling:` 记账**：为什么升级、命中哪条更高档触发条件、升级前后档位变化——记在 tasks.md 对应任务验证证据附注（`Ruling:` 形态见 `constraints` 的 `references/human-in-loop.md`）。
-4. **重触发对应新 scope 档位的方案 review**：调 `requesting-review` 的方案 review（§5），按新 scope 查 `requesting-review` 的 `references/proposal-review-checklist.md` 对应节（档位与节的对应关系以该清单为准）；**升级触发 review 判出 critical → 阻塞实施**，按 `requesting-review` 的 Verdict 分级语义处理。
+4. **重触发对应新 scope 档位的方案 review**：调 `requesting-review` 的方案 review（§5），按新 scope 查 `requesting-review` 的 `references/proposal-review-checklist.md` 对应节（档位与节的对应关系以 `requesting-review` 的 `references/proposal-review.md`「change-scope 分层」表为准）；**升级触发 review 判出 critical → 阻塞实施**，按 `requesting-review` 的 Verdict 分级语义处理。
 5. **触发既有验证证据重跑**：scope 升级扩了影响面，升级前的既有验证（change-level / 跨分系统边界）按 `verification-before-completion` 的「之前测过」条视为失效，重跑受影响边界的验证，全绿才继续实施。
 
 ## 三、tier 分层

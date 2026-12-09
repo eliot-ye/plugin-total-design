@@ -1,6 +1,6 @@
 # 方案 Review 检查清单（proposal 完成后、apply 前）
 
-本清单审的是**方案整体**，不只分系统切分。查哪些节由 **change-scope** 收口（本文件每节标题标注其适用 scope；change-scope 判据见 `td-propose` 步骤 7，查节映射见 `requesting-review` 第 5 节）。
+本清单审的是**方案整体**，不只分系统切分。查哪些节由 **change-scope** 收口（本文件每节标题标注其适用 scope；change-scope 判据见 `td-propose` 步骤 7，查节映射见 `requesting-review` 的 `references/proposal-review.md`「change-scope 分层」）。
 
 **本清单不查 tasks 层**：关键链标注 / project buffer / 任务主体约束属 `writing-plans` 域，由 `td-apply` 步骤 2 前置检查兜底，不在本 review 重复。
 
@@ -27,7 +27,7 @@
 
 ## B. 预期行为模型质量（scope-medium / scope-large）
 
-"预期行为模型"与"整体性能预期变化"两字段按下述判据逐条判，不满足 = 信号（字段定义见 `td-propose` 步骤 6.c 四判据）：
+"预期行为模型"与"整体性能预期变化"两字段按下述判据逐条判，不满足 = 信号（字段定义见 `td-propose` 的 `references/proposal-required-sections.md`「四判据」节）：
 
 - **可测量**：有具体数字（时间 / 百分比 / 计数 / 速率 / 状态转移）？反例"性能更好"；正例"100 条记录规模下 < 500ms"
 - **技术无关**：从用户 / 系统外部视角描述，不提框架 / DB / 中间件？反例"API < 200ms"（实现视角）；正例"用户看到响应无需等待"
@@ -60,4 +60,4 @@
 
 ## 分级与阻塞
 
-分级与阻塞语义由 `requesting-review` skill 第 5 节持有：方案 review 按该节的 critical / warning / nit 判定，critical **阻塞 apply**，先回 propose 改 proposal 再继续——"不继续"即不进入任务实施。
+分级与阻塞语义由 `requesting-review` 的 `references/proposal-review.md`「分级与阻塞语义」节持有：方案 review 按该节的 critical / warning / nit 判定，critical **阻塞 apply**，先回 propose 改 proposal 再继续——"不继续"即不进入任务实施。

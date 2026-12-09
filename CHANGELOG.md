@@ -2,6 +2,29 @@
 
 本文件记录 total-design plugin 的版本变更。格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本遵循 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [1.23.0] - 2026-12-09
+
+### Added
+
+- **验证面命中判据**（`verification-before-completion` 第 1 节 + `td-apply/references/completion-gates.md` 6.1 / 6.5）：声明"完成"前先判交付失败面，再验证据命中的面是否与之一致——新增「交付失败面 → 需要的证据模态 → 不够的证据」表（逻辑 / 数据、视觉 / 渲染、交互 / 端到端往返三面）。证据未命中交付失败面即该面未验证，不得宣布完成：堵住"协议层集成测试全绿、浏览器按钮全部点不动"被闸门误判为完成的洞。含 render→look 执行语义与无截图能力环境的降级规则（如实标注未验证，不伪造命中）。未改动闸门拓扑与 tier 强度。
+- **纯逻辑 / 数据面 change 的验证面声明走一行轻量豁免**（`completion-gates.md` 6.5）：全部交付物既无视觉 / 渲染面也无交互 / 端到端往返面时，可一行声明"全部为逻辑 / 数据面，既有测试命中"，不逐面铺陈——不给纯后端 / 脚本 change 强加仪式性声明开销。仍是 change 级单条声明，不引入人工阻塞门。
+- **完整性口径判据（治理"最小实现骨架"交付）**：`td-explore` 步骤 5 新增「先判完整性口径，再评五维度」——完整形状 = 核心路径 + 错误路径 + 边界情况 + 可配置面 + 该有的测试，逐项标注**本轮全做 / 刻意裁剪（写理由）/ 不适用**；判据明确禁止默认倒向"先做最小"（默认是最小 = 用户拿到骨架而非能用的东西）。`proposal-required-sections.md` 系统工程影响评估模板新增必填**「完整形状与裁剪记录」**字段，每条裁剪须写理由（YAGNI 无触发 / 依赖未就绪 / 用户已拍板另开 change），与 `requesting-review` 的 scope-creep 检查互补对齐：后者拦"多做了没背书的"，本字段拦"少做了没记录的"——方向相反，口径同源。零新增 skill / 命令 / artifact。
+- **propose / apply 结束总结强制含 review 结果**：`td-apply` 新增步骤 7「输出总结（必填）」，完成后向用户输出摘要并**强制含 change 级收尾 review 结果**（scope-small 自检通过 / scope-medium·large 通过 / 有 warning / 未做 review 必须写明）；`td-propose` 步骤 8 输出清单的"方案 review 结果"行增加"未做 review（无 review 时必须写明）"状态。两处均为只读输出步骤，不改变完成判定（6.5）与 6.3 review 语义。
+
+### Changed
+
+- **契约层三 skill 判据下沉 references（必载 -36%）**：`td-propose` / `td-apply` / `requesting-review` 把内联判据正文下沉到 6 个新 references（skip-specs 逃生阀、proposal 必填节与四判据、change-scope 判读表、caller impact 实测与 scope 升级回路、完成闸门 6.1–6.5、review 报告格式与执行语义），SKILL.md 只持触发 + 判定结论。三个 SKILL.md 合计必载 41177 → 26471 字符（-36%）；闸门数量与步骤号不变，跨 skill 契约引用全解析，change-scope 查节映射单一归口。
+- **四 skill 条件分支内容抽 references 实现按需加载**：`td-explore`「先验证为事实」协议、`td-propose`「能力清点三问」与「全局约束核对」、`test-driven-development`「三个伪测试陷阱」、`requesting-review` §5 方案 review 专属内容各抽至对应 references（`fact-verification` / `capability-inventory` / `global-constraint-check` / `test-smells` / `proposal-review`）。「常见合理化」表判定保留常驻——压力下戳破借口的机制要求提前加载，抽到 references 即失效。全部 SKILL.md 必载合计 91060 → 76368 字符（-16%）；references 总数 27 → 38。
+- **ci：npm-publish 移除 `npm ci`**（零依赖包无 lockfile，开发态）。
+
+### Fixed
+
+- **抽取残留与触发歧义清理**：caller-impact 触发句改为 tier 分层判定指向，消除与 tier-large 硬闸门的互斥（含 `td-apply` 步骤 4 正文同源残留）；删除档位→节映射与理想路径陷阱判据的跨文件复述，守住单一事实源；`td-apply` 步骤 6 删除抽取残留的重复导语与悬空冒号；TDD 正文「理想路径陷阱」指针改指 `references/test-smells.md`；`proposal-required-sections.md` 纯结构降级填法不再依赖可不存在的分析节。
+
+### Docs
+
+- 移除 autonomy-mode 讨论草稿（`docs/feat/autonomy-mode-design-2026-09-09.md`，相关结论未采纳）。
+
 ## [1.22.0] - 2026-12-03
 
 ### Added

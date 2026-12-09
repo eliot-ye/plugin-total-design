@@ -48,7 +48,9 @@
 
 同一场景可由多个 task 实现（`实现 task` 列多值），同一 task 可覆盖多个 scenario（`覆盖 scenario` 字段多值）——多对多关系，双向都要闭合。
 
-**需求条目侧核对（tier-large 追加，非默认）**：tier-large 的账本追加一层——账本 `Requirement` 列的每个需求条目至少被一行覆盖（需求条目是 requirements 级承诺，区别于 scenario 级）。需求条目侧孤儿（某需求条目没有任何 scenario 映射到它）在 tier-large 判为 blocking defect；tier-small / tier-medium 不追加本层（scenario 侧闭合已足够）。tier 分层表见本文件「tier 分层」节。
+### 需求条目侧核对（tier-large 追加，非默认）
+
+tier-large 的账本追加一层——账本 `Requirement` 列的每个需求条目至少被一行覆盖（需求条目是 requirements 级承诺，区别于 scenario 级）。需求条目侧孤儿（某需求条目没有任何 scenario 映射到它）在 tier-large 判为 blocking defect；tier-small / tier-medium 不追加本层（scenario 侧闭合已足够）。tier 分层表见本文件「tier 分层」节。
 
 ### 机械校验（产出账本时逐行做，任一不过即回改，不得带病交付）
 

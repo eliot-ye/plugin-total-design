@@ -32,7 +32,7 @@ change-level 验证通过后，对照 `proposal.md` 的"系统工程影响评估
 
 ## 6.3 change 级收尾 code review（硬步骤）
 
-两层验证（6.1 + 6.2）全部通过后，对本 change 的全部新增 / 修改代码做一次 change 级收尾 review——review 是完成判定链的最后阶段：先全绿拿验证证据，再对整体做 review。**执行语义（工具优先 + Impact plan 预处理 + LLM 兜底的逐 finding 复验、与 checkpoint review 分工、深度档位、critical 阻塞）见 `requesting-review/references/review-execution.md` 第四节（单一事实源）**，本节只定义触发条件与 change-scope 分层强度（与 proposal review 的 change-scope 口径对齐，不按 tier——tier-small 项目里的大 change 收尾不能只保底抽查）。**change-scope 档位读 proposal.md 影响评估节的 `change-scope:` 锚点行**（不是会话记忆——跨 compaction 后锚点行是唯一可靠读点；该锚点行在 `td-apply` 步骤 4 实测可能已被 scope 升级回路更新，读当前值）：
+两层验证（6.1 + 6.2）全部通过后，对本 change 的全部新增 / 修改代码做一次 change 级收尾 review——review 对象、完成判定链定位与 checkpoint review 的分工见 `requesting-review/references/review-execution.md` 第四节（本节不复述）。**执行语义（工具优先 + Impact plan 预处理 + LLM 兜底的逐 finding 复验）同见该节（单一事实源）**，本节只定义触发条件与 change-scope 分层强度（与 proposal review 的 change-scope 口径对齐，不按 tier——tier-small 项目里的大 change 收尾不能只保底抽查）。**change-scope 档位读 proposal.md 影响评估节的 `change-scope:` 锚点行**（不是会话记忆——跨 compaction 后锚点行是唯一可靠读点；该锚点行在 `td-apply` 步骤 4 实测可能已被 scope 升级回路更新，读当前值）：
 
 - `scope-small`：保底抽查——只查 Spec compliance + 安全红线。小 change 可能全程轮不到 checkpoint review，收尾是它唯一的 review 机会，不整体跳过
 - `scope-medium` / `scope-large`：review 深度按 tasks.md 全部任务 `风险` 字段的最高档取

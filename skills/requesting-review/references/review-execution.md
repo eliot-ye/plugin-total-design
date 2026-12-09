@@ -55,7 +55,7 @@ reviewed-by: subagent | unisolated-self
 <可以继续 / 必须先修 critical / 结果未回传·待补>
 ```
 
-**Verdict 锚点说明**：第一行是机器可读锚点（前四态对应 Issue 分级：无 critical = `APPROVED`；有 warning 且用户接受延后 = `APPROVED_WITH_CHANGES`；有 critical = `MUST_FIX_CRITICAL`；**委派已发起但 subagent 报告未回传到当前上下文 = `PENDING_RESULT`**）。第二行 `reviewed-by` 标注评审的隔离状态（见「Review 上下文隔离」节）。第三行自由文本保留服务人读。**读 Verdict 优先读锚点行；缺锚点行 → 视为 `MUST_FIX_CRITICAL`（保守），不静默放行**。**`PENDING_RESULT` 是 subagent 结果未回传时的唯一合法锚点**——此时**禁止**编造前三态的任何一个（见「防编造 gate」），读到 `PENDING_RESULT` 应视为「review 未完成、不得进入实施」，等同阻塞直至拿到真实结果或明确转 unisolated-self 自评。
+**Verdict 锚点说明**：第一行是机器可读锚点（前四态对应 Issue 分级：无 critical = `APPROVED`；有 warning 且用户接受延后 = `APPROVED_WITH_CHANGES`；有 critical = `MUST_FIX_CRITICAL`；**委派已发起但 subagent 报告未回传到当前上下文 = `PENDING_RESULT`**）。第二行 `reviewed-by` 标注评审的隔离状态（见 `requesting-review` 的「Review 上下文隔离」节）。第三行自由文本保留服务人读。**读 Verdict 优先读锚点行；缺锚点行 → 视为 `MUST_FIX_CRITICAL`（保守），不静默放行**。**`PENDING_RESULT` 是 subagent 结果未回传时的唯一合法锚点**——此时**禁止**编造前三态的任何一个（见 `requesting-review` 的「防编造 gate」），读到 `PENDING_RESULT` 应视为「review 未完成、不得进入实施」，等同阻塞直至拿到真实结果或明确转 unisolated-self 自评。
 
 **Verdict 前置验证**：给出"可以继续"的 Verdict 之前，先触发 `verification-before-completion` 跑验证命令拿到证据——Verdict 是完成声明，没有验证证据的"可以继续"不成立。
 

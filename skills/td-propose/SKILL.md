@@ -109,7 +109,7 @@ openspec instructions <artifact-id> --change "<name>" --json
 
 四类必填节与字段判据的权威定义见 `references/proposal-required-sections.md`（单一事实源——本节只列触发条件与"缺项不算 apply-ready"的判定结论，不重复正文）。逐项核对：
 
-- **proposal.md 必填节：系统工程影响评估**——六字段齐全；"预期行为模型"与"整体性能预期变化"须满足四判据（可测量 / 技术无关 / 用户视角 / 可验证，不适用按降级路径）。没填这一节 → 不算 apply-ready。
+- **proposal.md 必填节：系统工程影响评估**——七字段齐全（字段清单与定义见 `references/proposal-required-sections.md` 模板）；"预期行为模型"与"整体性能预期变化"须满足四判据（可测量 / 技术无关 / 用户视角 / 可验证，不适用按降级路径）。没填这一节 → 不算 apply-ready。
 - **proposal.md 必填：tier-large 总体设计文档**——`$_TD_TIER == tier-large` 时必须附 5 字段的总体设计文档（字段单一事实源见 `field-assessment/references/tier-large.md`）。没这份文档 → 不算 apply-ready。
 - **proposal.md 必填节：caller impact 分析**——触发命中时必填（变更点类别标注 + 高危标记，**不按 tier**）。触发条件与四类变更点定义见 `td-apply/references/change-point-classes.md`（单一事实源）。
 - **tasks.md 必填：关键链标注 + project buffer + 任务主体约束 + `覆盖 scenario` 字段**——任务主体须为 agent 可编程执行动作，权威定义见 `writing-plans/references/task-template.md`。不合规 → 回 6.b 补写。

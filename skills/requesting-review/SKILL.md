@@ -70,7 +70,7 @@ review 对象与作者为同一 agent 的产出时，review 不得在 authoring 
 
 **隔离载体（按优先级）**：
 
-1. **环境自带的 code review 工具**（最强隔离——工具进程外）——现有第 6 节「工具优先」已是此档。**仅当本 skill 定义的 review 维度就是工具 reviewer 内置覆盖的维度时适用**；本 skill 第 5 节方案 review 的检查清单（高内聚 / 低耦合 / 循环依赖 / 隐式依赖）超出该工具 reviewer 覆盖范围，跳过此档从第 2 档 subagent 起
+1. **环境自带的 code review 工具**（最强隔离——工具进程外）——`references/review-execution.md` 第四节「工具优先」已是此档。**仅当本 skill 定义的 review 维度就是工具 reviewer 内置覆盖的维度时适用**；本 skill 第 5 节方案 review 的检查清单（高内聚 / 低耦合 / 循环依赖 / 隐式依赖）超出该工具 reviewer 覆盖范围，跳过此档从第 2 档 subagent 起
 2. **subagent**（fresh-context，同模型）——平台支持 subagent 派发时，agent 必须尝试走 subagent 隔离，不允许跳过直接自评；subagent 在独立上下文执行 review，作者上下文拿回 review 报告继续决策。**"拿回"以结果回传到作者上下文为准**：subagent「已派出」≠「结果已到手」——两者是独立事件。**只有逐字收到 subagent 报告原文，才可将其结论（Verdict / issues / `reviewed-by: subagent` 标注）写入 artifact**；subagent 完成但报告未回传到当前上下文时，等同第 3 档降级触发（见下），不得凭自己的判断推测、代填、复述"subagent 大概会得出什么"
 3. **同上下文 LLM review（降级）**——平台不支持 subagent 派发、**或 subagent 已派出但其报告结果未回传到当前上下文**时，降级到同上下文自评，不阻塞、不询问用户。降级产物**不得**携带任何归属给 subagent 的内容
 
@@ -106,9 +106,7 @@ warning 不阻塞，但要记录在 tasks.md 的"已知问题"里。
 
 ### 6. change 级收尾 review
 
-`td-apply` 完成判定链的最后阶段：先全绿拿验证证据（6.1 + 6.2），再对整体做 review。触发条件与 change-scope 分层强度由 `td-apply` 步骤 6.3 持有（该步骤读 proposal.md 影响评估节的 `change-scope:` 锚点行取当前档位，见 `td-propose/references/change-scope-criteria.md`），本节只定义执行语义——**执行方式（工具优先 + Impact plan 预处理 + LLM 兜底的逐 finding 复验）、与 checkpoint review 的分工、深度档位、critical 阻塞，全部见 `references/review-execution.md` 第四节（单一事实源）**。
-
-**review 对象**：本 change 的全部新增 / 修改代码（不是单个任务的 diff）。每个任务各自绿，拼起来仍可能失调（接口对不上、风格两套、边界互相踩）——这是 change 级整体检查区别于任务粒度 checkpoint review 的核心。
+`td-apply` 完成判定链的最后阶段。触发条件与 change-scope 分层强度由 `td-apply` 步骤 6.3 持有（该步骤读 proposal.md 影响评估节的 `change-scope:` 锚点行取当前档位，见 `td-propose/references/change-scope-criteria.md`）；本节不重复执行语义——**完成判定链定位、review 对象、与 checkpoint review 的分工、执行方式（工具优先 + Impact plan 预处理 + LLM 兜底的逐 finding 复验）、深度档位、critical 阻塞，全部见 `references/review-execution.md` 第四节（单一事实源）**。
 
 ## 常见合理化
 
