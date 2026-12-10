@@ -298,7 +298,7 @@
 
 ### Docs
 
-- `docs/feat/td-plugin-improvements-2026-09-24.md` 新增（958 行）：td 工作流 plugin 改进清单设计讨论稿——非运行时资产，供后续演进参考。
+- `docs/feat/td-plugin-improvements-2026-09-24.md` 新增（958 行）：td 工作流 plugin 改进清单设计讨论稿——非运行时资产，供后续演进参考。（2026-12-10 归档至 `docs/archive/`，判定收敛为 1.5 / 1.2 / 1.7，其余不做或已被现有机制覆盖。）
 
 ## [1.12.0] - 2026-09-21
 
