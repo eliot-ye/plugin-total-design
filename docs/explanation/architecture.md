@@ -38,7 +38,8 @@ test-driven-development → constraints, field-assessment, system-engineering,
                           systematic-debugging, td-apply, writing-plans
 executing-plans → constraints, field-assessment, requesting-review,
                   systematic-debugging, td-apply, td-system-audit
-systematic-debugging → constraints, executing-plans, td-apply
+systematic-debugging → constraints, executing-plans, td-apply, td-propose,
+                       test-driven-development, verification-before-completion
 verification-before-completion → constraints, requesting-review,
                                  systematic-debugging, td-apply
 writing-plans → constraints, field-assessment, td-apply, td-propose, td-reverse-spec

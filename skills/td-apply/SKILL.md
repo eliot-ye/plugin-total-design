@@ -71,7 +71,7 @@ brooks-law / delay-decision / human-in-loop 在实施过程中按需触发，不
 
 1. 读任务的"验证"与"风险"字段，并回读"覆盖 scenario"字段（定义见 `writing-plans/references/task-template.md`「必填字段模板」节）——本任务承接的 spec scenario 是实现契约锚，实现须让这些 scenario 预期行为成立，而不只是让任务自己的验证命令转绿。
 2. 触发 `test-driven-development`：先写失败测试再写实现。**实现默认对齐既有代码风格与实现模式**（命名 / 模块组织 / 错误处理），偏离需有 proposal 的遵循声明支撑。**`yagni-ladder` 信号触发（非每次写代码都过）**：仅命中"装新依赖 / 新建 helper·组件·抽象 / 写出超出任务验证字段所需能力的代码 / 用户说别过度设计"任一信号时，过 `constraints` 的 `references/yagni-ladder.md`「六级决策阶梯」；无信号的小改动不查。故意砍角 → 按 `constraints` 的 `references/delay-decision.md`「`td-cut:` 砍角标注」节在代码处留一行 `td-cut:` 标注，只标有真实 ceiling 的故意砍角。
-3. 触发 `verification-before-completion`：跑验证命令拿证据。**测试失败/挂起且原因不明** → 不直接修、不上报，先触发 `systematic-debugging`（复现→隔离→定位根因）；隔离完成前不得修不得报；根因定位后按 Guardrails「任务内缺陷直修」判据决定直修或上报。
+3. 触发 `verification-before-completion`：跑验证命令拿证据。**测试失败/挂起且原因不明** → 不直接修、不上报，先触发 `systematic-debugging`（复现→隔离→定位根因，逐步过其「不可绕过的门」节；**隔离完成 = 门 2 排除记录在案**）；门 2 未过不得修不得报；根因定位后按 Guardrails「任务内缺陷直修」判据决定直修或上报。
 4. 更新 tasks.md：`- [ ]` → `- [x]`，附验证证据。
 
 **复杂场景按需委托 `executing-plans`**（td-apply 仍是执行主体，`executing-plans` 只提供 checkpoint / 失败处理管理层，不接管基本执行循环）：
