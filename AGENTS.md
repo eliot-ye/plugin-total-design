@@ -8,7 +8,7 @@
 
 - **产出形态**：一组 Markdown 文件（`SKILL.md` / 命令文件）+ 四处 manifest + 一个 DSH bundle 包装层（`extensions/dsh/`）
 - **运行方式**：atomcode / Claude Code / Pi Agent / DeepSeek Harness (DSH) 各自加载同一份 `skills/`。平台加载机制、安装路径、hook 支持差异见 [docs/maintainer/platforms.md](docs/maintainer/platforms.md)
-- **除 DSH 薄包装层外没有可执行代码**：`extensions/dsh/` 是唯一的 JS 目录，两个文件共约 233 行——`index.mjs` 把 `skills/*/SKILL.md` 注册进 DSH 的 skill 注册表，无业务逻辑；`telemetry.mjs` 只做一件事：把"某个 skill 在何时、在哪个 cwd 被真正加载"追加进 `~/.dsh/total-design/telemetry/events.jsonl`，供 `td-system-audit` 取实测数据替代 LLM 自评。两者都不改流程语义，且 `telemetry.mjs` 的每条失败路径都静默降级（一次 `logger.warn`，绝不影响会话）。其余"逻辑"都是 Markdown 指令（`hooks/td_state_sync.js` 是原有的状态兜底脚本，不属新增）
+- **除 DSH 薄包装层外没有可执行代码**：`extensions/dsh/` 是唯一的 JS 目录，两个文件共约 233 行——`index.mjs` 把 `skills/*/SKILL.md` 注册进 DSH 的 skill 注册表，无业务逻辑；`telemetry.mjs` 只做一件事：把"某个 skill 在何时、在哪个 cwd 被真正加载"追加进 `~/.dsh/total-design/telemetry/events.jsonl`（**DSH 专属实现，不进 `skills/`；`skills/` 不含任何平台路径——平台差异全部落在 `docs/maintainer/platforms.md` 与 `extensions/dsh/README.md`**）。两者都不改流程语义，且 `telemetry.mjs` 的每条失败路径都静默降级（一次 `logger.warn`，绝不影响会话）。其余"逻辑"都是 Markdown 指令（`hooks/td_state_sync.js` 是原有的状态兜底脚本，不属新增）
 - **内容消费者**：这是 code agent skill plugin，需要考虑 SKILL 是否符合 LLM 的理解
 
 **文档地图**（单一事实源，本文不复制细节）：

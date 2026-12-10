@@ -11,7 +11,13 @@ argument-hint: "<scope: current-change | project>  (optional, default current-ch
 
 ## 价值前提
 
-审计输入全部由 propose→apply→archive 循环沉淀（各源头在步骤 2 展开）。**因此**：项目零散使用 td（只 propose 不 archive、从未 reverse-spec）时源头基本为空，audit 审不到项目健康度——此时产出应理解为**合规性检查**（agent 是否按方法论走）而非项目健康检查。要审项目健康度，先走通完整循环或建立 baseline。
+审计输入来自三个源头，全部由 propose→apply→archive 循环沉淀：
+
+- **current-change scope** — 当前活跃 change 的 proposal/design/tasks。
+- **project scope 的 baseline 锚点** — `openspec/specs/` 下的主 spec（reverse-spec / archive sync 写入）；为空则跳过。
+- **project scope 的"实际 vs 预期"复盘与频率计数** — 复盘由 archive 步骤 3 产出；表 3 计数由 archive 步骤 5.2 维护（只 propose 不 archive 则计数不更新）。
+
+**因此**：项目零散使用 td（只 propose 不 archive、从未 reverse-spec）时源头基本为空，audit 审不到项目健康度——此时产出应理解为**合规性检查**（agent 是否按方法论走）而非项目健康检查。要审项目健康度，先走通完整循环或建立 baseline。
 
 ## 依赖技能
 
@@ -50,8 +56,6 @@ argument-hint: "<scope: current-change | project>  (optional, default current-ch
 
 **层次观归位**：当 `field-assessment` 识别流程允许子系统独立定 tier 时，project scope audit 应**按子系统层次分别审计**，报告里区分"子系统内部失调"和"跨子系统边界失调"——后者按"最高 tier 子系统"的强度处理（保守原则）。执行规则见 `field-assessment` 的 `references/subsystem-tiering.md`。
 
-**加载遥测（可选取证）**：若运行环境提供 skill 加载日志（默认 `~/.dsh/total-design/telemetry/events.jsonl`，每行 JSON 含 `skill`/`cwd`/`at`），用它回答两个自评答不准的问题：哪些 skill 本周期**一次都没被加载**（列入"发现的问题"作空转嫌疑，不定罪——可能确实没触发场景），哪些被高频加载却仍有同类失调（强度可能不匹配现状，见 `references/repair-routing.md`）。**文件缺失或为空 → 跳过，不算数据缺口**，退回文件系统取证；不要求用户开启。
-
 ### 3. 对照主基调四条审计
 
 对审计对象逐条审计。逐条检查清单见 `references/audit-report-template.md` 的「主基调对照清单」节——按四条主基调逐条打勾，违反项标注并触发对应 constraint 修复（见步骤 6）。
@@ -66,7 +70,7 @@ argument-hint: "<scope: current-change | project>  (optional, default current-ch
 
 ### 5. 问题落池（可选）
 
-先做适用性判断，再决定是否询问：候选资格的权威判定见 `todo-pool` 的「落池条目」子流程的「候选资格判定」节——落池条目必须是 backlog 候选（想做、用户认可、但暂不排期的开发工作）。报告"建议的下一步动作"中不满足候选资格的（如已交付内容的验收手段）**不适用 → 直接跳过，不询问**；只对满足资格的条目问："要不要把这些记进 `openspec/todo.md` 待办池？"
+先做适用性判断，再决定是否询问：候选资格的权威判定见 `todo-pool` 的「落池条目」子流程的「候选资格判定」节——落池条目必须是 backlog 候选（想做、用户认可、但暂不排期的开发工作）。报告"建议的下一步动作"中不满足候选资格的（如已交付内容的验收/验证手段）**不适用 → 直接跳过，不向用户询问**；只对满足资格的条目（非严重问题、暂不立即修复的后续事项）问："要不要把这些记进 `openspec/todo.md` 待办池？"
 
 用户同意 → 触发 `todo-pool` 的「落池条目」子流程；拒绝或没有满足资格的条目 → 跳过，不强制。
 

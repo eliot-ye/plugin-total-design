@@ -67,8 +67,12 @@ plugin_manager install_bundle target: /absolute/path/to/plugin-total-design
 
 ## 遥测（可选，默认开启，可无损关闭）
 
-DSH 层的遥测回答一个 `td-system-audit` 此前只能靠 LLM 自评回答的问题：**这套
-流程的 skill 到底有没有被真正加载，在哪些仓库里被加载。**
+遥测是 **DSH 层的诊断数据**，回答维护者的一个问题：**这套流程的 skill 到底
+有没有被真正加载，在哪些仓库里被加载。**
+
+它**不是** `td-system-audit` 的取证来源——`skills/` 正文不含本文件路径，也没有
+任何平台名，audit 不会读取它。要把它并入审计，由使用者在审计报告里自行附注，
+不写进 skill 正文（那会破坏 `skills/` 的平台无关性）。
 
 - **位置**：`${DSH_HOME:-~/.dsh}/total-design/telemetry/events.jsonl`
 - **写入时机**：`provider.get()` —— 即注册表真正把一个 skill 正文取进上下文时。
