@@ -28,11 +28,11 @@ argument-hint: <topic or question>
 
 ### 1. 激活主基调与配置层
 
-三步序列，只注入强度、不做触发判断：
+只注入强度、不做触发判断：
 
 1. **`system-engineering`** — 主基调四条进入上下文。
-2. **profile × tier 识别** — 调 `field-assessment`，判读 `$_TD_PROFILE` / `$_TD_TIER`，读入表 1 + 表 2。profile 决定 explore 侧重点（greenfield 重候选方向，brownfield 重"动老代码的影响"，maintenance 重"生产稳定性"）。
-3. **其余 constraint** — 只读强度值，不在本步判断。
+2. **profile × tier** — 调 `field-assessment` 判读 `$_TD_PROFILE` / `$_TD_TIER`，读表 1 + 表 2。profile 决定 explore 侧重点（greenfield 重候选方向，brownfield 重"动老代码的影响"，maintenance 重"生产稳定性"）。
+3. **其余 constraint** — 只读强度值；触发判断归后续步骤。
 
 ### 2. 读现场背景（config.yaml context）
 

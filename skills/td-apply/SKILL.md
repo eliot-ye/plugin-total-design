@@ -28,11 +28,11 @@ argument-hint: <change-name>
 
 ### 1. 激活主基调与配置层
 
-三步序列，只注入强度、不做触发判断：
+只注入强度、不做触发判断：
 
 1. **`system-engineering`** — 主基调四条进入上下文。
-2. **profile × tier 识别** — 调 `field-assessment`，判读 `$_TD_PROFILE` / `$_TD_TIER`，读入表 1 + 表 2 + 表 3。会话内缓存。apply 期间**不主动触发 project-scope system-audit**，但按表 3 current-change scope 频率触发 current-change audit（见步骤 6.4）。
-3. **其余 constraint** — 只读强度值，不在本步判断——后续步骤据此判断触发与 tasks 合规。
+2. **profile × tier** — 调 `field-assessment` 判读 `$_TD_PROFILE` / `$_TD_TIER`，读表 1 + 表 2 + 表 3，会话内缓存。apply 不主动触发 project-scope system-audit；current-change audit 按表 3 频率触发（步骤 6.4）。
+3. **其余 constraint** — 只读强度值；触发判断与 tasks 合规归后续步骤。
 
 ### 2. 前置检查
 

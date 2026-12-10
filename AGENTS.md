@@ -186,6 +186,10 @@ disable-model-invocation: true     ← 可选；禁止 agent 自动触发，与 
 
 执行细则：改写时保留仲裁语义，只删编辑指令与调用方清单；"谁引用本文件"类信息写进 [docs/explanation/architecture.md](docs/explanation/architecture.md#依赖图谱)。
 
+### 内容守恒（一进一出）
+
+**运行时资产总量是硬预算：新增或加长任一节，必须删或合并等重既有内容——不加总量。** 判据在 [docs/explanation/review-standard.md](docs/explanation/review-standard.md)「维度 3」的「守恒判据（一进一出）」节（单一事实源，此处不复制），要点：以**总量**为判据（Σ SKILL.md + Σ 满载 references），不以单文件为判据——单文件闸门对"搬运到 references"式膨胀失明。执行器是 `tests/test-skill-size.mjs` 的四道预算与占用率打印；任一指标占用率 >85% 时，加法 PR 必须在改动说明里给出等量删除项清单，否则退回。
+
 ### 命令文件编辑
 
 命令文件位于 `commands/`，文件名 = 命令名（扁平 kebab-case，无冒号）。

@@ -39,11 +39,11 @@ argument-hint: "<scope: current-change | project>  (optional, default current-ch
 
 ### 1. 激活主基调与配置层
 
-三步序列，只注入强度、不做触发判断：
+只注入强度、不做触发判断：
 
 1. **`system-engineering`** — 主基调四条进入上下文。
-2. **profile × tier 识别** — 调 `field-assessment`，判读 `$_TD_PROFILE` / `$_TD_TIER`，读入表 1 + 表 2 + 表 3。会话内缓存。读表 3 只为报告里引用间隔；频率达阈值的判定与计数器维护归 `td-archive` 步骤 5.2，current-change 的按关键链任务粒度触发归 `executing-plans` 步骤 1。
-3. **其余 constraint** — 只读强度值，不在本步判断。
+2. **profile × tier** — 调 `field-assessment` 判读 `$_TD_PROFILE` / `$_TD_TIER`，读表 1 + 表 2 + 表 3，会话内缓存。读表 3 只为报告里引用间隔；频率达阈值的判定与计数器维护归 `td-archive` 步骤 5.2，current-change 的按关键链任务粒度触发归 `executing-plans` 步骤 1。
+3. **其余 constraint** — 只读强度值；触发判断归后续步骤。
 
 ### 2. 收集审计对象
 

@@ -28,11 +28,11 @@ change 完成后归档。归档不是删除，是把"已完成的学习"沉淀�
 
 ### 1. 激活主基调与配置层
 
-三步序列，只注入强度、不做触发判断：
+只注入强度、不做触发判断：
 
 1. **`system-engineering`** — 主基调四条进入上下文。
-2. **profile × tier 识别** — 调 `field-assessment`，判读 `$_TD_PROFILE` / `$_TD_TIER`，读入表 1 + 表 2 + 表 3（archive 需表 3 判 system-audit 频率触发）。会话内缓存。
-3. **其余 constraint** — 只读强度值，不在本步判断——后续步骤据此判断触发与 tasks 合规。
+2. **profile × tier** — 调 `field-assessment` 判读 `$_TD_PROFILE` / `$_TD_TIER`，读表 1 + 表 2 + 表 3（archive 需表 3 判 system-audit 频率触发），会话内缓存。
+3. **其余 constraint** — 只读强度值；触发判断归后续步骤。
 
 ### 2. 前置检查
 

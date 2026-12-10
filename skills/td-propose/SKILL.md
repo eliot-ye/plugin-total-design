@@ -28,10 +28,10 @@ kebab-case change 名 / 自然语言描述（推导 kebab-case 名）/ 空（问
 
 ### 1. 激活主基调与配置层
 
-三步序列，只注入强度、不做触发判断：
+只注入强度、不做触发判断：
 
 1. **`system-engineering`** — 主基调四条进入上下文；propose 的每个判断都在其框架下做。
-2. **profile × tier 识别** — 调 `field-assessment`，判读 `$_TD_PROFILE` / `$_TD_TIER`，读入表 1 + 表 2（`yagni-ladder` 信号驱动、无分档，不入表）。会话内缓存。
+2. **profile × tier** — 调 `field-assessment` 判读 `$_TD_PROFILE` / `$_TD_TIER`，读表 1 + 表 2（`yagni-ladder` 信号驱动、无分档，不入表），会话内缓存。
 3. **其余 constraint** — 只读强度值；触发判断归步骤 3。
 
 ### 2. 读现场背景（config.yaml context）
