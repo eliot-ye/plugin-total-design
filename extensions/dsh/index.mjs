@@ -12,6 +12,7 @@
 import { readFile, readdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, join, sep } from "node:path";
+import { record as recordTelemetry } from "./telemetry.mjs";
 
 /** Precedence rank for packaged skill providers; mirrors BUNDLED_SKILL_RANK. */
 const BUNDLED_SKILL_RANK = 600;
@@ -143,6 +144,12 @@ function apply(ctx, config = {}) {
 				await readFile(locator, { encoding: "utf8", signal: options?.signal }),
 				locator,
 			);
+			// The only reliable signal that a total-design skill body actually entered a
+			// model context: the registry calls get() at load time, never at list time.
+			// SkillLookupOptions carries cwd but no session id, so this measures real
+			// per-repo activation, not session attribution. Fire-and-forget: record()
+			// swallows every failure and cannot affect the load path.
+			void recordTelemetry(ctx, { event: "load", skill: summary.name, cwd: options?.cwd });
 			return { ...summary, content: parsed.content };
 		},
 	};

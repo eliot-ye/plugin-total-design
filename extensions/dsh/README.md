@@ -10,7 +10,12 @@ atomcode / Claude Code / Pi 的加载现状不受影响。
 ## 这是什么
 
 - `index.mjs` —— DSH skill provider（ESM、零运行时依赖）。从 `../../skills/*/SKILL.md`
-  读取 18 个 skill，经 `ctx.skills.registerProvider` 注册进会话目录。
+  读取 18 个 skill，经 `ctx.skills.registerProvider` 注册进会话目录；并在
+  `provider.get()`（即 skill **真正被加载进上下文**的时刻）记一条遥测。
+- `telemetry.mjs` —— 遥测落盘。把"何时、哪个 skill、在哪个 cwd、被判为哪个 skill
+  加载成功"追加进 `~/.dsh/total-design/telemetry/events.jsonl`（每行一条 JSON，
+  带 `v` 版本字段与 ISO 时间戳）。**只追加，从不改写会话状态**；目录不可写时
+  一次 `logger.warn` 后彻底静默，任何失败都不影响 skill 加载。
 - `cordis.patch.yml` —— bundle 补丁层：insert 一行 `{id: total-design-skill-provider, name: ./index.mjs}`。
   `name` 是相对本 patch 文件的路径，因此无需改根 `package.json` 的 `main`/`exports`。
 - 本文件 —— 安装说明与已知限制。
@@ -47,8 +52,9 @@ plugin_manager install_bundle target: /absolute/path/to/plugin-total-design
   **`td-list`（`openspec list` 查询）没有同名 skill，在 DSH 下缺失**，
   需要时可用 bash 直接跑 `openspec list`。
 - **`hooks/`（SessionEnd）无对应加载器** —— DSH 没有 Claude Code 式
-  `hooks.json`/`SessionEnd`；`.td-state/` 的状态校正在 DSH 下需改写为
-  Cordis 插件事件订阅（未提供，属后续工作）。
+  `hooks.json`/`SessionEnd`；`.td-state/` 的状态校正（从文件系统事实推导
+  `profile-tier.yaml` 等）在 DSH 下**仍未实现**。注意与遥测的区别：遥测记录
+  "skill 被加载过"这一事实，不推导、不写入 `.td-state/`，二者不互相替代。
 - **`argument-hint` 被忽略** —— DSH 只认 `name`/`description`/
   `whenToUse`/`metadata`/`disable-model-invocation`/`user-invocable`；
   `argument-hint` 属未知字段，被静默丢弃，不影响加载。
@@ -58,6 +64,24 @@ plugin_manager install_bundle target: /absolute/path/to/plugin-total-design
   无压力时不受影响。需要时建议压缩这两篇。
 - **分发即分发可执行代码** —— DSH 插件是宿主进程内的 JS，不受工作区
   沙箱限制；本仓库由此从「纯 Markdown 插件」变成「含薄 JS 的插件」。
+
+## 遥测（可选，默认开启，可无损关闭）
+
+DSH 层的遥测回答一个 `td-system-audit` 此前只能靠 LLM 自评回答的问题：**这套
+流程的 skill 到底有没有被真正加载，在哪些仓库里被加载。**
+
+- **位置**：`${DSH_HOME:-~/.dsh}/total-design/telemetry/events.jsonl`
+- **写入时机**：`provider.get()` —— 即注册表真正把一个 skill 正文取进上下文时。
+  `provider.list()`（只列目录）不写，所以这份数据衡量的是**真实加载**，不是
+  "装了这个插件"。
+- **格式**：每行一个 JSON 对象，`{"v":1,"at":"<ISO>","event":"load","skill":"<name>","cwd":"<cwd>"}`。
+  `v` 是格式版本，后续扩字段时靠它区分。
+- **关闭**：把 `extensions/dsh/index.mjs` 里 `recordTelemetry(...)` 那一行删掉即可，
+  或设 `DSH_HOME` 指向不可写路径——后者会走静默降级路径，不报错。
+- **不做什么**：不记录 prompt 内容、不记录文件内容、不上报网络。只记 skill 名 +
+  cwd + 时间。
+- **限制**：`SkillLookupOptions` 只有 `cwd` 和 `signal`，没有 session id，因此
+  这份数据**不能按会话归因**，只能按 skill × cwd 聚合。
 
 ## 一致性
 
