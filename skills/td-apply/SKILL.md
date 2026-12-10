@@ -103,7 +103,7 @@ brooks-law / delay-decision / human-in-loop 在实施过程中按需触发，不
 实施途中发现 design / spec / proposal 与代码现实冲突（前提假设不成立 / 设计行不通 / spec 漏场景）——属 apply 全局必停场景，不允许自行绕过 artifact 继续写：
 
 1. **停下实施**，触发 `constraints` 的 `references/human-in-loop.md` 让用户拍：(a) 回写 artifact（改完继续），还是 (b) 改代码迁就 artifact（仅限冲突属实现细节时）。
-2. 用户选回写 → 在本 change 内直接更新对应 artifact（design / spec delta；proposal 影响评估节失实的一并修正），并在 tasks.md 记录"回写了 X，原因：<…>"。
+2. 用户选回写 → 在本 change 内直接更新对应 artifact（design / spec delta；proposal 影响评估节失实的一并修正），并在 tasks.md 记录"回写了 X，原因：<…>"。**更新 spec delta 时同步 scenario→test 覆盖账本**（新增 scenario → 补账本行；改措辞 → 复核断言强度，判据见 `td-propose/references/scenario-test-map-template.md`）。
 3. **证据失效重跑** — 回写使受影响任务的既有验证证据作废，按 `verification-before-completion`「之前测过」条重跑；波及分系统边界时重跑步骤 6.2 对应边界。重跑全绿后才继续实施。
 4. 继续实施。
 
