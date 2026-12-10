@@ -43,7 +43,7 @@ argument-hint: <change-name>
 | change 完整性 | 恒需要 | artifact 不全 / proposal 无"系统工程影响评估"节 → 不算 apply-ready，停下问用户；"预期行为模型"字段缺失不阻塞（旧 change 兼容降级，以步骤 6.2 实际行为验证为准） |
 | tier-large 总体设计文档 | `$_TD_TIER == tier-large` | 缺文档 → **阻塞 apply**，提示回 `/td-propose` 补 |
 | caller impact 分析节 | 命中触发条件（**按 change-scope，不按 tier**） | 缺节 → 不算 apply-ready，提示回 `/td-propose` 步骤 6.c 补 |
-| WIP 上限（硬阻塞，补拦） | 活跃 change 数达上限（propose 阶段 WIP 阻塞被 override 穿透或漏拦） | 阻塞本步骤、不进步骤 3；执行 `constraints` 的 `references/wip-limit.md`「硬约束 + override 机制」，override 通过后继续步骤 3 |
+| WIP 提示阈值（软提示，不阻塞） | 活跃 change 数达提示阈值（补拦遗漏） | 继续步骤 3，同时给一行提醒 + 堆积代价；执行 `constraints` 的 `references/wip-limit.md`「软提示机制」 |
 | critical-buffer | tasks.md 未标关键链 + project buffer（比例查表 1，见 `field-assessment/references/strength-matrix.md`） | 触发 `writing-plans` 补上（应在 propose 阶段完成，此处只补漏） |
 | scenario→test 账本 + 三向闭合 | `applyRequires` 含 `specs` 且未被 `skip_specs` 跳过 | 缺账本 / 有未标 `N/A` 的 unmapped scenario / 任一侧孤儿 → 不算 apply-ready，提示回 `/td-propose` 步骤 6.c 补；specs 被跳过 → 整体跳过 |
 

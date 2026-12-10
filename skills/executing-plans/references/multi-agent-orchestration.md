@@ -8,7 +8,7 @@
 
 并行风险不对称：判错"可并行"→ 合并冲突 / 重复实现 / 伪造合并，**部分污染 artifact 不可恢复**；判错"不可并行"（过度保守）→ 只损失速度，**有界可恢复**。所以默认姿态是**串行推进**，仅当「可并行四条件」全部满足才派发。
 
-扩大并行会触发协调成本约束，强度按 `field-assessment` 表 1 的 brooks-law 行取值（tier-small 不强制 / tier-medium 提醒 / tier-large 强制），表 1 见 `field-assessment` 的 `references/strength-matrix.md`；同时受 `constraints` 的 `references/wip-limit.md` 的活跃 change 上限约束（上限值同出表 1，本文件不复述数值）。
+扩大并行会触发协调成本约束，强度按 `field-assessment` 表 1 的 brooks-law 行取值（tier-small 不强制 / tier-medium 提醒 / tier-large 强制），表 1 见 `field-assessment` 的 `references/strength-matrix.md`；同时活跃 change 数达 `constraints` 的 `references/wip-limit.md` 的提示阈值时，按该文件「软提示机制」呈现堆积代价（阈值同出表 1，本文件不复述数值）。
 
 ## 可并行四条件（全部满足才派发，缺一即串行）
 

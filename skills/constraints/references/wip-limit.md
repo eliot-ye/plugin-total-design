@@ -4,53 +4,55 @@
 
 **系统工程主基调第 4 条：开放的复杂巨系统。** 复杂巨系统不能并行硬解。同时开太多 change，彼此的相互作用无法被 agent 同时持有——每个 change 都半途而废，整体性能下降。
 
-"不能并行硬解"是硬约束，不是建议——违反即系统失调。但钱学森系统工程也尊重"触发式而非强制"哲学：硬约束默认阻塞，用户显式 override 时松绑，override 时触发额外强制提醒。
+WIP 提示阈值是**软提示机制**，不是硬阻塞——它提醒用户"有多个 change 只 propose 没 apply/archive"，但不阻断流程。这符合本 plugin"触发式而非强制"的哲学：约束的作用是让风险可见，不是替用户拍板。
 
 ## 规则
 
-同时活跃的 change 数量上限按当前 tier 查表 1 的 wip-limit 行取值（表 1 见 `field-assessment/references/strength-matrix.md`）。
+活跃 change 数的提示阈值按当前 tier 查表 1 的 wip-limit 行取值（表 1 见 `field-assessment/references/strength-matrix.md`）——该值是**提示阈值**，不是闸门。
 
 "活跃"定义：已经 `/td-propose` 但还没 `/td-archive` 的 change。
 
-### 硬约束 + override 机制
+### 软提示机制
 
-WIP 上限是硬约束，违反必须有控制流后果。执行规则：
+执行规则：
 
-1. **检测**：`/td-propose` 或 `/td-apply` 在前置检查时，读当前活跃 change 数与 wip-limit 上限对比。计数用 `openspec list`（只列活跃 change，`archive/` 目录下的不计入——与上文的"活跃"定义一致）。
-2. **未达上限**：继续执行。
-3. **已达上限（默认硬阻塞）**：
-   - 阻塞当前 `/td-propose` 或 `/td-apply`，不执行后续步骤。
-   - 告诉用户："tier-XXX 下 WIP 上限是 N，当前活跃 N 个。并行硬解复杂巨系统会制造全局失调（主基调第 4 条）。"
-   - 给出两个选项：(a) 先 `/td-archive` 一个再 propose/apply；(b) 显式 override。
-   - **连续 override 检测**：若当前活跃 change 中已有 change 的 `proposal.md` 记录过 override（override 流程 d 步的落点），在本步提示里额外加一句"已连续 override，WIP 硬约束正在失效"——防止 override 滥用。
-   - 等待用户决策。
-4. **override 流程（用户选 override 时）**——本文件是 override 回路的单一编排点，子步序列如下：
+1. **检测**：`/td-propose` 或 `/td-apply` 在前置检查时，读当前活跃 change 数与提示阈值对比。计数用 `openspec list`（只列活跃 change，`archive/` 目录下的不计入——与上文的"活跃"定义一致）。
+2. **未达阈值**：继续执行，不提示。
+3. **已达阈值（软提示，不阻塞）**：
+   - **不阻塞**当前 `/td-propose` 或 `/td-apply`，继续执行后续步骤。
+   - 给出一行提醒："当前活跃 <实际数> 个 change（tier-<当前 tier> 提示阈值 <阈值>）。堆积的 change 会摊薄每个 change 得到的注意力——建议先 `/td-archive` 一个。"
+   - 有 change 已 propose 但超过 7 天未 apply 时，额外提醒："M 个 change 已 propose 未实施超过 7 天，建议 review 优先级或撤回。"
+4. **长期堆积检测**：连续 3 次检测都达阈值 → 在 `/td-system-audit` 报告中列为"长期 WIP 堆积"项，提示用户 review 未完成 change 的优先级。
 
-   a. 触发 `brooks-law` 强制提醒（扩大并行前的协调成本反思）。
-   b. 触发 `critical-buffer` 评估（并行 change 对关键链 buffer 的影响，见同目录 `critical-buffer.md` 的「隐性 buffer 压缩」节）。
-   c. 调 `human-in-loop` 第 6 类执行"显式确认风险"回路（`human-in-loop` 在本回路里只做"描述风险 + 列选项 + 等用户确认"，序列由本节编排）。
-   d. 用户确认后，在 change 的 `proposal.md` 里记录"override WIP 上限，用户已确认风险"——作为后续 `/td-system-audit` 的输入。同一步骤 a 中 `brooks-law` 的扩大并行确认由 `brooks-law` 自行落点（`design.md` 作为"已知风险"，非 override 场景的扩大并行确认）；override 场景的 WIP 确认由本文件落点（`proposal.md`）——两处落点不冲突。
-   e. 才继续执行后续步骤。
+### 堆积的代价（为什么仍有价值）
+
+软提示不阻塞，但堆积的风险客观存在——提示本身要讲清代价，否则用户会习惯性忽略：
+
+- **注意力摊薄**：N 个活跃 change，每个得到的上下文关注度约 1/N，每个都更容易半途而废。
+- **隐性 buffer 压缩**：跨 change 的注意力分散会压缩每个 change 关键链的 buffer（见同目录 `critical-buffer.md` 的「隐性 buffer 压缩」节）。
+- **冲突窗口**：多 change 改同一 codebase 时冲突概率随并行数上升（见同目录 `brooks-law.md`）。
 
 ### 常见合理化
 
-| 合理化（agent 对自己说的话） | 现实 |
+| 合理化（agent 或用户对自己说的话） | 现实 |
 |---|---|
-| "就超一个，用户赶进度" | 一次 override 就让硬约束变软——约束力在于每次超限都有控制流后果，豁免一次 = 建立先例 |
-| "这些 change 互不相关，不会互相干扰" | "相互作用无法同时持有"不依赖主观相关性——上下文切换成本、buffer 消耗、冲突窗口都是客观存在（主基调第 4 条） |
-| "先 override 完成这个，回头立刻 archive" | "立刻"没有控制流保证——override 记录进 `proposal.md`，就是给 `/td-system-audit` 留下回检证据（override 流程 d 步） |
-| "合并几个 change 一起过，效率更高" | 并行装配 = 多条关键链抢同一个 project buffer，协调成本随并行数超线性增长（同目录 `brooks-law.md`） |
+| "这些 change 互不相关，不会互相干扰" | "相互作用无法同时持有"不依赖主观相关性——上下文切换成本、buffer 压缩、冲突窗口都是客观存在（主基调第 4 条） |
+| "先开几个，回头立刻 archive" | "立刻"没有控制流保证——堆积的 change 就是给 `/td-system-audit` 留的长期风险项 |
+| "提示而已，无视就好" | 忽略提示 = 主动放弃堆积防护；代价在堆积爆发时由用户承担 |
 
 ## 触发时机
 
-- 用户想 `/td-propose` 一个新 change，但活跃 change 数已达上限
+- 用户想 `/td-propose` 一个新 change，而活跃 change 数已达提示阈值
 - 用户想同时推进多个 change
-- **被 `/td-system-audit` 触发修复时**：audit 发现"同时开太多 change（WIP 超限）"问题时，触发本文件的「硬约束 + override 机制」节，阻塞下一个 `/td-propose` 或 `/td-apply`，直到用户 archive 一个或显式 override。
+- **`/td-system-audit` 定期检查时**：长期堆积（连续 3 次达阈值）作为审计项呈现
 
 ## 触发时 agent 应做的事
 
-执行 `## 规则` 节的「硬约束 + override 机制」（权威流程在该节）。
+执行 `## 规则` 节的「软提示机制」——给提示、说明代价、继续执行，不阻塞、不等待用户决策。
 
 ## 不做的事
 
+- 不阻塞用户的 `/td-propose` 或 `/td-apply` 操作
+- 不要求用户先确认风险才继续
 - 不自动 archive 用户的 change
+- 不反复长篇解释——一行提醒 + 一行代价说明即可

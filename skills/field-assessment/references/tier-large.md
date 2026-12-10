@@ -20,9 +20,9 @@ large 系统的每个 change，proposal 里必须附"总体设计文档"：
 
 ### 2. WIP 限制
 
-大系统并行硬解几乎必然制造失调。同一时刻至多允许的活跃 change 数按表 1 的 wip-limit 行取值（表 1 见 `strength-matrix.md`）。
+大系统并行硬解风险最高。提示阈值按表 1 的 wip-limit 行取值（表 1 见 `strength-matrix.md`），达阈值时给最强提示——该值是提示阈值，不阻塞。
 
-如果用户坚持要并行，执行 `constraints` 的 `references/wip-limit.md` 的「硬约束 + override 机制」——override 回路编排由该文件单一持有（brooks-law 提醒 → critical-buffer 评估 → human-in-loop 第 6 类确认 → 记录）。
+若用户达阈值后仍要继续并行，按 `constraints` 的 `references/wip-limit.md` 的「软提示机制」呈现堆积代价，并联动 `brooks-law` 的协调成本提醒与 `critical-buffer` 的 buffer 摊薄评估（human-in-loop 第 6 类通道负责把代价说清，不阻塞）。
 
 ### 3. 关键链 buffer
 

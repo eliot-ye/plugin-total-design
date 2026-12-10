@@ -27,7 +27,7 @@ Brooks 在《人月神话》里的原话是"向进度落后的项目加人手，
 - 用户说"并行多开几个 subagent" / "多开几个 agent 一起干" / 同时推进多个 change
 - `/td-apply` 时用户要求并行多个 subagent 加速
 - change 的 tasks.md 里出现"并行"字样，且并行的是关键链或共享同一 codebase / buffer
-- **WIP override 时被 `wip-limit` 触发**：用户对 WIP 超限显式 override 时，`wip-limit` 的 override 流程会触发本文件做强制提醒（见同目录 `wip-limit.md` 的「硬约束 + override 机制」节）。
+- **WIP 达阈值时被 `wip-limit` 联动**：活跃 change 数达到提示阈值时，`wip-limit` 的软提示会指出堆积代价；用户仍选择继续并行时，本文件按当前 tier 强度给出协调成本提醒（见同目录 `wip-limit.md` 的「软提示机制」节）。
 
 ## 触发时 agent 应做的事
 

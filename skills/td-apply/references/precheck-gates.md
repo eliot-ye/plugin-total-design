@@ -22,9 +22,9 @@ artifact 是否齐全？proposal 是否有"系统工程影响评估"节？没有
 
 **按 change-scope，不按 tier**：若 change 命中 caller impact 触发条件（条件与四类变更点定义见 `references/change-point-classes.md`，命中即 change-scope 为 medium/large），检查 proposal 是否附了「caller impact 分析」节（变更点类别标注 + 高危标记，见 `td-propose` 步骤 6.c）。**不加 tier 前置**——tier-small 项目里的大 change 照样要填，否则 propose 阶段的方案 review（scope-large 的 D 节「caller impact 完备性」）查的是一个本可不填的节。缺项 → **不算 apply-ready**，提示用户回 `/td-propose` 步骤 6.c 补节。后续步骤 4 实测子节不再重复此检查。
 
-### WIP 上限（硬阻塞，补拦）
+### WIP 提示阈值（软提示，补拦）
 
-当前活跃 change 数已达上限？（apply 一个已达上限意味着 propose 阶段的 WIP 硬阻塞被 override 穿透，或 propose 阶段漏拦）。已达 → **阻塞本步骤，不执行步骤 3**，执行 `constraints` 的 `references/wip-limit.md` 的「硬约束 + override 机制」节（权威在该文件；override 通过后继续步骤 3）。
+当前活跃 change 数达提示阈值？（apply 时达阈值意味着堆积已形成）。已达 → **继续步骤 3**，同时给一行提醒 + 堆积代价说明；执行 `constraints` 的 `references/wip-limit.md` 的「软提示机制」节（权威在该文件）。**不阻塞、不要求用户先确认。**
 
 ### critical-buffer
 

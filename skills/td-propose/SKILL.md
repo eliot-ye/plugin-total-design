@@ -42,7 +42,7 @@ kebab-case change 名 / 自然语言描述（推导 kebab-case 名）/ 空（问
 
 对照步骤 1 的强度与 change 状态判读。命中即按权威文件执行：
 
-- **WIP 上限（硬阻塞）** — 活跃 change 数达上限 → 阻塞本步骤、不进步骤 4；执行 `constraints` 的 `references/wip-limit.md`「硬约束 + override 机制」，override 通过后继续步骤 4。
+- **WIP 提示阈值（软提示，不阻塞）** — 活跃 change 数达提示阈值 → **继续步骤 4**，同时给一行提醒 + 堆积代价说明；执行 `constraints` 的 `references/wip-limit.md` 的「软提示机制」节（权威在该文件）。
 - **需求澄清** — 描述不清晰到可以 propose → 触发 `constraints` 的 `references/human-in-loop.md` 询问；纪律见 `references/clarification-policy.md`（问题总数 ≤ 3，优先级 scope > security/privacy > UX > 技术细节；有合理默认即不问，假设写入 proposal）。用户本轮外已明确说过、或说"别问了按你说的来" → 视同已澄清，假设仍写入 proposal。
 - **TODO 池承接** — 读 `openspec/todo.md`（不存在 → 空池，不主动创建）；列未勾选（`- [ ]`）主条目按 P0→P1→P2 呈现（未标注低于 P2）。输入为空或用户无明确描述 → 让用户从池里挑（change 名由条目语义推导）；已给描述 → 有语义重合条目则提示"要不要基于它 propose"。同一主条目可承接多个 change，不算重复建。格式见 `todo-pool`「格式约定」节。
 - **brownfield baseline** — `$_TD_PROFILE == profile-brownfield` 且 `openspec/specs/` 无相关 baseline → 提示先 `/td-reverse-spec`；用户同意后执行、完成回本步骤。

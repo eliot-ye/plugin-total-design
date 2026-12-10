@@ -27,9 +27,9 @@ user-invocable: false
 | 关键链识别 / project buffer 保护 / 隐性 buffer 压缩 | `critical-buffer` | `references/critical-buffer.md` | 第 1、2 条 |
 | 可逆决策延迟 / 分层决策 / 层次观 | `delay-decision` | `references/delay-decision.md` | 第 3 条 |
 | 何时停下等用户 / 必停场景 / 强度叠加 | `human-in-loop` | `references/human-in-loop.md` | 第 2、3 条 |
-| 活跃 change 上限 / WIP 硬约束 + override | `wip-limit` | `references/wip-limit.md` | 第 4 条 |
+| 活跃 change 堆积 / WIP 达阈值提示 | `wip-limit` | `references/wip-limit.md` | 第 4 条 |
 | 过度工程 / 装多余依赖 / 造已有轮子 / YAGNI | `yagni-ladder` | `references/yagni-ladder.md` | 第 1、4 条 |
 
 ## 如何被引用
 
-引用路径统一见上方「子约束映射」节：命中触发场景 → 读本 skill → 按映射读对应 `references/<name>.md`；约束强度（表 1/表 2/表 3）与 override 回路编排由各 references 文件与 `field-assessment` 的「如何被引用」节持有。
+引用路径统一见上方「子约束映射」节：命中触发场景 → 读本 skill → 按映射读对应 `references/<name>.md`；约束强度（表 1/表 2/表 3）与跨 constraint 的联动编排由各 references 文件与 `field-assessment` 的「如何被引用」节持有。
