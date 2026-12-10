@@ -22,7 +22,7 @@
 ## 维度 1：逻辑冲突
 
 - **强度单一事实源一致性**：constraint / tier / profile skill 正文的强度表述（"必须强制""上限 N""X% buffer""显式确认才继续"）是否与 `field-assessment` 表 1 / 表 2 / 表 3 一致？正文写死数值或无条件强度断言而表 1 是另一套 = 冲突；修正方向：正文改引用式或补 tier 分支。
-- **权威流程单一编排**：同一流程（如 WIP 堆积提示的代价呈现与联动）是否只由一个 references 持有编排（`constraints/references/wip-limit.md`）？其他 skill 描述时必须"指向权威"，复述简化版漏环节 = 冲突。
+- **权威流程单一编排**：同一流程（如 checkpoint 的必停判据与代价呈现）是否只由一个 references 持有编排（`constraints/references/human-in-loop.md`）？其他 skill 描述时必须"指向权威"，复述简化版漏环节 = 冲突。
 - **跨 skill 触发/引用一致性**：skill 的「触发时机」与权威触发方（如 `td-system-audit` 步骤 6 映射表）是否匹配？依赖技能节与正文实际引用是否一致？
 - **数字一致性**：跨 skill 同一概念的数字（"失败 2 次 vs 3 次""每完成 N 个 change"）口径是否统一或显式说明关系？
 

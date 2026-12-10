@@ -14,20 +14,20 @@ Brooks 在《人月神话》里的原话是"向进度落后的项目加人手，
    - **同一 codebase 的冲突窗口**：并行 subagent 改同一仓库，改动落点重叠时合并冲突、语义冲突、重复实现的概率随并行数上升。
    - **project buffer 的抢占**：多条关键链同时抢同一个 project buffer，每条链实际可用的 buffer 被摊薄（参考同目录 `critical-buffer.md`）。
    - **review 阶段的串行化**：每个 subagent 的产出都要回到作者上下文过 `requesting-review` 的隔离闸门——**派发可以并行，review 回传与裁决是串行的**，这是并行加速的天花板，常被忽略。
-   - **同时持有的相互作用**：单个 context window 无法同时持有 N 个 change 的全部相互作用，注意力被 1/N 摊薄，每个 change 都更容易半途而废（参考同目录 `wip-limit.md`）。
+   - **同时持有的相互作用**：单个 context window 无法同时持有 N 个 change 的全部相互作用，注意力被 1/N 摊薄，每个 change 都更容易半途而废。
 
 2. **可并行性**：这个任务真的可并行吗？还是它的关键链是串行的——强行并行只是把串行依赖伪装成并行，冲突会在汇合点爆发？（参考同目录 `critical-buffer.md`）
 
 3. **review 串行化是否已经到顶**：即使派发并行，subagent 报告的回传 + 裁决仍串行——并行收益是否已经被这个串行段吃掉？
 
-4. **替代方案**：扩大并行之前，是否试过"减少 WIP"、"缩小范围"、"延迟非关键决策"？（分别见 `wip-limit.md` / `delay-decision.md`）
+4. **替代方案**：扩大并行之前，是否试过"减少同时进行的 change"、"缩小范围"、"延迟非关键决策"？（分别见 `delay-decision.md`）
 
 ## 触发时机
 
 - 用户说"并行多开几个 subagent" / "多开几个 agent 一起干" / 同时推进多个 change
 - `/td-apply` 时用户要求并行多个 subagent 加速
 - change 的 tasks.md 里出现"并行"字样，且并行的是关键链或共享同一 codebase / buffer
-- **WIP 达阈值时被 `wip-limit` 联动**：活跃 change 数达到提示阈值时，`wip-limit` 的软提示会指出堆积代价；用户仍选择继续并行时，本文件按当前 tier 强度给出协调成本提醒（见同目录 `wip-limit.md` 的「软提示机制」节）。
+- **活跃 change 数堆积时**：同时推进 N 个 change 仍要扩大并行，本文件按当前 tier 强度给出协调成本提醒（"同时持有的相互作用"条）。
 
 ## 触发时 agent 应做的事
 

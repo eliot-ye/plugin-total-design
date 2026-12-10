@@ -16,7 +16,7 @@ OpenSpec 契约层入口。在写代码之前，让人和 AI 对"建什么、为
 
 ## 服务的主基调原则
 
-**系统工程主基调第 3 条：从定性到定量的综合集成。** 本 skill 的具体动作是：步骤 6.c 强制 proposal 写"系统工程影响评估"节（含"预期行为模型"字段，即综合集成的"模型"载体），完成从定性到定量的综合集成。
+**系统工程主基调第 3 条：从定性到定量的综合集成。** 本 skill 的具体动作是：步骤 6.c 强制 proposal 写"系统工程影响评估"节（含"预期行为模型"字段，即综合集成的"模型"载体）。
 
 ## 输入
 
@@ -42,9 +42,8 @@ kebab-case change 名 / 自然语言描述（推导 kebab-case 名）/ 空（问
 
 对照步骤 1 的强度与 change 状态判读。命中即按权威文件执行：
 
-- **WIP 提示阈值（软提示，不阻塞）** — 活跃 change 数达提示阈值 → **继续步骤 4**，同时给一行提醒 + 堆积代价说明；执行 `constraints` 的 `references/wip-limit.md` 的「软提示机制」节（权威在该文件）。
 - **需求澄清** — 描述不清晰到可以 propose → 触发 `constraints` 的 `references/human-in-loop.md` 询问；纪律见 `references/clarification-policy.md`（问题总数 ≤ 3，优先级 scope > security/privacy > UX > 技术细节；有合理默认即不问，假设写入 proposal）。用户本轮外已明确说过、或说"别问了按你说的来" → 视同已澄清，假设仍写入 proposal。
-- **TODO 池承接** — 读 `openspec/todo.md`（不存在 → 空池，不主动创建）；列未勾选（`- [ ]`）主条目按 P0→P1→P2 呈现（未标注低于 P2）。输入为空或用户无明确描述 → 让用户从池里挑（change 名由条目语义推导）；已给描述 → 有语义重合条目则提示"要不要基于它 propose"。同一主条目可承接多个 change，不算重复建。格式见 `todo-pool`「格式约定」节。
+- **TODO 池承接** — 读 `openspec/todo.md`（不存在 → 空池，不主动创建）；未勾选主条目按 P0→P1→P2 呈现。输入为空 → 用户从池里挑（change 名由条目语义推导）；已给描述 → 有语义重合条目则提示"要不要基于它 propose"。同一主条目可承接多个 change。格式见 `todo-pool`「格式约定」节。
 - **brownfield baseline** — `$_TD_PROFILE == profile-brownfield` 且 `openspec/specs/` 无相关 baseline → 提示先 `/td-reverse-spec`；用户同意后执行、完成回本步骤。
 - **greenfield 探索** — `$_TD_PROFILE == profile-greenfield` 且 `openspec/specs/` 为空且会话内未充分探索（判据：历史里有 `/td-explore` 且用户说过"探索够了 / 开始 propose / 按 X 方向建"）→ 提示先 `/td-explore`；用户同意后执行、完成回本步骤。
 
@@ -129,7 +128,7 @@ change-scope: scope-small   # 或 scope-medium / scope-large
 
 锚点行是判据的落盘投影，非第二判据源——与判读表冲突以判读表为准。**任何 change-scope 都不得无锚点行**（缺 → 下游视为未判读，按 `scope-large` 保守处理）。
 
-**完整方案 review**：所有 artifact 创建完、进入实施前，调 `requesting-review` 的方案 review（该 skill 第 5 节）。对象是 proposal 的**方案整体**——分系统切分与设计决策 + 需求对齐 + 预期行为模型质量 + 设计取舍可逆性 + caller impact 完备性；检查清单见 `requesting-review` 的 `references/proposal-review-checklist.md`（按 change-scope 查对应节）。
+**完整方案 review**：所有 artifact 创建完、进入实施前，调 `requesting-review` 的方案 review（该 skill 第 5 节）。对象是 proposal 的**方案整体**；检查清单见 `requesting-review` 的 `references/proposal-review-checklist.md`（按 change-scope 查对应节）。
 
 分级见 `requesting-review`「Issue 分级」节。阻塞后回路：critical → 回步骤 6 改 proposal 再 review；warning → 记录到 proposal，可延后；nit → 可忽略。无 critical 才进步骤 8。
 
@@ -141,7 +140,7 @@ change-scope: scope-small   # 或 scope-medium / scope-large
 openspec validate "<name>" --type change --json
 ```
 
-本 change 的校验问题 → 回步骤 6 修复后重跑。通过后显示最终状态——**直接用步骤 6.d 末次 `openspec status` 结果，不再重复跑**，输出：change 名 + 位置；创建的 artifact 列表 + 简述；方案 review 结果（含 change-scope：scope-small 自检通过 / scope-medium·scope-large 通过 / 有 warning 已记录 / 未做 review 须写明）；`All artifacts created! Ready for implementation.`；`Run /td-apply to start implementing.`
+本 change 的校验问题 → 回步骤 6 修复后重跑。通过后显示最终状态——**直接用步骤 6.d 末次 `openspec status` 结果**，输出：change 名 + 位置；创建的 artifact 列表 + 简述；方案 review 结果（含 change-scope：scope-small 自检通过 / scope-medium·scope-large 通过 / 有 warning 已记录 / 未做 review 须写明）；`All artifacts created! Ready for implementation.`；`Run /td-apply to start implementing.`
 
 ## Guardrails
 

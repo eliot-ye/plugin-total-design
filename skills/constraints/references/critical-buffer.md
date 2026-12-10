@@ -23,17 +23,17 @@
 - "可以并行做这几个任务" → 没识别资源冲突
 - "打个 90% 的安全余量" → 余量被均匀分到每个任务，没有集中缓冲
 
-### 隐性 buffer 压缩（WIP 超限时）
+### 隐性 buffer 压缩（并行多 change 时）
 
 显性 buffer 压缩（用户直接要求"压缩估时"）由本文件的「保护缓冲」规则防御。但还有一种隐性 buffer 压缩：
 
-**WIP 超限时的隐性 buffer 压缩**：当活跃 change 数超过 `wip-limit` 提示阈值时，agent 的注意力是有限资源，N 个并行 change 分摊下来，每个 change 得到的关注度只有 1/N，相当于每个 change 的关键链 buffer 被"注意力分散"隐性压缩了。
+**并行推进多个 change 时的隐性 buffer 压缩**：agent 的注意力是有限资源，N 个并行 change 分摊下来，每个 change 得到的关注度只有 1/N，相当于每个 change 的关键链 buffer 被"注意力分散"隐性压缩了。
 
 这种隐性压缩不会在单个 change 的 `critical-buffer` 检测中被发现——每个 change 内部看起来关键链标注完整、buffer 比例合规。但跨 change 整合时，注意力分散导致的隐性 buffer 压缩会爆发为跨 change 全局失调。
 
 **防御机制**：
-- `wip-limit` 的软提示是第一道可见化防线（见同目录 `wip-limit.md` 的「软提示机制」节）——它把堆积代价呈给用户，不阻塞流程。
-- 达到提示阈值时用户仍选择继续并行，本文件应被触发，评估"并行 N+1 个 change 对每个 change 关键链 buffer 的隐性压缩程度"。
+- 扩大并行时，由 `brooks-law` 的「同时持有的相互作用」条指出注意力摊薄风险（见同目录 `brooks-law.md`）。
+- 本文件被触发时，评估"并行 N+1 个 change 对每个 change 关键链 buffer 的隐性压缩程度"。
 - 评估输出一并呈给用户，作为后续 `/td-system-audit` project scope 的输入。
 
 ## 触发时 agent 应做的事

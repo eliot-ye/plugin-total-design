@@ -15,7 +15,7 @@
 ## 维度 1：逻辑冲突
 
 ### 1.1 强度单一事实源（tier）——通过
-- tier 强度（表 1 wip-limit 5/4/3、critical-buffer 20/35/50、表 3 audit 频率）只在 `strength-matrix.md` + `audit-frequency.md` 定义；`wip-limit.md`/`critical-buffer.md`/`tier-*.md` 均**引用**表 1/表 3 而非重述数值，无写死冲突。✅
+- tier 强度（表 1 critical-buffer 20/35/50、表 3 audit 频率）只在 `strength-matrix.md` + `audit-frequency.md` 定义；`critical-buffer.md`/`tier-*.md` 均**引用**表 1/表 3 而非重述数值，无写死冲突。✅
 
 ### 1.2 权威流程单一编排（change-scope 判据落点）——**违反**
 - `td-apply/SKILL.md:60`：「重判 change-scope（**判据见 `requesting-review` 第 5 节**）」。

@@ -147,7 +147,7 @@ disable-model-invocation: true     ← 可选；禁止 agent 自动触发，与 
 判定依据（与 `td-* 标准步骤 1` 的"预加载 vs 按需触发"分界一致）：
 
 - **预加载（应列入）**：触发时立即需要其内容作为前提（如 `system-engineering` 主基调四条、`field-assessment` 的 profile×tier 识别 + 表 1/2/3 强度值）。
-- **按需触发（不列入）**：在正文流程的特定步骤触发（如 td-apply 前置检查的 `wip-limit` 硬阻塞、td-apply 步骤 5 的 `brooks-law` 提醒、`requesting-review` 的方案 review）。正文引用处给出路径即可。
+- **按需触发（不列入）**：在正文流程的特定步骤触发（如 td-apply 前置检查的 `critical-buffer` 补漏、td-apply 步骤 5 的 `brooks-law` 提醒、`requesting-review` 的方案 review）。正文引用处给出路径即可。
 
 **constraint references 变体的列入判据**：references 变体本身不是 skill、不独立触发，随 `constraints` 入口读取；列入时按同一判据——正文执行逻辑需要以该变体规则作为判定前提 → 列入；只是固定步骤的检查点 → 不必列入，正文给出变体路径。
 
@@ -155,7 +155,7 @@ disable-model-invocation: true     ← 可选；禁止 agent 自动触发，与 
 
 **必须有 `## 服务的主基调原则` 一节的 skill：**
 
-- 约束层 1 个 `constraints` skill（承载 5 份 references：`wip-limit` / `critical-buffer` / `brooks-law` / `delay-decision` / `human-in-loop`）——必须显式声明每份局部规律服务 `system-engineering` 的哪一条；5 份 references 各自也必须有此节
+- 约束层 1 个 `constraints` skill（承载 5 份 references：`critical-buffer` / `brooks-law` / `delay-decision` / `human-in-loop` / `yagni-ladder`）——必须显式声明每份局部规律服务 `system-engineering` 的哪一条；5 份 references 各自也必须有此节
 - 契约层 7 个 td-* skill —— 同上
 
 `system-engineering` 自己是主基调本身，不需要这一节。行为层 / 配置层 skill 可选。
@@ -286,7 +286,7 @@ skill 靠 agent 根据上下文判读触发，不靠 hook 强制。
 
 使用 conventional commits：
 
-- `feat: add wip-limit skill`
+- `feat: add critical-buffer skill`
 - `fix: correct brooks-law trigger condition`
 - `docs: update README installation steps`
 - `refactor: reorganize constraints directory`

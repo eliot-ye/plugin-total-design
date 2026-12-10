@@ -15,6 +15,5 @@
 | 关键链缓冲被压缩 | `constraints` 的 `references/critical-buffer.md`（重新规划 tasks） |
 | agent 自己拍板了 | `constraints` 的 `references/human-in-loop.md`（回去问用户） |
 | 可逆决策被过早闭合 | `constraints` 的 `references/delay-decision.md`（重新打开决策） |
-| 同时开太多 change（WIP 超限） | `constraints` 的 `references/wip-limit.md` 的「软提示机制」（呈现堆积代价 + 建议 archive 优先完成的 change，不阻塞流程） |
 | 局部最优但全局失调 | `constraints` 的 `references/human-in-loop.md`（让总体设计部判断）。存疑/失调的判定语义见 `audit-report-template.md` 主基调 1 清单——这个判断必须由总体设计部做，不能由 agent 自己拍板 |
 | baseline spec 与代码漂移（主基调 3 对齐检查确认） | `td-reverse-spec`（对漂移分系统定向刷新，覆盖更新其 `openspec/specs/<subsystem>/spec.md`；未归档 change 触及时的 archive 前置要求见 `td-reverse-spec` 的「入口契约」节） |

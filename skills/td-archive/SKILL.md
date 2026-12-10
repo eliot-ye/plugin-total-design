@@ -96,10 +96,6 @@ archive 是"完成一个 change"的事件，正好对照表 3（system-audit 频
 
 达阈值 → **主动建议**用户跑 `/td-system-audit project`，不是强制——"按主基调第 2 条总体设计部职责，该周期性自检了"。两个文件均由本步骤首次运行时按需创建。
 
-#### 5.3 WIP 释放检查
-
-归档后活跃 change 数减少。若之前有因 WIP 限制阻塞的新 change，提示用户："WIP 释放了（当前活跃 `<n>` / 上限 `<limit>`），可以 `/td-propose` 之前想做的 X 了。"
-
 ## Guardrails
 
 - **归档后只读**：`openspec/changes/archive/` 下的文件永远不修改

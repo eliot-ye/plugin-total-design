@@ -8,7 +8,7 @@
 
 并行风险不对称：判错"可并行"→ 合并冲突 / 重复实现 / 伪造合并，**部分污染 artifact 不可恢复**；判错"不可并行"（过度保守）→ 只损失速度，**有界可恢复**。所以默认姿态是**串行推进**，仅当「可并行四条件」全部满足才派发。
 
-扩大并行会触发协调成本约束，强度按 `field-assessment` 表 1 的 brooks-law 行取值（tier-small 不强制 / tier-medium 提醒 / tier-large 强制），表 1 见 `field-assessment` 的 `references/strength-matrix.md`；同时活跃 change 数达 `constraints` 的 `references/wip-limit.md` 的提示阈值时，按该文件「软提示机制」呈现堆积代价（阈值同出表 1，本文件不复述数值）。
+扩大并行会触发协调成本约束，强度按 `field-assessment` 表 1 的 brooks-law 行取值（tier-small 不强制 / tier-medium 提醒 / tier-large 强制），表 1 见 `field-assessment` 的 `references/strength-matrix.md`。
 
 ## 可并行四条件（全部满足才派发，缺一即串行）
 
@@ -18,6 +18,25 @@
 4. **buffer 有余量**：当前 change 的 project buffer 未被并行抢占摊薄（`constraints` 的 `references/critical-buffer.md`）。
 
 这四条是 `constraints` 的 `references/brooks-law.md` 的「不做的事」节那条并行边界条件的**可操作形态**（把"任务真的可并行、改动落点不重叠、review 串行段未到顶、buffer 有余量"落成可逐项判定的检查）；并行是否值得扩大仍由 `brooks-law` 主导，本节只判"这一批 task 是否满足并行条件"。
+
+## 写作用域隔离（并行派发的强制前置）
+
+条件 1 只判"落点是否重叠"，本节判"重叠风险多大、隔离到哪一档"。**派发前**按写作用域分档：
+
+- **只读勘察 / 报告产出（无文件写入）**：不需 worktree，但须声明"本 subagent 只读"。
+- **单个 subagent 且写作用域独占**：不需 worktree——条件 1 已由"独占"满足。
+- **多 subagent 落点不相交且已逐文件核过**：可不 worktree，但须声明各自写作用域（file 粒度清单）。
+- **多 subagent 可能触到同一批文件**（共享基建 / 接口同侧 / 测试 fixture）：**必须 worktree 隔离**，各自在独立 worktree 内改、主上下文合并。
+- **主上下文同时也在编辑**：**subagent 一律走 worktree**——root 的未提交改动会被 subagent 覆盖。
+
+**可用性前置**：隔离优先用平台自带 worktree 能力（如 `create_worktree`）；平台无此工具时按下列降级序，**不得用 shell 手写 `git worktree add`**（绕过平台状态记账）：
+
+1. **串行化**——并行改回串行，一次只跑一个 subagent（损失速度，零冲突）。
+2. **单写者**——并行保留，但同一时刻只允许一个 subagent 持写权。
+3. **按文件切分**——把重叠文件剥离出并行批、单独串行，其余仍并行。
+4. **主线独占写**——subagent 只产 patch / 建议不落盘，由主上下文统一写入。
+
+判错不对称：判"不需隔离"而实际并发写同一文件 → 后写覆盖先写，**部分污染不可恢复**；判"需隔离"而无冲突 → 多一步 worktree 开销，**有界可恢复**。存疑取严（走隔离档）。
 
 ## 派发配方：每个 subagent 必须给齐四项
 

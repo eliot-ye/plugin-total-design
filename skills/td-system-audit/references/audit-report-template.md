@@ -34,7 +34,6 @@
 
 - [ ] 当前 profile/tier 配置是否符合项目实际？
 - [ ] 有没有把"复杂巨系统"当"简单系统"硬解？
-  - 同时开太多 change（WIP 超限）→ 步骤 6 触发 `constraints` 的 `references/wip-limit.md` 软提示 + 堆积代价呈现
   - 压缩关键链缓冲 → 步骤 6 触发 `constraints` 的 `references/critical-buffer.md`
 - [ ] **层次观**：当系统内部有子系统独立定 tier 时，是否按子系统层次分别审计？
   - 每个子系统有自己的"局部优化制造全局失调"风险

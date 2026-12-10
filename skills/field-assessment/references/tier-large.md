@@ -18,17 +18,11 @@ large 系统的每个 change，proposal 里必须附"总体设计文档"：
 
 「这份文档」的判定口径：前 4 项缺失任一 → apply 不放行；术语表（第 5 项）填"沿用既有术语，无新增"即视为满足，不以内容多少设门。
 
-### 2. WIP 限制
-
-大系统并行硬解风险最高。提示阈值按表 1 的 wip-limit 行取值（表 1 见 `strength-matrix.md`），达阈值时给最强提示——该值是提示阈值，不阻塞。
-
-若用户达阈值后仍要继续并行，按 `constraints` 的 `references/wip-limit.md` 的「软提示机制」呈现堆积代价，并联动 `brooks-law` 的协调成本提醒与 `critical-buffer` 的 buffer 摊薄评估（human-in-loop 第 6 类通道负责把代价说清，不阻塞）。
-
-### 3. 关键链 buffer
+### 2. 关键链 buffer
 
 大系统的不确定性最高——集成问题、跨团队协调、生产环境意外。buffer 比例按表 1 的 critical-buffer 行取值。buffer 不是"浪费"，是"必然需要的容量"。
 
-### 4. 周期性 system-audit
+### 3. 周期性 system-audit
 
 大系统的"局部优化制造全局失调"风险最高。`project` scope audit 频率见表 3 的 tier-large project scope 行（表 3 见 `audit-frequency.md`）。
 

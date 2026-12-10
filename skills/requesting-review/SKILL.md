@@ -61,7 +61,7 @@ review 深度由 tasks.md 对应任务的 `风险` 字段决定（风险判据�
 
 ### Review 上下文隔离
 
-review 对象与作者为同一 agent 的产出时，review **不得在 authoring context 内内联执行**。本条是第 5 节方案 review 与第 6 节收尾 review 的共享前置约束（第 1–4 节 checkpoint review 同样适用）。
+review 自己写的产出 = authoring context 内内联执行，**禁止**；第 1–6 节 checkpoint / 方案 / 收尾 review 全部适用。
 
 **三档隔离载体**（code review 工具 / subagent / 同上下文降级）、**降级必须如实标注 `reviewed-by: unisolated-self`**、**防编造 gate**（没逐字看到 subagent 报告原文就不准写 `reviewed-by: subagent`）、change-scope 对标注的强调程度、review 只读约束——全部见 `references/review-isolation.md`（单一事实源）。本节只持执行结论：**升级顺序固定，能隔离就必须隔离，降级必须如实标注且仍须写出具体检查结论**。
 
@@ -79,7 +79,7 @@ review 对象与作者为同一 agent 的产出时，review **不得在 authorin
 
 ### 6. change 级收尾 review
 
-`td-apply` 完成判定链的最后阶段。触发条件与 change-scope 分层强度由 `td-apply` 步骤 6.3 持有（该步骤读 proposal.md 影响评估节的 `change-scope:` 锚点行取当前档位，见 `td-propose/references/change-scope-criteria.md`）；本节不重复执行语义——**完成判定链定位、review 对象、与 checkpoint review 的分工、执行方式（工具优先 + Impact plan 预处理 + LLM 兜底的逐 finding 复验）、深度档位、critical 阻塞，全部见 `references/review-execution.md` 第四节（单一事实源）**。
+`td-apply` 完成判定链的最后阶段（触发条件与分层强度由 `td-apply` 步骤 6.3 持有，见 `td-propose/references/change-scope-criteria.md`）；执行语义——**完成判定链定位、review 对象、与 checkpoint review 的分工、执行方式、深度档位、critical 阻塞，全部见 `references/review-execution.md` 第四节（单一事实源）**。
 
 ## 常见合理化
 

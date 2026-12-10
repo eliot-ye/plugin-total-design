@@ -55,8 +55,8 @@ user-invocable: false
 向用户呈现**说明文本、问题、change 里的提案**（proposal / design / tasks 内容）时，凡出现**序号标记**（`表 1` / `表 2` / `表 3`、`步骤 N`、`第 N 类`、`a1` / `b1` 等），必须满足以下**其一**：
 
 - **定义已在上下文**：该序号的定义内容已在用户可见的上下文里出现过（本次对话中已呈现并理解），引用序号即指向已知定义；
-- **内联内容**：把序号所指的内容直接写进当前文本（如"表 1 的 wip-limit 行：tier-small 提示阈值 5 个活跃 change"），用户无需看过定义即可理解；
-- **文字重述**：不用序号，用自然语言表述同样含义（如"按当前 tier 的 wip-limit 提示阈值 5 个活跃 change"）。
+- **内联内容**：把序号所指的内容直接写进当前文本（如"表 1 的 critical-buffer 行：tier-small 20% project buffer"），用户无需看过定义即可理解；
+- **文字重述**：不用序号，用自然语言表述同样含义（如"按当前 tier 的 critical-buffer 比例 20%"）。
 
 **判据一句话：用户可见上下文里没有该序号的定义时，不得只给序号而无内容。**
 
@@ -66,7 +66,7 @@ user-invocable: false
 
 ## 如何使用本 skill
 
-本 skill 是**所有局部 constraint（`constraints` skill 承载的 6 份局部规律变体文件）的前提**，不是单独触发的。当 agent 执行任一局部规律规则时，应该同时意识到本 skill 的四条主基调，把局部规则放在系统工程框架下执行。
+本 skill 是**所有局部 constraint（`constraints` skill 承载的 5 份局部规律变体文件）的前提**，不是单独触发的。当 agent 执行任一局部规律规则时，应该同时意识到本 skill 的四条主基调，把局部规则放在系统工程框架下执行。
 
 当 agent 调用 `/td-system-audit` 时，本 skill 是审计的对照标准。
 
