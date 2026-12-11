@@ -30,34 +30,13 @@
 
 ### 分析步骤（必须按序执行，每步产出可见证据）
 
-1. **枚举改动目标**
-   - 列出本次要改的文件清单（精确到文件路径）。
-   - 对每个文件，写明改的是 frontmatter、某节正文、还是整文件重写。
-
-2. **扫描被改 skill 的直接引用**
-   - 对每个被改的 SKILL.md，用 `grep -oE '`(全部 skill 逻辑名以 | 连接)`' <file>` 提取它引用的其他 skill。
-   - 产出：每个被改 skill 的"出边列表"（它调用了谁）。
-
-3. **扫描反向引用（谁引用了被改 skill）**
-   - 对每个被改 skill 的逻辑名，在 `skills/` 全树下 grep 该逻辑名，找出所有引用它的 SKILL.md。
-   - 产出：每个被改 skill 的"入边列表" = blast radius。
-
-4. **画出完整依赖图谱**
-   - 把步骤 2 + 3 的边合并成有向图：节点 = skill 逻辑名，边 = `引用者 → 被引用者`。
-   - 必须包含本次改动涉及的所有 skill 及其一度邻居，**用文本邻接表或 ASCII 图呈现**，不能口头描述。
-   - 标注"热点节点"（入边最多的被改 skill）。
-
-5. **判断改动是否触及契约边界**
-   - 被改 skill 是否被 td-* 契约层 skill 引用？若是，需显式声明"这会改变 X skill 的 Y 行为，影响 td-propose/td-apply/... 的 Z 步"。
-   - 被改 skill 是否在 `field-assessment` 表 1/表 2/表 3 里被引为强度来源？若是，需声明对 profile × tier 单一事实源的影响范围。
-
-6. **写一句话风险评估**
-   - 格式："本次改动的 blast radius 是 N 个 skill，其中 M 个是契约层，最大风险是 ……"
+1. **定目标与扫引用**：列出改动文件清单（精确路径 + 改动范围）；对每个被改 SKILL.md 扫描出边（它引用谁）与入边（谁引用它，`skills/` 全树 grep 逻辑名）。
+2. **画图谱与判边界**：出边 + 入边合并为有向图（文本邻接表，标注热点节点），覆盖改动涉及的所有 skill 及一度邻居；判断是否触及契约层引用或 `field-assessment` 强度表，若是则显式声明影响的具体步骤。
+3. **写风险评估**：一句话格式："本次改动的 blast radius 是 N 个 skill，其中 M 个是契约层，最大风险是 ……"。
 
 ### 执行顺序的硬约束
 
-- 步骤 1–6 是**前置门**，必须先产出图谱和风险评估，再动笔。
-- 步骤 4 的图谱是**强制产出物**——没有图谱不许动笔；图谱必须可被另一个 agent 独立验证。
+- 上述步骤是**前置门**：没有图谱和风险评估不许动笔；图谱是强制产出物，必须可被另一个 agent 独立验证。
 - 完成后回到图谱验证"实际影响范围与预估一致"。
 
 ## 三层结构
@@ -94,7 +73,7 @@ total-design/
 
 ## 本仓库自身的开发流程
 
-对 total-design **本仓库**的 skill / command / docs / manifest 改动，收尾走普通 `git commit`（conventional commits）。
+对 total-design **本仓库**的 skill / command / docs / manifest 改动，收尾走普通 `git commit`。
 
 **不触发本 plugin 自身的 td-propose / td-apply / td-archive**——这些流程的作用对象是**用户项目**里的 `openspec/` 目录（`openspec/changes/`、`openspec/specs/`）。本仓库不是 openspec 项目、没有这些目录，td-* 的前置检查在此无对象。判据一句话：**改动落在 `plugin-total-design` 仓库内 = 开发态，走 git；改动落在用户项目的 `openspec/` = 使用态，走 td-\***。
 
@@ -196,7 +175,7 @@ args: none|option|required
 
 其余命令文件遵循极薄模板——命令只是 slash 入口，逻辑在同名 skill。**例外：`td-list`** 只读，逻辑直接写在命令文件里。
 
-命令文件仅 atomcode / Claude Code 加载；其余平台的命令入口见 [docs/maintainer/platforms.md](docs/maintainer/platforms.md)。
+命令文件仅 atomcode / Claude Code 加载；平台差异见 [docs/maintainer/platforms.md](docs/maintainer/platforms.md)。
 
 ### Manifest 编辑
 
@@ -240,7 +219,7 @@ skill 靠 agent 根据上下文判读触发，不靠 hook 强制。
 
 ### 4. 不原样照搬 Superpowers / 不重新实现 OpenSpec CLI
 
-转译而非搬运：方法论内核保留但去掉其 plugin / marketplace 引用；OpenSpec 的方法论转译为 slash command，CLI 功能仍调用外部 `openspec` 命令，不在命令文件里重实现。
+转译而非搬运：方法论内核保留但去掉其 plugin / marketplace 引用；OpenSpec 的方法论转译为 slash command，CLI 功能仍调用外部 `openspec` 命令。
 
 ### 5. 设计变更评估维度（动笔前的强制评估）
 
@@ -276,9 +255,12 @@ td-* skill 的 body 必须自包含书写此序列（SKILL.md 禁止引用 AGENT
 <emoji> <type>(<scope>): <subject>
 ```
 
-## 不做的事
+## 禁止
 
-- **不做 plugin 内的 spec 系统**：OpenSpec 本身是独立 CLI，本 plugin 转译方法论不重新实现 CLI
+开发行为红线（产品边界见「不做的事」）：
+
+- **使用 SKILL 自身分析自身** —— 分析 SKILL 文档时，不套用 td-* 工作流、spec 联动等本 plugin 面向用户项目的流程规范（那些流程的作用对象是用户项目的 `openspec/`，本仓库无此结构）
+- **无休止新增内容** —— 只新增约束而不做判重与上下文分析；任何追加必须先过「内容守恒」判重
 
 ## 参考
 
