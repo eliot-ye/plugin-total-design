@@ -6,9 +6,9 @@
 
 这是一个 **code agent skill plugin**，不是一个应用项目，也不是一个代码项目。
 
-- **产出形态**：一组 Markdown 文件（`SKILL.md` / 命令文件）+ 四处 manifest + 一个 DSH bundle 包装层（`extensions/dsh/`）
+- **产出形态**：一组 Markdown 文件（`SKILL.md` / 命令文件）+ 四处 manifest + 一个 `extensions/` 薄包装层
 - **运行方式**：atomcode / Claude Code / Pi Agent / DeepSeek Harness (DSH) 各自加载同一份 `skills/`。平台加载机制、安装路径、hook 支持差异见 [docs/maintainer/platforms.md](docs/maintainer/platforms.md)
-- **除 DSH 薄包装层外没有可执行代码**：`extensions/dsh/` 是唯一的 JS 目录，两个文件共约 235 行——`index.mjs` 把 `skills/*/SKILL.md` 注册进 DSH 的 skill 注册表，无业务逻辑；`telemetry.mjs` 只做一件事：把"某个 skill 在何时、在哪个 cwd 被真正加载"追加进 `~/.dsh/total-design/telemetry/events.jsonl`（**DSH 专属实现，不进 `skills/`；`skills/` 不含任何平台路径——平台差异全部落在 `docs/maintainer/platforms.md` 与 `extensions/dsh/README.md`**）。两者都不改流程语义，且 `telemetry.mjs` 的每条失败路径都静默降级（一次 `logger.warn`，绝不影响会话）。其余"逻辑"都是 Markdown 指令（`hooks/td_state_sync.js` 是原有的状态兜底脚本，不属新增）
+- **除各平台的薄包装层外没有可执行代码**：可执行代码全部集中在 `extensions/`（按平台分子目录），只负责把同一份 `skills/` 接到各自平台上，不含业务逻辑、不改流程语义。**`skills/` 正文不含任何平台路径与平台名**——平台差异全部落在 [docs/maintainer/platforms.md](docs/maintainer/platforms.md)
 - **内容消费者**：这是 code agent skill plugin，需要考虑 SKILL 是否符合 LLM 的理解
 
 **文档地图**（单一事实源，本文不复制细节）：
@@ -68,15 +68,13 @@
 - **行为层（skills）** —— Superpowers 转译的 explore→plan→TDD→review→verify 强制流程；触发式，不靠人盯。
 - **契约层（commands）** —— OpenSpec 转译的 propose→apply→archive artifact 流；agree before you build。
 
-约束层是第零层，是另外两层立起来的前提。`constraints` skill 承载 5 份局部规律 references，每份必须显式声明它服务 `system-engineering` 主基调的哪一条。展开见 [docs/explanation/architecture.md](docs/explanation/architecture.md#三层结构)。
+约束层是第零层，是另外两层立起来的前提。展开见 [docs/explanation/architecture.md](docs/explanation/architecture.md#三层结构)。
 
 ## 目录结构
 
 ```
 total-design/
-├── .claude-plugin/          ← Claude Code / atomcode 加载清单（搜索顺序 .atomcode-plugin → .claude-plugin）
-│   ├── marketplace.json
-│   └── plugin.json
+├── .claude-plugin/          ← Claude Code / atomcode 加载清单
 ├── README.md                ← 用户入口（安装矩阵、命令与 skill 清单）
 ├── AGENTS.md                ← 本文件：开发 agent 的 always-on 规则
 ├── CONTRIBUTING.md
@@ -84,19 +82,12 @@ total-design/
 ├── LICENSE
 ├── .gitignore
 ├── plugin.json              ← Agent Plugins 1.0.0 跨平台元数据
-├── package.json             ← Pi Agent + DSH 共用（pi.* 与 dsh.bundle.patch）
+├── package.json             ← Pi Agent + DSH 共用
 │
 ├── skills/                  ← 18 个 skill（变体在 field-assessment/references/ 与 constraints/references/）
 ├── commands/                ← 8 个 command（仅 atomcode / Claude Code 加载）
-├── extensions/pi-agent/     ← Pi extension（/td-* 桥 + session_shutdown 兜底）
-├── extensions/dsh/          ← DSH bundle 包装层（patch + skill provider + 遥测 + 安装说明）
-│   ├── index.mjs
-│   ├── telemetry.mjs
-│   ├── cordis.patch.yml
-│   └── README.md
+├── extensions/              ← 各平台薄包装层（pi-agent / dsh，按平台分子目录）
 ├── hooks/                   ← SessionEnd 状态兜底（仅 atomcode / Claude Code）
-│   ├── hooks.json
-│   └── td_state_sync.js
 │
 └── docs/                    ← 深水区文档（user / maintainer / explanation）
 ```
@@ -165,11 +156,7 @@ disable-model-invocation: true     ← 可选；禁止 agent 自动触发，与 
 
 **任何 `SKILL.md` 的正文或 frontmatter 都不得引用 `AGENTS.md`、`CLAUDE.md`、`.atomcode.md` 等 agent 指令文件——无论是路径、文件名还是"见 AGENTS.md"之类的指向。**
 
-理由：
-
-- AGENTS.md 是给**本仓库开发 agent** 看的元指令，不是 plugin 的运行时资产；装了 plugin 的用户 agent 不会读它。
-- SKILL.md 一旦出现 `AGENTS.md` 字样，等于把只对仓库内部生效的约定泄漏给下游 agent。
-- 多平台扩展时（`.claude/` / `.codex/` 等），该路径不保证存在，引用会变成死链。
+理由：AGENTS.md 是给本仓库开发 agent 看的元指令，不是 plugin 的运行时资产——装了 plugin 的用户 agent 不读它，出现 `AGENTS.md` 字样等于把仓库内部约定泄漏给下游 agent，且多平台扩展时该路径不保证存在（死链）。
 
 **对象性豁免（操作对象 ≠ 权威引用）**：当 skill 的职责就是操作**用户项目**的 agent 指令文件（如 `agents-md-hygiene`）时，文件名以操作对象身份出现是合法的。判据：该提及是当作规则来源（禁止），还是当作被处理的数据（允许）。对象性提及必须同时满足：① 指用户项目中的同名文件；② 不从该文件引入任何规则，只描述对它的操作。
 
@@ -189,7 +176,7 @@ disable-model-invocation: true     ← 可选；禁止 agent 自动触发，与 
 
 ### 内容守恒（一进一出）
 
-**运行时资产总量是硬预算：新增或加长任一节，必须删或合并等重既有内容——不加总量。** 判据在 [docs/explanation/review-standard.md](docs/explanation/review-standard.md)「维度 3」的「守恒判据（一进一出）」节（单一事实源，此处不复制），要点：以**总量**为判据（Σ SKILL.md + Σ 满载 references），不以单文件为判据——单文件闸门对"搬运到 references"式膨胀失明。执行器是 `tests/test-skill-size.mjs` 的四道预算与占用率打印；任一指标占用率 >85% 时，加法 PR 必须在改动说明里给出等量删除项清单，否则退回。
+**运行时资产总量是硬预算：新增或加长任一节，必须删或合并等重既有内容——不加总量。** 判据：以**总量**为判据（Σ SKILL.md + Σ 满载 references），不以单文件为判据。完整判据与执行器闸门见 [docs/explanation/review-standard.md](docs/explanation/review-standard.md)「维度 3」。
 
 ### 命令文件编辑
 
@@ -207,15 +194,13 @@ args: none|option|required
 **立刻调用 `<command-name>` skill，参数 `$ARGUMENTS`。**
 ```
 
-7 个命令文件（`td-propose` / `td-explore` / `td-apply` / `td-reverse-spec` / `td-archive` / `td-system-audit` / `td-init`）遵循这个极薄模板——命令只是 slash 入口，逻辑在同名 skill。
+其余命令文件遵循极薄模板——命令只是 slash 入口，逻辑在同名 skill。**例外：`td-list`** 只读，逻辑直接写在命令文件里。
 
-**例外：`td-list`**——只读命令（`openspec list`），无同名 skill，逻辑直接写在命令文件里，不遵循极薄模板。
-
-命令文件仅 atomcode / Claude Code 加载；Pi / DSH 的命令入口由 extension 或 `/名称` 手势提供，见 [docs/maintainer/platforms.md](docs/maintainer/platforms.md)。
+命令文件仅 atomcode / Claude Code 加载；其余平台的命令入口见 [docs/maintainer/platforms.md](docs/maintainer/platforms.md)。
 
 ### Manifest 编辑
 
-**一致性硬约束**：四处清单中描述本 plugin 的 `name` / `version` / `description` 必须完全一致（`marketplace.json` 取 `plugins[0]` 条目；其顶层 `name`/`description` 是 marketplace 自身身份，不必一致），version bump 时同步；`description` 保持纯 ASCII。
+**一致性硬约束**：四处清单中本 plugin 的 `name` / `version` / `description` 必须完全一致，version bump 时同步；`description` 保持纯 ASCII。
 
 字段清单、合法 schema、Agent Plugins 1.0.0 约束、DSH 不新增清单的原因、自检命令见 [docs/maintainer/manifests.md](docs/maintainer/manifests.md)。
 
@@ -277,7 +262,7 @@ skill 靠 agent 根据上下文判读触发，不靠 hook 强制。
 
 ### td-* skill 标准步骤 1
 
-7 个 td-* skill 的 body 必须自包含书写此序列（SKILL.md 禁止引用 AGENTS.md）。此序列也定义"预加载 vs 按需触发"的分界。**只注入强度不做判断**：
+td-* skill 的 body 必须自包含书写此序列（SKILL.md 禁止引用 AGENTS.md）。此序列也定义"预加载 vs 按需触发"的分界。**只注入强度不做判断**：
 
 1. **`system-engineering`** —— 主基调四条进入上下文。各 td-* skill 在这一条后补自己的注解。
 2. **profile × tier 识别** —— 调用 `field-assessment` 的「识别流程」节，判读 `$_TD_PROFILE` / `$_TD_TIER`，把表 1 + 表 2 + 表 3（仅 archive/apply 需要）读入上下文。会话内缓存。
@@ -285,19 +270,15 @@ skill 靠 agent 根据上下文判读触发，不靠 hook 强制。
 
 ## commit 风格
 
-使用 conventional commits：
+使用 Conventional Commits（`feat:` / `fix:` / `refactor:` / `docs:` …），中文正文，标识符与 scope 保持英文。
 
-- `feat: add critical-buffer skill`
-- `fix: correct brooks-law trigger condition`
-- `docs: update README installation steps`
-- `refactor: reorganize constraints directory`
+```temp
+<emoji> <type>(<scope>): <subject>
+```
 
 ## 不做的事
 
 - **不做 plugin 内的 spec 系统**：OpenSpec 本身是独立 CLI，本 plugin 转译方法论不重新实现 CLI
-- **不做静态配置文件**：profile × tier 不用 yaml 配置，全部以 `field-assessment` skill（SKILL.md + references 变体）形态存在
-- **不原样照搬 Superpowers 的 SKILL.md**：转译时去掉其 plugin 引用、marketplace 引用
-- **不在 DSH 端重实现 commands / hook**：DSH 无 commands 目录加载、无 `hooks.json` 加载器；`/td-*` 由 user-invocable skill 的 `/名称` 手势承载
 
 ## 参考
 
