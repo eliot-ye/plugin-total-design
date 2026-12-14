@@ -6,9 +6,9 @@
 
 这是一个 **code agent skill plugin**，不是一个应用项目，也不是一个代码项目。
 
-- **产出形态**：一组 Markdown 文件（`SKILL.md` / 命令文件）+ 四处 manifest + 一个 DSH bundle 包装层（`extensions/dsh/`）
+- **产出形态**：一组 Markdown 文件（`SKILL.md` / 命令文件）+ 四处 manifest + 一个 `extensions/` 薄包装层
 - **运行方式**：atomcode / Claude Code / Pi Agent / DeepSeek Harness (DSH) 各自加载同一份 `skills/`。平台加载机制、安装路径、hook 支持差异见 [docs/maintainer/platforms.md](docs/maintainer/platforms.md)
-- **除 DSH 薄包装层外没有可执行代码**：`extensions/dsh/index.mjs` 是唯一新增的 JS——约 152 行，只把 `skills/*/SKILL.md` 注册进 DSH 的 skill 注册表，无业务逻辑（`hooks/td_state_sync.js` 是原有的状态兜底脚本，不属新增）；其余"逻辑"都是 Markdown 指令
+- **除各平台的包装层外没有可执行代码**：可执行代码全部集中在 `extensions/`（按平台分子目录）。包装层负责把同一份 `skills/` 接到各自平台上；不改流程语义（流程语义单一权威在 `skills/`）。DSH 子目录除此以外还承载**平台装配配置**（agent preset / persona / Host 行 override——见 `extensions/dsh/README.md`），它们描述"在 DSH 上怎么编排"，不定义新流程。**`skills/` 正文不含任何平台路径与平台名**——平台差异全部落在 [docs/maintainer/platforms.md](docs/maintainer/platforms.md)
 - **内容消费者**：这是 code agent skill plugin，需要考虑 SKILL 是否符合 LLM 的理解
 
 **文档地图**（单一事实源，本文不复制细节）：
@@ -30,34 +30,13 @@
 
 ### 分析步骤（必须按序执行，每步产出可见证据）
 
-1. **枚举改动目标**
-   - 列出本次要改的文件清单（精确到文件路径）。
-   - 对每个文件，写明改的是 frontmatter、某节正文、还是整文件重写。
-
-2. **扫描被改 skill 的直接引用**
-   - 对每个被改的 SKILL.md，用 `grep -oE '`(全部 skill 逻辑名以 | 连接)`' <file>` 提取它引用的其他 skill。
-   - 产出：每个被改 skill 的"出边列表"（它调用了谁）。
-
-3. **扫描反向引用（谁引用了被改 skill）**
-   - 对每个被改 skill 的逻辑名，在 `skills/` 全树下 grep 该逻辑名，找出所有引用它的 SKILL.md。
-   - 产出：每个被改 skill 的"入边列表" = blast radius。
-
-4. **画出完整依赖图谱**
-   - 把步骤 2 + 3 的边合并成有向图：节点 = skill 逻辑名，边 = `引用者 → 被引用者`。
-   - 必须包含本次改动涉及的所有 skill 及其一度邻居，**用文本邻接表或 ASCII 图呈现**，不能口头描述。
-   - 标注"热点节点"（入边最多的被改 skill）。
-
-5. **判断改动是否触及契约边界**
-   - 被改 skill 是否被 td-* 契约层 skill 引用？若是，需显式声明"这会改变 X skill 的 Y 行为，影响 td-propose/td-apply/... 的 Z 步"。
-   - 被改 skill 是否在 `field-assessment` 表 1/表 2/表 3 里被引为强度来源？若是，需声明对 profile × tier 单一事实源的影响范围。
-
-6. **写一句话风险评估**
-   - 格式："本次改动的 blast radius 是 N 个 skill，其中 M 个是契约层，最大风险是 ……"
+1. **定目标与扫引用**：列出改动文件清单（精确路径 + 改动范围）；对每个被改 SKILL.md 扫描出边（它引用谁）与入边（谁引用它，`skills/` 全树 grep 逻辑名）。
+2. **画图谱与判边界**：出边 + 入边合并为有向图（文本邻接表，标注热点节点），覆盖改动涉及的所有 skill 及一度邻居；判断是否触及契约层引用或 `field-assessment` 强度表，若是则显式声明影响的具体步骤。
+3. **写风险评估**：一句话格式："本次改动的 blast radius 是 N 个 skill，其中 M 个是契约层，最大风险是 ……"。
 
 ### 执行顺序的硬约束
 
-- 步骤 1–6 是**前置门**，必须先产出图谱和风险评估，再动笔。
-- 步骤 4 的图谱是**强制产出物**——没有图谱不许动笔；图谱必须可被另一个 agent 独立验证。
+- 上述步骤是**前置门**：没有图谱和风险评估不许动笔；图谱是强制产出物，必须可被另一个 agent 独立验证。
 - 完成后回到图谱验证"实际影响范围与预估一致"。
 
 ## 三层结构
@@ -68,15 +47,13 @@
 - **行为层（skills）** —— Superpowers 转译的 explore→plan→TDD→review→verify 强制流程；触发式，不靠人盯。
 - **契约层（commands）** —— OpenSpec 转译的 propose→apply→archive artifact 流；agree before you build。
 
-约束层是第零层，是另外两层立起来的前提。`constraints` skill 承载 5 份局部规律 references，每份必须显式声明它服务 `system-engineering` 主基调的哪一条。展开见 [docs/explanation/architecture.md](docs/explanation/architecture.md#三层结构)。
+约束层是第零层，是另外两层立起来的前提。展开见 [docs/explanation/architecture.md](docs/explanation/architecture.md#三层结构)。
 
 ## 目录结构
 
 ```
 total-design/
-├── .claude-plugin/          ← Claude Code / atomcode 加载清单（搜索顺序 .atomcode-plugin → .claude-plugin）
-│   ├── marketplace.json
-│   └── plugin.json
+├── .claude-plugin/          ← Claude Code / atomcode 加载清单
 ├── README.md                ← 用户入口（安装矩阵、命令与 skill 清单）
 ├── AGENTS.md                ← 本文件：开发 agent 的 always-on 规则
 ├── CONTRIBUTING.md
@@ -84,25 +61,19 @@ total-design/
 ├── LICENSE
 ├── .gitignore
 ├── plugin.json              ← Agent Plugins 1.0.0 跨平台元数据
-├── package.json             ← Pi Agent + DSH 共用（pi.* 与 dsh.bundle.patch）
+├── package.json             ← Pi Agent + DSH 共用
 │
 ├── skills/                  ← 18 个 skill（变体在 field-assessment/references/ 与 constraints/references/）
 ├── commands/                ← 8 个 command（仅 atomcode / Claude Code 加载）
-├── extensions/pi-agent/     ← Pi extension（/td-* 桥 + session_shutdown 兜底）
-├── extensions/dsh/          ← DSH bundle 包装层（patch + skill provider + 安装说明）
-│   ├── index.mjs
-│   ├── cordis.patch.yml
-│   └── README.md
+├── extensions/              ← 各平台包装层（pi-agent / dsh，按平台分子目录；dsh 另含 DSH 私有 skills/ 与装配配置）
 ├── hooks/                   ← SessionEnd 状态兜底（仅 atomcode / Claude Code）
-│   ├── hooks.json
-│   └── td_state_sync.js
 │
 └── docs/                    ← 深水区文档（user / maintainer / explanation）
 ```
 
 ## 本仓库自身的开发流程
 
-对 total-design **本仓库**的 skill / command / docs / manifest 改动，收尾走普通 `git commit`（conventional commits）。
+对 total-design **本仓库**的 skill / command / docs / manifest 改动，收尾走普通 `git commit`。
 
 **不触发本 plugin 自身的 td-propose / td-apply / td-archive**——这些流程的作用对象是**用户项目**里的 `openspec/` 目录（`openspec/changes/`、`openspec/specs/`）。本仓库不是 openspec 项目、没有这些目录，td-* 的前置检查在此无对象。判据一句话：**改动落在 `plugin-total-design` 仓库内 = 开发态，走 git；改动落在用户项目的 `openspec/` = 使用态，走 td-\***。
 
@@ -147,7 +118,7 @@ disable-model-invocation: true     ← 可选；禁止 agent 自动触发，与 
 判定依据（与 `td-* 标准步骤 1` 的"预加载 vs 按需触发"分界一致）：
 
 - **预加载（应列入）**：触发时立即需要其内容作为前提（如 `system-engineering` 主基调四条、`field-assessment` 的 profile×tier 识别 + 表 1/2/3 强度值）。
-- **按需触发（不列入）**：在正文流程的特定步骤触发（如 td-apply 前置检查的 `wip-limit` 硬阻塞、td-apply 步骤 5 的 `brooks-law` 提醒、`requesting-review` 的方案 review）。正文引用处给出路径即可。
+- **按需触发（不列入）**：在正文流程的特定步骤触发（如 td-apply 前置检查的 `critical-buffer` 补漏、td-apply 步骤 5 的 `brooks-law` 提醒、`requesting-review` 的方案 review）。正文引用处给出路径即可。
 
 **constraint references 变体的列入判据**：references 变体本身不是 skill、不独立触发，随 `constraints` 入口读取；列入时按同一判据——正文执行逻辑需要以该变体规则作为判定前提 → 列入；只是固定步骤的检查点 → 不必列入，正文给出变体路径。
 
@@ -155,7 +126,7 @@ disable-model-invocation: true     ← 可选；禁止 agent 自动触发，与 
 
 **必须有 `## 服务的主基调原则` 一节的 skill：**
 
-- 约束层 1 个 `constraints` skill（承载 5 份 references：`wip-limit` / `critical-buffer` / `brooks-law` / `delay-decision` / `human-in-loop`）——必须显式声明每份局部规律服务 `system-engineering` 的哪一条；5 份 references 各自也必须有此节
+- 约束层 1 个 `constraints` skill（承载 5 份 references：`critical-buffer` / `brooks-law` / `delay-decision` / `human-in-loop` / `yagni-ladder`）——必须显式声明每份局部规律服务 `system-engineering` 的哪一条；5 份 references 各自也必须有此节
 - 契约层 7 个 td-* skill —— 同上
 
 `system-engineering` 自己是主基调本身，不需要这一节。行为层 / 配置层 skill 可选。
@@ -164,11 +135,7 @@ disable-model-invocation: true     ← 可选；禁止 agent 自动触发，与 
 
 **任何 `SKILL.md` 的正文或 frontmatter 都不得引用 `AGENTS.md`、`CLAUDE.md`、`.atomcode.md` 等 agent 指令文件——无论是路径、文件名还是"见 AGENTS.md"之类的指向。**
 
-理由：
-
-- AGENTS.md 是给**本仓库开发 agent** 看的元指令，不是 plugin 的运行时资产；装了 plugin 的用户 agent 不会读它。
-- SKILL.md 一旦出现 `AGENTS.md` 字样，等于把只对仓库内部生效的约定泄漏给下游 agent。
-- 多平台扩展时（`.claude/` / `.codex/` 等），该路径不保证存在，引用会变成死链。
+理由：AGENTS.md 是给本仓库开发 agent 看的元指令，不是 plugin 的运行时资产——装了 plugin 的用户 agent 不读它，出现 `AGENTS.md` 字样等于把仓库内部约定泄漏给下游 agent，且多平台扩展时该路径不保证存在（死链）。
 
 **对象性豁免（操作对象 ≠ 权威引用）**：当 skill 的职责就是操作**用户项目**的 agent 指令文件（如 `agents-md-hygiene`）时，文件名以操作对象身份出现是合法的。判据：该提及是当作规则来源（禁止），还是当作被处理的数据（允许）。对象性提及必须同时满足：① 指用户项目中的同名文件；② 不从该文件引入任何规则，只描述对它的操作。
 
@@ -186,6 +153,10 @@ disable-model-invocation: true     ← 可选；禁止 agent 自动触发，与 
 
 执行细则：改写时保留仲裁语义，只删编辑指令与调用方清单；"谁引用本文件"类信息写进 [docs/explanation/architecture.md](docs/explanation/architecture.md#依赖图谱)。
 
+### 内容守恒（一进一出）
+
+**运行时资产总量是硬预算：新增或加长任一节，必须删或合并等重既有内容——不加总量。** 判据：以**总量**为判据（Σ SKILL.md + Σ 满载 references），不以单文件为判据。完整判据与执行器闸门见 [docs/explanation/review-standard.md](docs/explanation/review-standard.md)「维度 3」。
+
 ### 命令文件编辑
 
 命令文件位于 `commands/`，文件名 = 命令名（扁平 kebab-case，无冒号）。
@@ -202,15 +173,13 @@ args: none|option|required
 **立刻调用 `<command-name>` skill，参数 `$ARGUMENTS`。**
 ```
 
-7 个命令文件（`td-propose` / `td-explore` / `td-apply` / `td-reverse-spec` / `td-archive` / `td-system-audit` / `td-init`）遵循这个极薄模板——命令只是 slash 入口，逻辑在同名 skill。
+其余命令文件遵循极薄模板——命令只是 slash 入口，逻辑在同名 skill。**例外：`td-list`** 只读，逻辑直接写在命令文件里。
 
-**例外：`td-list`**——只读命令（`openspec list`），无同名 skill，逻辑直接写在命令文件里，不遵循极薄模板。
-
-命令文件仅 atomcode / Claude Code 加载；Pi / DSH 的命令入口由 extension 或 `/名称` 手势提供，见 [docs/maintainer/platforms.md](docs/maintainer/platforms.md)。
+命令文件仅 atomcode / Claude Code 加载；平台差异见 [docs/maintainer/platforms.md](docs/maintainer/platforms.md)。
 
 ### Manifest 编辑
 
-**一致性硬约束**：四处清单中描述本 plugin 的 `name` / `version` / `description` 必须完全一致（`marketplace.json` 取 `plugins[0]` 条目；其顶层 `name`/`description` 是 marketplace 自身身份，不必一致），version bump 时同步；`description` 保持纯 ASCII。
+**一致性硬约束**：四处清单中本 plugin 的 `name` / `version` / `description` 必须完全一致，version bump 时同步；`description` 保持纯 ASCII。
 
 字段清单、合法 schema、Agent Plugins 1.0.0 约束、DSH 不新增清单的原因、自检命令见 [docs/maintainer/manifests.md](docs/maintainer/manifests.md)。
 
@@ -250,7 +219,7 @@ skill 靠 agent 根据上下文判读触发，不靠 hook 强制。
 
 ### 4. 不原样照搬 Superpowers / 不重新实现 OpenSpec CLI
 
-转译而非搬运：方法论内核保留但去掉其 plugin / marketplace 引用；OpenSpec 的方法论转译为 slash command，CLI 功能仍调用外部 `openspec` 命令，不在命令文件里重实现。
+转译而非搬运：方法论内核保留但去掉其 plugin / marketplace 引用；OpenSpec 的方法论转译为 slash command，CLI 功能仍调用外部 `openspec` 命令。
 
 ### 5. 设计变更评估维度（动笔前的强制评估）
 
@@ -272,7 +241,7 @@ skill 靠 agent 根据上下文判读触发，不靠 hook 强制。
 
 ### td-* skill 标准步骤 1
 
-7 个 td-* skill 的 body 必须自包含书写此序列（SKILL.md 禁止引用 AGENTS.md）。此序列也定义"预加载 vs 按需触发"的分界。**只注入强度不做判断**：
+td-* skill 的 body 必须自包含书写此序列（SKILL.md 禁止引用 AGENTS.md）。此序列也定义"预加载 vs 按需触发"的分界。**只注入强度不做判断**：
 
 1. **`system-engineering`** —— 主基调四条进入上下文。各 td-* skill 在这一条后补自己的注解。
 2. **profile × tier 识别** —— 调用 `field-assessment` 的「识别流程」节，判读 `$_TD_PROFILE` / `$_TD_TIER`，把表 1 + 表 2 + 表 3（仅 archive/apply 需要）读入上下文。会话内缓存。
@@ -280,19 +249,18 @@ skill 靠 agent 根据上下文判读触发，不靠 hook 强制。
 
 ## commit 风格
 
-使用 conventional commits：
+使用 Conventional Commits（`feat:` / `fix:` / `refactor:` / `docs:` …），中文正文，标识符与 scope 保持英文。
 
-- `feat: add wip-limit skill`
-- `fix: correct brooks-law trigger condition`
-- `docs: update README installation steps`
-- `refactor: reorganize constraints directory`
+```temp
+<emoji> <type>(<scope>): <subject>
+```
 
-## 不做的事
+## 禁止
 
-- **不做 plugin 内的 spec 系统**：OpenSpec 本身是独立 CLI，本 plugin 转译方法论不重新实现 CLI
-- **不做静态配置文件**：profile × tier 不用 yaml 配置，全部以 `field-assessment` skill（SKILL.md + references 变体）形态存在
-- **不原样照搬 Superpowers 的 SKILL.md**：转译时去掉其 plugin 引用、marketplace 引用
-- **不在 DSH 端重实现 commands / hook**：DSH 无 commands 目录加载、无 `hooks.json` 加载器；`/td-*` 由 user-invocable skill 的 `/名称` 手势承载
+开发行为红线（产品边界见「不做的事」）：
+
+- **使用 SKILL 自身分析自身** —— 分析 SKILL 文档时，不套用 td-* 工作流、spec 联动等本 plugin 面向用户项目的流程规范（那些流程的作用对象是用户项目的 `openspec/`，本仓库无此结构）
+- **无休止新增内容** —— 只新增约束而不做判重与上下文分析；任何追加必须先过「内容守恒」判重
 
 ## 参考
 

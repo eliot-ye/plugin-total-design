@@ -2,6 +2,32 @@
 
 本文件记录 total-design plugin 的版本变更。格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本遵循 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [1.24.0] - 2026-12-14
+
+### Added
+
+- **systematic-debugging 证据门体系**（`systematic-debugging` SKILL.md 1274 → 3997 字符，唯一净膨胀的行为层 skill）：新增 5 道不可绕过的门——门 0 立账、门 1 复现、门 2 隔离、门 3 根因 + 归属 triage（regression / spec-bug / gap）、门 4 修复验证 + spec 回写。每道门要求证据而非"我懂了/修好了"；门 3 的 triage 与 `td-propose` 的 scenario→test 账本三向闭合对接，门 4 的 spec 回写走 `td-apply` 步骤 5「设计回写」通道——新增跨 skill 编排。
+- **DSH 平台装配层**（`extensions/dsh/`）：新增 DSH 私有第 19 个 skill `expert-team-workflow`（共享任务看板编排专家子代理团队，Lead 走契约脊柱、teammate 并行化阶段内部，仅 DSH 扫描、平台专有正文不泄漏跨平台）；`telemetry.mjs`（append-only JSONL 到 `${DSH_HOME:-~/.dsh}/total-design/telemetry/events.jsonl`，全部失败路径 swallow，与 skill 加载解耦）；`icon.svg`、`locale/en.json` + `locale/zh.json`；`cordis.patch.yml`（provider 行 + `agent-team` 的 `defaultEnabled: true` override + `preset-expert-team`）。根 `package.json` 新增 `exports`（./locale/*.json、./icon）。
+- **agents-md-hygiene 判加入价值**：步骤 1 新增「判加入价值」（同类错误 ≥2 次才追加）——与 AGENTS.md「无休止新增内容」红线呼应；三选一 → 四选一新增「工具链已确定性强制的约定 → 不写主文件，至多一行命令指针」。
+
+### Changed
+
+- **判据下沉 references + 总量守恒机制**（`b5c4bd7` `9173e76`）：新增 11 个 refs 文件、删 2 个（`wip-limit.md` `test-smells.md`），净 +9（38 → 47）；tests 从 1 道闸门升级为 4 道（单文件 16000 / Σ SKILL 74000 / Σ 满载 refs 87000 / 满载 max 22000）。实测：Σ SKILL 76307 → 63635（**−16.6%**），单文件 max 9833 → 7499（−23.7%），满载 max 21401 → 19395（−9.4%），**满载总量 139450 → 136967（−1.8%）**——内容守恒机制首次实际执行，净减且方向正确。
+- **删除 wip-limit 硬约束**（`05d2213` `ff99bfd`，反向决策，有 `docs/archive/wip-limit-soft-prompt-design-2026-12-10.md` 记录）：硬阻塞 + override 回路整体删除；constraints references 从 6 份 → 5 份；表 1 从 5 行 → 4 行；human-in-loop 必停场景 7 类 → 6 类（原 WIP override 删，audit 触发修复从第 7 类重排为第 6 类）。约束仍由 brooks-law / critical-buffer / human-in-loop 承接，防护不缺失。
+- **契约层四 skill 判据下沉 references 的延续**：本次把判据继续下沉（`field-assessment` / `td-apply` / `td-archive` 等的变体按需加载），refs 文件数 38 → 47，Σ 满载 refs 63143 → 73332（+16.1%），但单文件与最坏触发上下文同步下降。
+
+### Fixed
+
+- **强度数字冲突**：`field-assessment/references/identification-flow.md` 表 1 计数"5 个"→"4 个"，与单一事实源 `strength-matrix.md` 的「4 + 1 无分档 = 全部 5 子约束」口径对齐（原为 wip-limit 删除后遗留的计数残留）。
+- **计数不一致**：`td-archive/SKILL.md` 前置检查"四项"→"五项"，与 5 个 bullet 检查项及 `archive-precheck.md` 的 5 节一致。
+- **preset 工具目录对齐**：`extensions/dsh/cordis.patch.yml` 删除引用不存在的 `@deepseek-ai/dsh-tool-office`，补 `tool-cordis` + `tool-document`，使 Expert Team preset 工具目录与 standard preset 逐项一致（33 = 33）。
+- **语义分叉对齐**：`expert-team-workflow` 的「用户批准」门重新表述为「agree before you build」契约点的**单会话形态**（承接 td-propose 步骤 7 + td-apply 步骤 4 的 review 门，替代 slash 流中用户自行运行 `/td-apply` 的动作），不再读作新增门。
+
+### Docs
+
+- **AGENTS.md 开发态治理**：`169d636` `fff68b8` `287f88e` 精简开发态描述、修复审核 F1-F4、「禁止」章节改写；`docs/maintainer/platforms.md` DSH 节补第二 skill 根与三效果 patch；`docs/user/install.md` 补 DSH 专属能力（expert-team-workflow / Expert Team preset / 已知限制）。
+- **用户文档修正**：Node 前置版本、user-invocable 表述与死链（`59299d2`）。
+
 ## [1.23.0] - 2026-12-09
 
 ### Added
@@ -298,7 +324,7 @@
 
 ### Docs
 
-- `docs/feat/td-plugin-improvements-2026-09-24.md` 新增（958 行）：td 工作流 plugin 改进清单设计讨论稿——非运行时资产，供后续演进参考。
+- `docs/feat/td-plugin-improvements-2026-09-24.md` 新增（958 行）：td 工作流 plugin 改进清单设计讨论稿——非运行时资产，供后续演进参考。（2026-12-10 归档至 `docs/archive/`，判定收敛为 1.5 / 1.2 / 1.7，其余不做或已被现有机制覆盖。）
 
 ## [1.12.0] - 2026-09-21
 

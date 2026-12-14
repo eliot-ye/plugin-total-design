@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "total-design",
+    "description": "A systems-engineering design department: 19 process skills — the td-* contract flow (td-propose, td-apply, td-archive…; propose→apply→archive, agree before you build), the systems-engineering keynote with profile×tier strength calibration, and the TDD/review/verify behavior layer. After installing, invoke skills by name gestures such as /td-propose. Also adds the Expert Team agent preset: pick it in the Agent preset picker for a new session and the Lead runs the contract spine while teammates parallelize inside phases; the shared task board appears below the root session's subagent tree (shown once tasks exist). New root sessions start with Agent Teams enabled; switch it any time under Agent Teams in the model and reasoning menu. Known limits: the td-list command is unavailable on DSH (use openspec list); the SessionEnd state sync hook does not run."
+  }
+}

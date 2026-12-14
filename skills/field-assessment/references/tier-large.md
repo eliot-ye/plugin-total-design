@@ -18,17 +18,11 @@ large 系统的每个 change，proposal 里必须附"总体设计文档"：
 
 「这份文档」的判定口径：前 4 项缺失任一 → apply 不放行；术语表（第 5 项）填"沿用既有术语，无新增"即视为满足，不以内容多少设门。
 
-### 2. WIP 限制
-
-大系统并行硬解几乎必然制造失调。同一时刻至多允许的活跃 change 数按表 1 的 wip-limit 行取值（表 1 见 `strength-matrix.md`）。
-
-如果用户坚持要并行，执行 `constraints` 的 `references/wip-limit.md` 的「硬约束 + override 机制」——override 回路编排由该文件单一持有（brooks-law 提醒 → critical-buffer 评估 → human-in-loop 第 6 类确认 → 记录）。
-
-### 3. 关键链 buffer
+### 2. 关键链 buffer
 
 大系统的不确定性最高——集成问题、跨团队协调、生产环境意外。buffer 比例按表 1 的 critical-buffer 行取值。buffer 不是"浪费"，是"必然需要的容量"。
 
-### 4. 周期性 system-audit
+### 3. 周期性 system-audit
 
 大系统的"局部优化制造全局失调"风险最高。`project` scope audit 频率见表 3 的 tier-large project scope 行（表 3 见 `audit-frequency.md`）。
 

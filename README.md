@@ -2,7 +2,7 @@
 
 > 装上它，你的 agent 就有了一个总体设计部。
 
-把 **OpenSpec**（契约层）+ **Superpowers**（行为层）+ **钱学森系统工程**（约束层主基调）封装成一个 code agent skill plugin，让装了它的 agent 从"一个会打字很快的助手"变成"一个有工程纪律的协作者"。
+把 **OpenSpec**（契约层）+ **Superpowers**（行为层）+ **钱学森系统工程**（约束层主基调）封装成一个 code agent skill plugin，让装了它的 agent 从"写代码很快的AI助手"变成"一个有工程纪律的协作者"。
 
 支持 **atomcode / Claude Code / Pi Agent / DeepSeek Harness (DSH)**，符合 [Agent Plugins 1.0.0](https://agent-plugins.org/specification) 规范（其他遵循该标准的客户端可通过根 `plugin.json` 自动识别）。
 
@@ -45,7 +45,7 @@ AI coding agent 的失控不是"模型不够强"，是**没有工程纪律**：
 
 ## 安装
 
-**前置**：Node.js ≥20.19.0、OpenSpec CLI（`npm install -g @fission-ai/openspec@latest`）。DSH 端由 Harness 自带 Node 运行时。
+**前置**：Node.js ≥22.20.0、OpenSpec CLI（`npm install -g @fission-ai/openspec@latest`）。DSH 端由 Harness 自带 Node 运行时。
 
 | 平台 | 安装 |
 |---|---|
@@ -71,7 +71,7 @@ AI coding agent 的失控不是"模型不够强"，是**没有工程纪律**：
 | 维护者：架构、依赖图谱、设计评估维度 | [docs/explanation/architecture.md](docs/explanation/architecture.md) |
 | 维护者：使用态 LLM 审核四维清单 | [docs/explanation/review-standard.md](docs/explanation/review-standard.md) |
 
-历史设计文档在 [docs/archive](docs/archive) 与 [docs/feat](docs/feat)。开发 agent 的 always-on 规则见 [AGENTS.md](AGENTS.md)。
+历史设计文档在 [docs/archive](docs/archive)。开发 agent 的 always-on 规则见 [AGENTS.md](AGENTS.md)。
 
 ---
 
@@ -105,7 +105,7 @@ AI coding agent 的失控不是"模型不够强"，是**没有工程纪律**：
 | 配置层 | 3 | `field-assessment`（profile×tier 配置入口）+ `todo-pool`（`openspec/todo.md` 格式约定）+ `agents-md-hygiene`（用户项目 agent 指令文件编写规范） |
 | 契约层 | 7 | 7 个 td-* skill，与 command 一一对应 |
 
-除 7 个 td-* 外全部 `user-invocable: false`，由 agent 按上下文自动触发。
+`td-*` 命令对应的 skill 与部分行为层 skill 由用户触发（`user-invocable: true`），其余 skill 由 agent 按上下文自动触发（`user-invocable: false`）；`td-init` 仅用户可调用（`disable-model-invocation: true`）。
 
 ---
 

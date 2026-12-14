@@ -54,9 +54,10 @@
 
 ## DeepSeek Harness (DSH)
 
-- bundle 形态：根 `package.json` 声明 `dsh.bundle.patch` → `extensions/dsh/cordis.patch.yml`；patch `insert` 一行 `total-design-skill-provider`，`name` 为相对本 patch 的 `./index.mjs`；`extensions/dsh/index.mjs` 通过 `ctx.skills.registerProvider` 注册 `skills/*/SKILL.md`。
+- bundle 形态：根 `package.json` 声明 `dsh.bundle.patch` → `extensions/dsh/cordis.patch.yml`；patch 有**三个效果**：① `insert` 一行 `total-design-skill-provider`，`name` 为相对本 patch 的 `./index.mjs`；`extensions/dsh/index.mjs` 通过 `ctx.skills.registerProvider` 从**两个 skill 根**注册——`<repo>/skills/*/SKILL.md`（18 个跨平台 skill）+ `<repo>/extensions/dsh/skills/*/SKILL.md`（DSH 私有第 19 个 `expert-team-workflow`，其它平台不扫描该目录，平台专有正文不泄漏跨平台）。② override 基础 bundle 的 `agent-team` 行（`defaultEnabled: true`——Host 级部署开关，本 profile 内每个新根会话默认开启 Team 模式；移除该键即回到手动开启）。③ `insert` 一行 `preset-expert-team`（Expert Team agent preset：standard 工具目录 + Lead persona 主持契约脊柱）。
 - 安装：Web 插件页「添加插件」填绝对路径，或 `dsh plugin --profile <name> add <path>`，或 `plugin_manager install_bundle`（Creator 模式）。DSH 只读根 `package.json` 的 `dsh` 字段，不读其它 manifest。
 - 不支持项：`commands/` 目录、`hooks.json` / `SessionEnd`、frontmatter `argument-hint`（被忽略）。
+- **skill 加载遥测（仅 DSH 有）**：`extensions/dsh/telemetry.mjs` 在 `provider.get()`（skill 正文真正进入上下文的时刻）追加一行 JSON 到 `${DSH_HOME:-~/.dsh}/total-design/telemetry/events.jsonl`，字段 `v` / `at` / `event` / `skill` / `cwd`。`provider.list()` 不写，故衡量的是真实加载。目录不可写时一次 `logger.warn` 后静默，绝不影响加载。**`skills/` 正文不含这个路径，也没有任何平台名**——遥测只是 DSH 层的诊断数据，供维护者判断"skill 到底有没有被加载"，不进 `td-system-audit` 的取证清单。
 - 实现与限制详见 [dsh/README.md](../../extensions/dsh/README.md)。
 
 ## 新增一个平台时要动哪里

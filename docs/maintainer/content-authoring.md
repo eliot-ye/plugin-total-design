@@ -45,7 +45,7 @@ disable-model-invocation: true # 可选；禁止 agent 自动触发，仅允许�
 ## references 约定
 
 - 放在 skill 目录下（如 `<skill>/references/<topic>.md`），随入口 skill 读取，不独立触发、不单独进目录。
-- SKILL.md 正文引用时写相对路径（如 `references/wip-limit.md`），平台加载时会给出该 skill 的 base directory，模型据此解析。
+- SKILL.md 正文引用时写相对路径（如 `references/critical-buffer.md`），平台加载时会给出该 skill 的 base directory，模型据此解析。
 - DSH / Claude Code 等平台**不会自动注入** references，正文要明确"何时读哪份"。
 
 ## 命令文件模板

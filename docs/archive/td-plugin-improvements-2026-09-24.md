@@ -1,6 +1,6 @@
 # 设计讨论：td 工作流 plugin 改进清单（skill 行为与跨 skill 结构）
 
-> 状态：设计讨论稿，未进入执行阶段。每条独立可推或推迟，无强制批量。
+> 状态：**已完成（归档）**。三轮评估（初评 / 复评 / 独立核验）收敛后判定：做 1.5 worktree workaround、1.2 代码位置锚点半、1.7 Artifact 验证表改形态；其余不做或已被现有机制覆盖。2026-12-10 复核：1.5 / 1.2 代码位置锚点仍开放，1.1 已被 `td-explore/references/fact-verification.md` 覆盖、3.4 D3 已由 `tests/test-no-dev-files-in-skills.mjs` 落地；原讨论稿归档存档，后续演进不再以本稿为路线图。
 > 立场：**plugin 级**改进——skill 行为本身、跨 skill 一致性、用户 memory 教训的强制化。锚在 atomcode 样本（profile-brownfield × tier-large）。
 
 ## 问题陈述

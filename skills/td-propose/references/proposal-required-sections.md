@@ -78,3 +78,10 @@ tasks.md 必须：
 - 每条 task 标注 `覆盖 scenario` 字段（该 task 实现/验证的 scenario 名，多值；字段定义见 `writing-plans/references/task-template.md`「必填字段模板」节）——本字段与 scenario→test 账本的 `实现 task` 列构成双向闭合（校验见 `td-propose` 步骤 6.c 的账本必填项），是 spec↔task↔test 三向闭合的 task 侧锚点
 
 粒度不够 → 触发 `writing-plans` 细化；标注不明 → 参考 `constraints` 的 `references/critical-buffer.md` 的「识别关键链」节；主体不合规 → 把非编程性动作降级到对应 task 的 `验证` 字段，回 6.b 补写。
+## 整节 N/A 的处理规则
+
+proposal.md 里整节不适用时**删除该节**，不留 `## <节名>` + `N/A` 占位（阅读噪音、检索断点），并在 proposal 开头（"change 名"段之后）用一行说明"本 change 不适用 X 节，理由：…"。
+
+判据：**该节的必填字段全都可以有意义地填写** → 保留该节；**该节字段全部或绝大多数不适用** → 删除整节并按上句说明。
+
+区分两种 N/A：**整节 N/A** → 删节（本规则）；**行级 N/A** 只用于表格 / 账本内的单条不适用（如 scenario→test 覆盖账本对 unmapped scenario 的 `N/A` 标记），且必须给机械校验项或理由（定义见 `references/scenario-test-map-template.md`）。
