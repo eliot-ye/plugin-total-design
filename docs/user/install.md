@@ -5,7 +5,7 @@
 
 ## 前置
 
-- **Node.js ≥20.19.0** —— OpenSpec CLI 与 SessionEnd hook 共用同一运行时；DSH 端由 Harness 自带 Node 运行时，无需另装
+- **Node.js ≥22.20.0** —— OpenSpec CLI 与 SessionEnd hook 共用同一运行时；DSH 端由 Harness 自带 Node 运行时，无需另装
 - **OpenSpec CLI** —— `npm install -g @fission-ai/openspec@latest`
 - **git** —— 从仓库安装时需要
 
