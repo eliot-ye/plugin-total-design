@@ -1,9 +1,13 @@
 // DSH (DeepSeek Harness) skill provider for total-design.
 //
-// Registers the 18 bundled skills under <repo>/skills/*/SKILL.md with the
-// session skill registry. Mirrors @deepseek-ai/dsh-skill-office's provider
-// shape so the loader contract stays identical; zero runtime dependencies
-// (BUNDLED_SKILL_RANK is inlined as 600, the documented value).
+// Registers the 18 bundled skills under <repo>/skills/*/SKILL.md plus the
+// DSH-only expert-team-workflow skill under <repo>/extensions/dsh/skills/*/SKILL.md
+// with the session skill registry. The second root is DSH-private: no other
+// platform (atomcode / Claude Code / Pi) scans it, so its platform-specific
+// body (team_task_* tools, subagent orchestration) never leaks cross-platform.
+// Mirrors @deepseek-ai/dsh-skill-office's provider shape so the loader contract
+// stays identical; zero runtime dependencies (BUNDLED_SKILL_RANK is inlined as
+// 600, the documented value).
 //
 // Loaded by extensions/dsh/cordis.patch.yml as a Cordis plugin entry. This file is ESM
 // (.mjs), so the root package.json does not need "type": "module" and the
@@ -11,7 +15,7 @@
 
 import { readFile, readdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { dirname, join, sep } from "node:path";
+import { dirname, join } from "node:path";
 import { record as recordTelemetry } from "./telemetry.mjs";
 
 /** Precedence rank for packaged skill providers; mirrors BUNDLED_SKILL_RANK. */
@@ -23,8 +27,13 @@ const inject = ["skills"];
 /** Cordis plugin identity. */
 const name = "total-design-skill-provider";
 
-/** Absolute directory holding the SKILL.md bundles (../../skills relative to this file). */
-const SKILLS_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "skills");
+/** Skill roots, each holding directory bundles <name>/SKILL.md. */
+const SKILLS_ROOTS = [
+	// <repo>/skills — the 18 cross-platform skills.
+	join(dirname(fileURLToPath(import.meta.url)), "..", "..", "skills"),
+	// <repo>/extensions/dsh/skills — DSH-only skills (expert-team-workflow).
+	join(dirname(fileURLToPath(import.meta.url)), "skills"),
+];
 
 /** Public skill-name grammar, mirrors dsh-skill's isSkillName. */
 const SKILL_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -111,26 +120,28 @@ function apply(ctx, config = {}) {
 	void config;
 	const candidates = [];
 	const discover = async () => {
-		const entries = await readdir(SKILLS_ROOT, { withFileTypes: true });
 		const found = [];
-		for (const entry of entries) {
-			if (!entry.isDirectory()) continue;
-			const directory = join(SKILLS_ROOT, entry.name);
-			const path = join(directory, "SKILL.md");
-			try {
-				const parsed = parseSkill(await readFile(path, "utf8"), path);
-				found.push({
-					name: parsed.name,
-					description: parsed.description,
-					invocation: parsed.invocation,
-					provider: "total-design",
-					source: "bundled",
-					rank: BUNDLED_SKILL_RANK,
-					resourceBase: { kind: "directory", path: directory.split(sep).join("/") },
-					locator: path,
-				});
-			} catch (error) {
-				ctx.logger.warn(`total-design: skipping ${path}: ${String(error)}`);
+		for (const skillsRoot of SKILLS_ROOTS) {
+			const entries = await readdir(skillsRoot, { withFileTypes: true });
+			for (const entry of entries) {
+				if (!entry.isDirectory()) continue;
+				const directory = join(skillsRoot, entry.name);
+				const path = join(directory, "SKILL.md");
+				try {
+					const parsed = parseSkill(await readFile(path, "utf8"), path);
+					found.push({
+						name: parsed.name,
+						description: parsed.description,
+						invocation: parsed.invocation,
+						provider: "total-design",
+						source: "bundled",
+						rank: BUNDLED_SKILL_RANK,
+						resourceBase: { kind: "directory", path: directory.split("/").join("/") },
+						locator: path,
+					});
+				} catch (error) {
+					ctx.logger.warn(`total-design: skipping ${path}: ${String(error)}`);
+				}
 			}
 		}
 		return found;
@@ -156,4 +167,4 @@ function apply(ctx, config = {}) {
 	ctx.skills.registerProvider(() => provider);
 }
 
-export { apply, inject, name, SKILLS_ROOT };
+export { apply, inject, name, SKILLS_ROOTS };

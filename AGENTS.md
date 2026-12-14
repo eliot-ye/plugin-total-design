@@ -8,7 +8,7 @@
 
 - **产出形态**：一组 Markdown 文件（`SKILL.md` / 命令文件）+ 四处 manifest + 一个 `extensions/` 薄包装层
 - **运行方式**：atomcode / Claude Code / Pi Agent / DeepSeek Harness (DSH) 各自加载同一份 `skills/`。平台加载机制、安装路径、hook 支持差异见 [docs/maintainer/platforms.md](docs/maintainer/platforms.md)
-- **除各平台的薄包装层外没有可执行代码**：可执行代码全部集中在 `extensions/`（按平台分子目录），只负责把同一份 `skills/` 接到各自平台上，不含业务逻辑、不改流程语义。**`skills/` 正文不含任何平台路径与平台名**——平台差异全部落在 [docs/maintainer/platforms.md](docs/maintainer/platforms.md)
+- **除各平台的包装层外没有可执行代码**：可执行代码全部集中在 `extensions/`（按平台分子目录）。包装层负责把同一份 `skills/` 接到各自平台上；不改流程语义（流程语义单一权威在 `skills/`）。DSH 子目录除此以外还承载**平台装配配置**（agent preset / persona / Host 行 override——见 `extensions/dsh/README.md`），它们描述"在 DSH 上怎么编排"，不定义新流程。**`skills/` 正文不含任何平台路径与平台名**——平台差异全部落在 [docs/maintainer/platforms.md](docs/maintainer/platforms.md)
 - **内容消费者**：这是 code agent skill plugin，需要考虑 SKILL 是否符合 LLM 的理解
 
 **文档地图**（单一事实源，本文不复制细节）：
@@ -65,7 +65,7 @@ total-design/
 │
 ├── skills/                  ← 18 个 skill（变体在 field-assessment/references/ 与 constraints/references/）
 ├── commands/                ← 8 个 command（仅 atomcode / Claude Code 加载）
-├── extensions/              ← 各平台薄包装层（pi-agent / dsh，按平台分子目录）
+├── extensions/              ← 各平台包装层（pi-agent / dsh，按平台分子目录；dsh 另含 DSH 私有 skills/ 与装配配置）
 ├── hooks/                   ← SessionEnd 状态兜底（仅 atomcode / Claude Code）
 │
 └── docs/                    ← 深水区文档（user / maintainer / explanation）

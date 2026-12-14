@@ -23,6 +23,11 @@
   "scripts": {
     "test": "node tests/run-all.mjs"
   },
+  "exports": {
+    "./package.json": "./package.json",
+    "./locale/*.json": "./extensions/dsh/locale/*.json",
+    "./icon": "./extensions/dsh/icon.svg"
+  },
   "files": [
     "skills/",
     "commands/",
