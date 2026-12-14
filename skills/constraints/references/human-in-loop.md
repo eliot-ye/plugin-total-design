@@ -21,7 +21,7 @@
 
 以上第 1–5 类是**通用基线**，所有 profile × tier 下都生效——这是"必须停"的下限。
 
-`field-assessment` 表 1 第 5 行定义各 tier 的 human-in-loop **额外触发条件**（tier 加成），表 2 定义各 profile 的**场景加成**——各加成的具体条件均以表 1、表 2 为准。
+`field-assessment` 表 1 第 4 行定义各 tier 的 human-in-loop **额外触发条件**（tier 加成），表 2 定义各 profile 的**场景加成**——各加成的具体条件均以表 1、表 2 为准。
 
 最终生效强度 = 第 1–5 类通用基线 **+** 表 1 tier 加成 **+** 表 2 profile 加成，三者叠加都生效，不替换。表 2 的 profile 加成与基线场景重叠时（如 brownfield"改老代码前"与基线第 4 类超 scope 场景、maintenance"生产环境改动前"与基线第 3 类），叠加只是强调，不矛盾。与其他位置表述冲突时，以表 2 为准。
 

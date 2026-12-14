@@ -19,7 +19,8 @@
 
 ```
 system-engineering → constraints, field-assessment, executing-plans, td-explore,
-                     td-system-audit, verification-before-completion, systematic-debugging
+                     td-system-audit, verification-before-completion, systematic-debugging,
+                     td-apply, td-archive
 td-explore → td-propose, td-archive, todo-pool, constraints, field-assessment, system-engineering
 td-propose → td-apply, td-archive, td-reverse-spec, todo-pool, writing-plans,
              requesting-review, constraints, field-assessment, system-engineering, td-explore
