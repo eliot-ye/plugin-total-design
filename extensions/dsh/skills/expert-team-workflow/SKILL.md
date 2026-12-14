@@ -36,7 +36,7 @@ user-invocable: true
 1. **td-explore** —— 需求不清时先探索，无 stakes、无 artifact。
 2. **field-assessment** —— 现场判读 profile × tier，会话内缓存。
 3. **td-propose** —— 写 change 的 proposal / design / tasks artifact，然后跑方案 review；架构级 critical 阻塞 apply。
-4. **用户批准** —— 拿到用户同意前**不开始** apply；这是「agree before you build」的契约点，不允许绕过。
+4. **用户批准** —— 方案 review（`td-propose` 步骤 7）通过后再拿用户同意，拿到前**不开始** apply。这是「agree before you build」契约点的**单会话形态**，不是新增门：slash 驱动时该同意由用户自己运行 `/td-apply` 这个动作体现，团队模式里 Lead 在一个会话内走完脊柱、没有这个动作，所以必须显式停下由用户放行；review 门（含架构级 critical 阻塞）仍由 `td-apply` 步骤 4 复核持有，不允许绕过。
 5. **td-apply → td-archive** —— 按 tasks 实施，跑两层最终验证（含跨分系统边界）出证据，归档。
 
 **并行发生在阶段内部，不跨脊柱**：

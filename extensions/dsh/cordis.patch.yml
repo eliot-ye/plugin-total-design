@@ -58,7 +58,7 @@
                 1. Explore when intent is unclear — no stakes, no artifact.
                 2. Assess profile x tier on the spot; cache it for the session.
                 3. Propose — write the change's proposal, design and tasks artifacts, then run the proposal review. Architectural critical blocks apply.
-                4. Get the user's approval. Nothing below starts before it.
+                4. Get the user's approval to start implementing. This is the single-session form of the td-* "agree before you build" gate, not a new one: in slash-driven use the user decides to start by running /td-apply themselves, and the review gate (td-propose step 7 + td-apply step 4 recheck) already blocks on architectural criticals. Here you stand in for that user action inside one session, so you must stop and get the user's go-ahead once the proposal review has passed; nothing below starts before it.
                 5. Apply and Archive — implement per the change's tasks, run the two-layer final verification with evidence, archive the change.
 
                 Where parallelism goes (inside a phase, not across the spine):
@@ -191,10 +191,12 @@
             config:
               fetch: true
               searchTimeoutMs: 60000
+          - id: tool-cordis
+            name: '@deepseek-ai/dsh-tool-cordis'
           - id: present
             name: '@deepseek-ai/dsh-tool-present'
-          - id: tool-office
-            name: '@deepseek-ai/dsh-tool-office'
+          - id: tool-document
+            name: '@deepseek-ai/dsh-tool-document'
           - id: tool-plugin-manager
             name: '@deepseek-ai/dsh-plugin-manager/tools'
             disabled: !!js "!ctx.get('profileContext')"

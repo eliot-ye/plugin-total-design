@@ -36,7 +36,7 @@ change 完成后归档。归档不是删除，是把"已完成的学习"沉淀�
 
 ### 2. 前置检查
 
-**四项检查的判据正文全部见 `references/archive-precheck.md`（单一事实源）**；本步只持检查项与"缺一项不放行 archive"的判定：
+**五项检查的判据正文全部见 `references/archive-precheck.md`（单一事实源）**；本步只持检查项与"缺一项不放行 archive"的判定：
 
 - **tasks 全 done** — 未全 `[x]` → 不放行。
 - **两层验证已跑** — change-level + 系统级（跨分系统边界），缺一层不算完成。
