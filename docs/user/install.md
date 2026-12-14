@@ -92,6 +92,8 @@ dsh --profile <name> --dump-config   # 确认 total-design-skill-provider 行已
 
 DSH 通过根 `package.json` 的 `dsh` 字段识别本 plugin。机制与已知限制见 [platforms.md · DSH](../maintainer/platforms.md#deepseek-harness-dsh) 与 [dsh/README.md](../../extensions/dsh/README.md)。
 
+**DSH 专属能力**（其它平台无）：① 第 19 个 skill `expert-team-workflow`——在共享任务看板上编排专家子代理团队，Lead 走契约脊柱、teammate 并行化阶段内部；② 新根会话的 Agent preset 选择器里可选 **Expert Team** preset（standard 工具目录 + Lead persona；新根会话默认开启 Agent Teams，可在模型与推理菜单手动关）。已知限制：`td-list` 命令在 DSH 下缺失（可用 `openspec list`）；`SessionEnd` 状态校正不生效。
+
 **hook 说明**：DSH 没有 `hooks.json` / `SessionEnd` 加载器，`hooks/` 仅对 atomcode / Claude Code 生效；DSH 下 `.td-state/` 校正只由 td-archive / td-system-audit 正文步骤承担。
 
 ---

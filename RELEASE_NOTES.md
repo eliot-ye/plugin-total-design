@@ -1,37 +1,36 @@
-# total-design v1.23.0 发布说明
+# total-design v1.24.0 发布说明
 
-> 面向使用态用户：本次为**完整性口径 + 验证面命中 + 按需加载版**——`td-explore` / `td-propose` 新增"先判完整性口径"判据治理最小实现骨架交付，`verification-before-completion` 新增验证面命中判据堵住"证据命中错误交付面即全绿"的洞，契约层四 skill 判据下沉 references 实现按需加载。skill 数量、命令数量、hooks、td-* 契约流、四平台加载均不变，**无行为破坏性变更**。
+> 面向使用态用户：本次为**总量守恒 + 证据门 + DSH 装配版**——契约层/行为层判据继续下沉 references 并首次实际执行「总量守恒（一进一出）」机制（满载总量 139450 → 136967，**-1.8%**），`systematic-debugging` 新增 5 道不可绕过的证据门治理"无根因改动"，DSH 平台新增第 19 个 skill `expert-team-workflow` 与 Expert Team agent preset、skill 加载遥测。跨平台 `skills/` 仍 18 个 skill，契约层 7 个 td-* 流程与四平台加载不变，**无行为破坏性变更**。
 
 ## 本版本是什么
 
-1.23.0 是 **1.22.0 之后的 minor 版**。1.22.0 做的是执行期编排与协调成本换轴；本版本回答三个问题：**该做多少、绿测试证明的是不是该用的那面、SKILL 常驻体积怎么再瘦一层**：
+1.24.0 是 **1.23.0 之后的 minor 版**。1.23.0 做了完整性口径 + 验证面命中 + 按需加载；本版本回答四个问题：**常驻体积怎么守总量、bug 修复怎么强制找根因、DSH 上怎么编排专家团队、WIP 硬约束是否真的需要**：
 
-- **Added — 完整性口径判据（治理"最小实现骨架"）**：`td-explore` 步骤 5 新增「先判完整性口径，再评五维度」——完整形状 = 核心路径 + 错误路径 + 边界情况 + 可配置面 + 该有的测试，逐项标注**本轮全做 / 刻意裁剪（写理由）/ 不适用**，标注进候选方向描述供 `/td-propose` 的 What Changes / Non-Goal 对齐。判据明确**禁止默认倒向"先做最小"**。配套 artifact 层：proposal 系统工程影响评估节新增必填**「完整形状与裁剪记录」**字段，每条裁剪须写理由。与既有 scope-creep 检查方向相反、口径同源：scope-creep 拦"多做了没背书的"，本字段拦"少做了没记录的"。判据在 `delay-decision` 之前——延迟"怎么实现"的决策，不延迟"交付物该长成什么形状"的判断。
-- **Added — 验证面命中判据**：`verification-before-completion` 第 1 节新增「交付失败面 → 需要的证据模态 → 不够的证据」表（逻辑 / 数据、视觉 / 渲染、交互 / 端到端往返）。**验证证据命中的面 ≠ 交付失败面 = 该面未验证 = 不得宣布完成**——真实翻车形态：协议层集成测试全绿、浏览器里按钮全部点不动，闸门据此误判完成。含 render→look 执行语义，以及环境无浏览器 / 截图能力时的降级规则（如实标注"未验证（原因）"交用户裁决，不伪造命中）。已接入 `td-apply` 6.1 前置判据与 6.5 终局 checklist（机械可检锚点）。
-- **Added — 纯逻辑 / 数据面轻量豁免**：6.5 验证面命中 checklist 追加轻量豁免——全部交付物既无视觉 / 渲染面也无交互 / 端到端往返面时，一行声明即可，不逐面铺陈。纯后端 / 脚本 change 不被强加仪式性声明开销，也仍是 change 级单条声明、不引入人工阻塞门。
-- **Added — propose / apply 结束总结强制含 review 结果**：`td-apply` 新增步骤 7「输出总结（必填）」，收尾必须向用户报 change 级收尾 review 结果（scope-small 自检通过 / scope-medium·large 通过 / 有 warning 已记录 / **未做 review 必须写明**）；`td-propose` 步骤 8 同口径。用户不再面对"流程跑完了但 review 到底做没做"的黑箱。两处均为只读输出步骤，不改完成判定。
-- **Changed — 契约层四 skill 判据下沉 references（按需加载）**：`td-propose` / `td-apply` / `requesting-review` 的内联判据正文下沉到 6 个新 references（skip-specs 逃生阀、proposal 必填节与四判据、change-scope 判读表、caller impact 实测与 scope 升级回路、完成闸门 6.1–6.5、review 报告格式与执行语义），SKILL.md 只持触发 + 判定结论；`td-explore` / `test-driven-development` 另有四份条件分支内容抽 references。**三个契约层 SKILL.md 合计必载 41177 → 26471 字符（-36%），全部 SKILL.md 必载 91060 → 76368 字符（-16%），references 总数 27 → 38**。闸门数量与步骤号不变，跨 skill 契约引用全解析，change-scope 查节映射单一归口。
-- **Fixed — 抽取残留与触发歧义**：caller-impact 触发句改 tier 分层判定指向（消除与 tier-large 硬闸门的互斥）、跨文件复述删除、`td-apply` 步骤 6 重复导语与悬空冒号清理、TDD 理想路径陷阱指针改指 `test-smells.md`。
-- **Docs / ci**：移除未采纳的 autonomy-mode 讨论草稿；npm-publish 移除 `npm ci`（零依赖包无 lockfile）。
+- **Changed — 判据下沉 + 总量守恒首次执行**：`field-assessment` / `td-apply` / `td-archive` 等判据继续下沉 references（按需加载），refs 文件数 38 → 47；`tests` 从 1 道体积闸门升级为 4 道（单文件 16000 / Σ SKILL 74000 / Σ 满载 refs 87000 / 满载 max 22000）。实测满载总量 **139450 → 136967（-1.8%）**、单文件 max **9833 → 7499（-23.7%）**、满载 max **21401 → 19395（-9.4%）**——按需加载让"一次触发的最坏上下文"显著变轻，总量守恒机制开始起作用。
+- **Added — systematic-debugging 证据门**：5 道不可绕过的门（立账 / 复现 / 隔离 / 根因+triage / 修复验证+spec 回写），每道要证据。门 3 的 triage（regression / spec-bug / gap）与 `td-propose` 的 scenario→test 账本三向闭合对接；门 4 spec 回写走 `td-apply` 步骤 5「设计回写」通道。堵住"做了没证据也过得去"。
+- **Added — DSH 装配层**：第 19 个 skill `expert-team-workflow`（仅 DSH 扫描）+ Expert Team agent preset（standard 工具目录 + Lead persona 主持契约脊柱）+ skill 加载遥测（`${DSH_HOME:-~/.dsh}/total-design/telemetry/events.jsonl`，失败静默）。`package.json` 新增 `exports`（locale / icon）。
+- **Changed — 删除 wip-limit 硬约束**：硬阻塞 + override 回路整体删除，`constraints` references 6 → 5 份、表 1 5 行 → 4 行、human-in-loop 必停 7 类 → 6 类。约束由 brooks-law / critical-buffer / human-in-loop 承接，防护不缺失（反向决策，设计记录已归档）。
+- **Fixed — 修复前审核 4 项**：表 1 计数"5 个"→"4 个"（与 `strength-matrix.md` 单一事实源对齐）；`td-archive` 前置检查"四项"→"五项"；Expert Team preset 工具目录删除不存在的 `dsh-tool-office`、补 `tool-cordis`+`tool-document`（与 standard 逐项一致）；`expert-team-workflow` 的「用户批准」门改为「agree before you build」契约点的单会话形态（不新增门）。
+- **Docs**：AGENTS.md 开发态治理（精简描述、修复审核 F1-F4、「禁止」章节改写）；`platforms.md` DSH 节补两根/三效果；`install.md` 补 DSH 专属能力；用户文档 Node 前置 / user-invocable / 死链修正。
 
 ## 行为变更表（升级用户感知差异）
 
 | 环节 | 变更 | 感知 |
 |---|---|---|
-| explore 候选方向评估 | 五维度评估前多一道「完整性口径」判定 | 方向描述里多出"本轮全做 / 刻意裁剪（理由）/ 不适用"标注；不再默认倒向最小实现 |
-| proposal 影响评估节 | 新增必填字段「完整形状与裁剪记录」 | propose 阶段多写一字段；每条裁剪必须写理由，"少做"变得可审计 |
-| 声明完成前 | 新增验证面命中判定（三面证据表） | UI / 交互类交付不再靠"测试全绿"放行；证据命中错误面会被拦下并要求补 E2E / 渲染证据或如实标注未验证 |
-| 纯后端 / 脚本 change | 验证面声明走一行轻量豁免 | 不逐面铺陈，声明开销回到合理水平 |
-| td-apply 收尾 | 新增步骤 7「输出总结（必填）」，强制含 review 结果 | 收尾消息里必然看到 review 结论；没做 review 会被明说，不静默 |
-| td-propose 收尾 | 输出清单的 review 结果行含"未做 review"状态 | 同上口径，propose 侧不再模糊 |
-| SKILL 加载体积 | 契约层判据下沉 references，按需读取 | 行为与闸门不变；触发后按需读变体，常驻上下文更省 |
+| bug 修复 | `systematic-debugging` 5 道证据门 | 修复前必须复现、隔离、给根因与归属，修完验证并回写 spec；"我懂了"不再算完成 |
+| 专家团队（仅 DSH） | 新 preset `expert-team` + 第 19 个 skill | 新会话 Agent preset 选择器里可选 Expert Team；新根会话默认开启 Agent Teams（可在模型与推理菜单关） |
+| DSH 加载 | skill 加载遥测 | 维护者可查 `~/.dsh/total-design/telemetry/events.jsonl` 看 skill 是否真被加载；用户无感知 |
+| WIP 约束 | 硬阻塞 + override 删除，改软提示 | 不再被"超 WIP 上限"硬拦；防护由 brooks-law / critical-buffer / human-in-loop 承接 |
+| SKILL 加载体积 | 判据继续下沉 references | 行为与闸门不变；触发后按需读变体，单文件/最坏触发上下文更轻 |
+| 表 1 强度 | 5 行 → 4 行（wip-limit 删除） | 强度判定口径与 `strength-matrix.md` 单一事实源对齐 |
+| td-archive 前置 | "四项"→"五项"检查 | 与 `archive-precheck.md` 5 节一致，计数不再矛盾 |
 
 ## 升级方式
 
-- **atomcode / Claude Code**：更新 plugin 后重载即可，四处 manifest 版本已同步 1.23.0。
-- **Pi Agent / DSH**：同一份 `skills/`，按各自加载机制重新安装 / 打 bundle。
-- 无状态迁移、无新前置依赖、无 hook 变更、无 skill / 命令增删。
+- **atomcode / Claude Code**：更新 plugin 后重载即可，四处 manifest 版本已同步 1.24.0。
+- **Pi Agent / DSH**：同一份 `skills/`，按各自加载机制重新安装 / 打 bundle。DSH 新增资产（locale / icon / preset / telemetry）随 `extensions/dsh/` 一起分发，无需额外配置。
+- 无状态迁移、无新前置依赖、无 hook 变更、无跨平台 skill 增删（18 个不变；DSH 私有第 19 个只在 DSH 可见）。
 
 ## 完整变更列表
 
-见 [CHANGELOG.md](CHANGELOG.md) 的 [1.23.0] 条目。
+见 [CHANGELOG.md](CHANGELOG.md) 的 [1.24.0] 条目。
