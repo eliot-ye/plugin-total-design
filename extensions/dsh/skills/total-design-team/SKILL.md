@@ -45,7 +45,7 @@ user-invocable: true
 |---|---|---|---|
 | explore 前 | 并行调研 | explorer（每子系统问题一个） | 只读，产出事实供 propose |
 | apply 中 | tasks 里**显式标注并行**的任务 | implementer（每不相交写入范围一个，通常每子系统一个） | 按 `writing-plans` 的分系统边界切；关键链任务不并发 |
-| apply 后 | 验证按维度并行 | verifier（每维度一个） | 独立复验，出证据 |
+| apply 后 | 验证按维度并行（只产出证据） | verifier（每维度一个） | 独立复验，出证据；6.1–6.5 门本身串行、不并行 |
 
 ### 编排流程
 
