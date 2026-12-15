@@ -11,7 +11,7 @@ atomcode / Claude Code / Pi 的加载现状不受影响。
 
 - `index.mjs` —— DSH skill provider（ESM、零运行时依赖）。从两个根读 skill：
   - `../../skills/*/SKILL.md`：18 个跨平台 skill；
-  - `./skills/*/SKILL.md`：**DSH 私有 skill**（目前是 `expert-team-workflow`），
+  - `./skills/*/SKILL.md`：**DSH 私有 skill**（目前是 `total-design-team`），
     正文含 DSH 专属编排（`team_task_*` 工具、子代理看板），其他平台不扫描此目录，
     平台无关性约束不受影响。
   经 `ctx.skills.registerProvider` 注册进会话目录；`provider.get()`（即 skill 真正
@@ -25,10 +25,10 @@ atomcode / Claude Code / Pi 的加载现状不受影响。
      （`name` 是相对本 patch 文件的路径，无需改根 `package.json` 的 `main`/`exports`）；
   2. `agent-team` 行 override —— `defaultEnabled: true`：**本 profile 的新根会话默认
      开启 Agent Teams**（含 `team/mode` 事件落日志）。注意这是 Host 级部署开关，
-     对所有新会话生效（不限 expert-team preset）；删除 `defaultEnabled: true` 即恢复
+     对所有新会话生效（不限 total-design preset）；删除 `defaultEnabled: true` 即恢复
      手动（模型与推理菜单里的 Agent Teams 开关）。`maxTasks: 256` 为原值重述
      （override 替换整段 config）。
-  3. `preset-expert-team` 行 —— 新增 **Expert Team** agent preset（`order: 2`，
+  3. `preset-total-design` 行 —— 新增 **Total Design** agent preset（`order: 2`，
      排在 standard 旁）：完整 standard 工具目录 + Lead persona。persona 把 total-design
      契约脊柱定为 Lead 独占（`td-explore` → `field-assessment` → `td-propose` →
      用户批准 → `td-apply` → `td-archive`），teammate 只并行化阶段内部
@@ -58,12 +58,12 @@ plugin_manager install_bundle target: /absolute/path/to/plugin-total-design
 
 安装后 19 个 skill 会出现在会话目录；`user-invocable: true` 的 skill
 （7 个 `td-*` + `requesting-review` + `systematic-debugging` +
-`expert-team-workflow`）可用 `/td-propose`、`/td-apply` 这类 `/名称` 手势直接调用。
-新开会话可在 Agent preset 选择器选 **Expert Team**。
+`total-design-team`）可用 `/td-propose`、`/td-apply` 这类 `/名称` 手势直接调用。
+新开会话可在 Agent preset 选择器选 **Total Design**。
 
 ## 验证清单（装后）
 
-1. `plugin_manager list_plugins` 应见 `preset-expert-team` 行 `active`。
+1. `plugin_manager list_plugins` 应见 `preset-total-design` 行 `active`。
 2. 新根会话的 session log 应有 `{"type":"team/mode","data":{"enabled":true}}`。
 3. **共享任务板只在有任务时渲染**（`TeamBoard` 对空任务列表返回空）——先让 Lead
    `team_task_create` 建任务，看板才出现在根会话的子代理树下方。
@@ -87,8 +87,8 @@ plugin_manager install_bundle target: /absolute/path/to/plugin-total-design
   官方 skill 的 ~8192 字符惯例** —— 仅在压缩压力触发时
   `tool-result-pruner`（默认前 4096 + 后 1024）可能裁剪正文中段；
   无压力时不受影响。需要时建议压缩这两篇。
-- **`expert-team-workflow` 全局可见** —— 它经 provider 注册进全局层，所有
-  DSH 会话都能看到（不只选 Expert Team preset 的会话）；正文已写明适用前提是
+- **`total-design-team` 全局可见** —— 它经 provider 注册进全局层，所有
+  DSH 会话都能看到（不只选 Total Design preset 的会话）；正文已写明适用前提是
   Team 模式会话。其他平台不加载它。
 - **分发即分发可执行代码** —— DSH 插件是宿主进程内的 JS，不受工作区
   沙箱限制；本仓库由此从「纯 Markdown 插件」变成「含薄 JS 的插件」。

@@ -1,7 +1,7 @@
 // DSH (DeepSeek Harness) skill provider for total-design.
 //
 // Registers the 18 bundled skills under <repo>/skills/*/SKILL.md plus the
-// DSH-only expert-team-workflow skill under <repo>/extensions/dsh/skills/*/SKILL.md
+// DSH-only total-design-team skill under <repo>/extensions/dsh/skills/*/SKILL.md
 // with the session skill registry. The second root is DSH-private: no other
 // platform (atomcode / Claude Code / Pi) scans it, so its platform-specific
 // body (team_task_* tools, subagent orchestration) never leaks cross-platform.
@@ -31,7 +31,7 @@ const name = "total-design-skill-provider";
 const SKILLS_ROOTS = [
 	// <repo>/skills — the 18 cross-platform skills.
 	join(dirname(fileURLToPath(import.meta.url)), "..", "..", "skills"),
-	// <repo>/extensions/dsh/skills — DSH-only skills (expert-team-workflow).
+	// <repo>/extensions/dsh/skills — DSH-only skills (total-design-team).
 	join(dirname(fileURLToPath(import.meta.url)), "skills"),
 ];
 

@@ -1,5 +1,5 @@
 ---
-name: expert-team-workflow
+name: total-design-team
 description: 在共享任务看板上编排一个专家子代理团队——Lead 走契约脊柱，teammate 并行化阶段内部。
 whenToUse: 当任务需要多角色并行推进、Lead 只做协调而不亲手做完所有工作时触发。含与 total-design 的 td 工作流结合时的编排映射。
 user-invocable: true

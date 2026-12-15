@@ -5,7 +5,7 @@
 #    tree. The row name is a path relative to this patch file, so it loads
 #    ./index.mjs directly; the profile does not need to add "main"/"exports"
 #    to the root package.json. The provider registers the 18 bundled skills
-#    under ../../skills/*/SKILL.md plus the DSH-only expert-team-workflow skill
+#    under ../../skills/*/SKILL.md plus the DSH-only total-design-team skill
 #    under ./skills/*/SKILL.md with the session registry.
 #
 #    A new unique id is used instead of overriding the base @deepseek-ai/dsh-skill-filesystem
@@ -17,9 +17,9 @@
 #    whole config, so maxTasks is restated from the shipped row.
 #    NOTE: defaultEnabled is a Host-level deployment switch — it enables Team
 #    mode for every new root Session in this profile, not only for Sessions
-#    that select the expert-team preset. Remove `defaultEnabled: true` to keep
+#    that select the total-design preset. Remove `defaultEnabled: true` to keep
 #    Team mode manual (select "Agent Teams" in the model and reasoning menu).
-# 3. Inserts an `expert-team` agent preset beside `standard`: the full
+# 3. Inserts a `total-design` agent preset beside `standard`: the full
 #    standard tool catalog plus a Lead persona that runs the total-design
 #    contract spine (td-explore → field-assessment → td-propose → user
 #    approval → td-apply → td-archive) and parallelizes phase-internal work
@@ -36,11 +36,11 @@
     defaultEnabled: true
 
 - insert:
-    - id: preset-expert-team
+    - id: preset-total-design
       name: '@deepseek-ai/dsh-agent-preset'
       config:
-        id: expert-team
-        name: Expert Team
+        id: total-design
+        name: Total Design
         description: 'Runs the total-design contract spine as the Lead and parallelizes phase-internal work across specialist subagents through the shared task board.'
         order: 2
         plugins:
