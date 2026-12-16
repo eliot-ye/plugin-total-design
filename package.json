@@ -3,12 +3,15 @@
   "version": "1.25.0",
   "description": "A system-engineering design department for your coding agent. OpenSpec contract layer + Superpowers behavior layer + Qian Xuesen systems-engineering keynote.",
   "keywords": [
-    "pi-package",
+    "code-agent",
+    "skill-plugin",
+    "systems-engineering",
     "openspec",
-    "system-engineering",
+    "superpowers",
     "tdd",
     "code-review",
-    "contract"
+    "contract",
+    "dsh"
   ],
   "license": "MIT",
   "author": "Eliot <eliot_ye@163.com>",
