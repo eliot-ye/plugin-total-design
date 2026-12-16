@@ -2,6 +2,27 @@
 
 本文件记录 total-design plugin 的版本变更。格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本遵循 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [1.25.0] - 2026-12-16
+
+### Added
+
+- **推荐项判据：最正确方案优先，不是最小改动方案**（`constraints/references/human-in-loop.md` 新增「推荐项判据」节）：推荐位是给用户判断喂的输入，判据是**正确**不是**便宜**——先按主基调第 1 条（局部从整体反推）+ 第 4 条（层次观）选全局最优，可逆性作并列项（见 `delay-decision.md`）。最小改动方案只在"与正确方案**全局等价**"时才可推荐（等价且更省 → 推荐并说明为什么等价）；不等价时仍要列出、标注"可行，不推荐"及它牺牲了什么——比较权交用户，不替用户抹掉；"改动小 / 风险低 / 先跑起来"本身不构成推荐理由。配套下沉：`yagni-ladder.md` 新增「适用边界」（阶梯与 `delay-decision` 只排序**实现重量**，不排序**给用户的候选方案**——把阶梯套到方案推荐 = 用 YAGNI 逼用户接受最小改动）；`td-explore/references/fact-verification.md` 推荐默认值须是最正确方案（判据指向 human-in-loop「推荐项判据」）。
+
+### Changed
+
+- **DSH preset 与 skill 统一命名为插件名**（`03a983e`）：DSH 私有第 19 个 skill `expert-team-workflow` → `total-design-team`；agent preset `expert-team` → `total-design`（`preset-expert-team` → `preset-total-design`，显示名 "Expert Team" → "Total Design"）；同步 `index.mjs` / `extensions/dsh/README.md` / `locale/en.json` + `locale/zh.json`。跨平台 `skills/` 仍 18 个 skill 不受影响；仅 DSH 装配层命名统一，安装后新根会话的 Agent preset 选择器选 **Total Design**。
+- **DSH preset persona 精简与单一事实源**（`d6bb007` `43cece8`）：persona 不再重复流程细节——编排机制细节（subagent 命名、list→get→claim 认领循环）压缩为指向 `total-design-team` skill，消除双份事实源漂移；加载清单顺序与脊柱顺序一致（`td-explore` → `field-assessment` → `td-propose` → `td-apply` → `td-archive`）；补 `td-init` 前置（无 `openspec/` 结构先 init）与 `field-assessment` 每步注入定位（非一次性）。
+
+### Fixed
+
+- **DSH 验证并行歧义**（`721fb78`）：persona 与 `total-design-team` 明确 apply 后"验证按维度并行**只产出证据**"，6.1–6.5 门本身串行不并行（`td-apply` 步骤 6 保持顺序）——修正原"并行验证"可被读作"门也并行"的歧义。
+- **DSH review 门引用改用具名门**（`721fb78`）：persona 的 review 门引用改用稳定标题（proposal review / apply precheck）替代 `td-propose` 步骤 7 + `td-apply` 步骤 4 硬编码，避免步骤号改排后静默失效。
+
+### Docs
+
+- **AGENTS.md 设计变更评估维度**：`9a41571`「结论（以及任何引导用户做选择的位置）必须是最正确方案，不是最小改动方案」——"缩窄范围做"只在它本身是正确方案时才选，不得因"改动小 / 风险低"默认选它；最小改动方案与正确方案不等价时仍要列出并标注它牺牲了什么，把比较权交给用户。
+- **`docs/maintainer/platforms.md`**：DSH 节 `preset-expert-team` → `preset-total-design`；**`docs/user/install.md`**：`expert-team-workflow` → `total-design-team`、Expert Team → Total Design。
+
 ## [1.24.0] - 2026-12-14
 
 ### Added
