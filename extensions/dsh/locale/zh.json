@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "total-design",
-    "description": "总体设计部：19 个流程 skill——td-propose 等 7 个 td-* 契约流程（propose→apply→archive，agree before you build）、钱学森系统工程主基调与 profile×tier 强度配置、TDD/review/verify 行为层。装后在会话中用 /td-propose 这类名称手势直接调用。另有 Expert Team agent preset：新会话的 Agent preset 选择器里选择后，Lead 主持契约脊柱、teammate 并行化阶段内部，共享任务板显示在根会话的子代理树下方（有任务时才显示）。新根会话默认开启 Agent Teams，可在模型与推理菜单的 Agent Teams 开关手动控制。已知限制：td-list 命令在 DSH 下缺失（可用 openspec list）；SessionEnd 状态校正不生效。"
+    "description": "总体设计部：19 个流程 skill——td-propose 等 7 个 td-* 契约流程（propose→apply→archive，agree before you build）、钱学森系统工程主基调与 profile×tier 强度配置、TDD/review/verify 行为层。装后在会话中用 /td-propose 这类名称手势直接调用。另有 Total Design agent preset：新会话的 Agent preset 选择器里选择后，Lead 主持契约脊柱、teammate 并行化阶段内部，共享任务板显示在根会话的子代理树下方（有任务时才显示）。新根会话默认开启 Agent Teams，可在模型与推理菜单的 Agent Teams 开关手动控制。已知限制：td-list 命令在 DSH 下缺失（可用 openspec list）；SessionEnd 状态校正不生效。"
   }
 }

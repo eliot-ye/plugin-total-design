@@ -1,5 +1,5 @@
 ---
-name: expert-team-workflow
+name: total-design-team
 description: 在共享任务看板上编排一个专家子代理团队——Lead 走契约脊柱，teammate 并行化阶段内部。
 whenToUse: 当任务需要多角色并行推进、Lead 只做协调而不亲手做完所有工作时触发。含与 total-design 的 td 工作流结合时的编排映射。
 user-invocable: true
@@ -45,7 +45,7 @@ user-invocable: true
 |---|---|---|---|
 | explore 前 | 并行调研 | explorer（每子系统问题一个） | 只读，产出事实供 propose |
 | apply 中 | tasks 里**显式标注并行**的任务 | implementer（每不相交写入范围一个，通常每子系统一个） | 按 `writing-plans` 的分系统边界切；关键链任务不并发 |
-| apply 后 | 验证按维度并行 | verifier（每维度一个） | 独立复验，出证据 |
+| apply 后 | 验证按维度并行（只产出证据） | verifier（每维度一个） | 独立复验，出证据；6.1–6.5 门本身串行、不并行 |
 
 ### 编排流程
 
