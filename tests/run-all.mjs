@@ -9,6 +9,7 @@ const tests = [
   'test-skill-size.mjs',
   'test-no-platform-in-skills.mjs',
   'test-manifest-consistency.mjs',
+  'test-dependency-links.mjs',
 ];
 
 let failed = 0;
