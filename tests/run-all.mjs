@@ -4,7 +4,12 @@
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 
-const tests = ['test-no-dev-files-in-skills.mjs', 'test-skill-size.mjs'];
+const tests = [
+  'test-no-dev-files-in-skills.mjs',
+  'test-skill-size.mjs',
+  'test-no-platform-in-skills.mjs',
+  'test-manifest-consistency.mjs',
+];
 
 let failed = 0;
 for (const t of tests) {
