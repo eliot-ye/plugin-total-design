@@ -10,6 +10,7 @@ const tests = [
   'test-no-platform-in-skills.mjs',
   'test-manifest-consistency.mjs',
   'test-dependency-links.mjs',
+  'test-dependency-graph.mjs',
 ];
 
 let failed = 0;

@@ -15,44 +15,32 @@
 
 ## 依赖图谱
 
-18 个 skill 之间有真实调用关系（SKILL.md 引用另一个 skill 的逻辑名 = 运行时调用）。当前邻接表（`引用者 → 被引用者`）：
+18 个 skill 之间有真实调用关系（SKILL.md 引用另一个 skill 的逻辑名 = 运行时调用；含被引用 references/）。当前邻接表（`引用者 → 被引用者`，由 `scripts/gen-dependency-graph.mjs` 生成，勿手改）：
 
-```
-system-engineering → constraints, field-assessment, executing-plans, td-explore,
-                     td-system-audit, verification-before-completion, systematic-debugging,
-                     td-apply, td-archive
-td-explore → td-propose, td-archive, todo-pool, constraints, field-assessment, system-engineering
-td-propose → td-apply, td-archive, td-reverse-spec, todo-pool, writing-plans,
-             requesting-review, constraints, field-assessment, system-engineering, td-explore
-td-apply   → 11 个下游（constraints, executing-plans, field-assessment, requesting-review,
-             system-engineering, systematic-debugging, td-propose, td-system-audit,
-             test-driven-development, verification-before-completion, writing-plans）
-td-archive → constraints, field-assessment, system-engineering, td-propose, td-system-audit,
-             todo-pool, verification-before-completion
-td-reverse-spec → field-assessment, requesting-review, system-engineering,
-                  td-propose, td-system-audit
-td-system-audit → constraints, field-assessment, system-engineering, td-apply, td-archive,
-                  td-propose, td-reverse-spec, todo-pool
-requesting-review → constraints, executing-plans, td-apply, td-propose,
-                         verification-before-completion, writing-plans
-test-driven-development → constraints, field-assessment, system-engineering,
-                          systematic-debugging, td-apply, writing-plans
-executing-plans → constraints, field-assessment, requesting-review,
-                  systematic-debugging, td-apply, td-system-audit
-systematic-debugging → constraints, executing-plans, td-apply, td-propose,
-                       test-driven-development, verification-before-completion
-verification-before-completion → constraints, requesting-review,
-                                 systematic-debugging, td-apply
-writing-plans → constraints, field-assessment, td-apply, td-propose, td-reverse-spec
-todo-pool → constraints, td-archive, td-propose
-field-assessment → constraints, td-archive, td-system-audit
-constraints → field-assessment, system-engineering
+```text
 agents-md-hygiene → td-propose
+constraints → field-assessment, requesting-review, system-engineering, td-apply, td-archive, td-explore, test-driven-development
+executing-plans → constraints, field-assessment, requesting-review, systematic-debugging, td-apply, verification-before-completion, writing-plans
+field-assessment → constraints, executing-plans, td-apply, td-archive, td-system-audit
+requesting-review → constraints, executing-plans, td-apply, td-propose, verification-before-completion, writing-plans
+system-engineering → constraints, executing-plans, field-assessment, systematic-debugging, td-apply, td-archive, td-explore, td-propose, td-system-audit, verification-before-completion
+systematic-debugging → constraints, executing-plans, td-apply, td-propose, test-driven-development, verification-before-completion
+td-apply → constraints, executing-plans, field-assessment, requesting-review, system-engineering, systematic-debugging, td-propose, test-driven-development, verification-before-completion, writing-plans
+td-archive → constraints, field-assessment, requesting-review, system-engineering, td-apply, td-propose, td-system-audit, todo-pool
+td-explore → constraints, field-assessment, system-engineering, td-archive, td-propose, todo-pool
+td-init → field-assessment, system-engineering
+td-propose → constraints, field-assessment, requesting-review, system-engineering, td-apply, td-archive, td-explore, test-driven-development, todo-pool, writing-plans
+td-reverse-spec → field-assessment, requesting-review, system-engineering, td-system-audit
+td-system-audit → constraints, executing-plans, field-assessment, system-engineering, td-archive, td-reverse-spec, todo-pool
+test-driven-development → constraints, field-assessment, system-engineering, systematic-debugging, td-apply, writing-plans
+todo-pool → constraints, td-archive, td-propose
+verification-before-completion → constraints, requesting-review, systematic-debugging, td-apply
+writing-plans → constraints, executing-plans, field-assessment, requesting-review, td-apply, td-propose, td-reverse-spec, test-driven-development
 ```
 
-**热点节点**：`field-assessment`（入边最多，blast radius 最大）；其次是 `system-engineering` / `constraints` / `td-apply` / `td-propose`。
+**热点节点**：`constraints`（入边最多 14，blast radius 最大）；其次 `field-assessment`（12） / `td-apply`（11） / `system-engineering`（9） / `td-propose`（9）。
 
-改动前必须按 [AGENTS.md](../../AGENTS.md)「依赖图谱与分析」六步重新计算图谱（上面这份是快照，一定会漂移）。
+> 由 `scripts/gen-dependency-graph.mjs` 自动生成，勿手改。改动依赖声明后运行 `node scripts/gen-dependency-graph.mjs` 刷新本图谱；CI `--check` 会标红不一致。AGENTS.md「依赖图谱与分析」六步重算即此生成器 + 本快照。
 
 ## 设计原则
 
