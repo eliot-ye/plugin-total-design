@@ -22,7 +22,8 @@ const failures = [];
 const keys = ['name', 'version', 'description'];
 for (const key of keys) {
   const raw = Object.entries(entries).map(([, entry]) => entry[key]);
-  if (new Set(raw).size !== 1) {
+  if (new Set(raw).size !== 1 || raw.some((v) => v === undefined)) {
+    // 后者堵住"四处同时缺同一 key"：Set({undefined×4}).size===1 会被误判为一致
     const labeled = Object.entries(entries).map(([file, entry]) => `${file}=${entry[key]}`);
     failures.push(`${key} 不一致 → ${labeled.join(' | ')}`);
   }

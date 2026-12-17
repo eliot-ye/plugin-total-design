@@ -50,13 +50,12 @@ function render(skills, edges, indeg) {
     .map((s) => `${s.name} → ${edges.get(s.name).join(', ')}`);
   const top = [...indeg.entries()]
     .filter(([, d]) => d > 0)
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'en')) // 显式 locale，跨机器排序确定
     .slice(0, 5);
   const [first, ...rest] = top;
+  const tail = rest.length ? `；其次 ${rest.map(([n, d]) => `\`${n}\`（${d}）`).join(' / ')}` : '';
   const hotspot = first
-    ? `**热点节点**：\`${first[0]}\`（入边最多 ${first[1]}，blast radius 最大）；其次 ${rest
-        .map(([n, d]) => `\`${n}\`（${d}）`)
-        .join(' / ')}。`
+    ? `**热点节点**：\`${first[0]}\`（入边最多 ${first[1]}，blast radius 最大）${tail}。`
     : '**热点节点**：无。';
   return [
     '## 依赖图谱',
@@ -69,7 +68,7 @@ function render(skills, edges, indeg) {
     '',
     hotspot,
     '',
-    `> 由 \`${GEN}\` 自动生成，勿手改。改动依赖声明后运行 \`node ${GEN}\` 刷新本图谱；CI \`--check\` 会标红不一致。AGENTS.md「依赖图谱与分析」六步重算即此生成器 + 本快照。`,
+    `> 由 \`${GEN}\` 自动生成，勿手改。改动依赖声明后运行 \`node ${GEN}\` 刷新本图谱；CI \`--check\` 会标红不一致。AGENTS.md「依赖图谱与分析」三步重算即此生成器 + 本快照。`,
   ].join('\n');
 }
 
@@ -78,13 +77,16 @@ const indeg = indegrees(skills, edges);
 const rendered = render(skills, edges, indeg);
 
 const md = readFileSync(ARCH, 'utf8');
-const start = md.indexOf('## 依赖图谱');
-const end = md.indexOf('\n## 设计原则', start);
-if (start === -1 || end === -1) {
-  console.error('✗ 未在 architecture.md 找到「## 依赖图谱」节或其后「## 设计原则」标题');
+// 锚定到整行标题（行首+行尾）——裸 indexOf 会命中行内提及，错位后 --write 会截断删除中间内容
+const startM = md.match(/^## 依赖图谱$/m);
+const endM = md.match(/^## 设计原则$/m);
+if (!startM || !endM || endM.index < startM.index) {
+  console.error('✗ 未在 architecture.md 找到「## 依赖图谱」节或其后的「## 设计原则」标题');
   process.exit(2);
 }
-const current = md.slice(start, end).replace(/\n$/, '');
+const start = startM.index;
+const end = endM.index;
+const current = md.slice(start, end).trimEnd(); // 忽略节尾空白，比对更鲁棒
 
 const mode = process.argv.includes('--check');
 if (mode) {
@@ -96,8 +98,8 @@ if (mode) {
   process.exit(1);
 }
 
-// 写回：rendered 规范形态（无尾随换行）+ '\n' 补空行，让「## 设计原则」前有空行
-writeFileSync(ARCH, md.slice(0, start) + rendered + '\n' + md.slice(end));
+// 写回：rendered（无尾随换行）+ '\n\n' 补空行，让「## 设计原则」前有空行
+writeFileSync(ARCH, md.slice(0, start) + rendered + '\n\n' + md.slice(end));
 console.log(`✓ 已重生成 ${ARCH} 图谱节（${skills.length} 个 skill，${rowsEdgeCount(edges)} 条出边）`);
 
 function rowsEdgeCount(edges) {

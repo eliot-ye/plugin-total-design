@@ -40,7 +40,7 @@ writing-plans → constraints, executing-plans, field-assessment, requesting-rev
 
 **热点节点**：`constraints`（入边最多 14，blast radius 最大）；其次 `field-assessment`（12） / `td-apply`（11） / `system-engineering`（9） / `td-propose`（9）。
 
-> 由 `scripts/gen-dependency-graph.mjs` 自动生成，勿手改。改动依赖声明后运行 `node scripts/gen-dependency-graph.mjs` 刷新本图谱；CI `--check` 会标红不一致。AGENTS.md「依赖图谱与分析」六步重算即此生成器 + 本快照。
+> 由 `scripts/gen-dependency-graph.mjs` 自动生成，勿手改。改动依赖声明后运行 `node scripts/gen-dependency-graph.mjs` 刷新本图谱；CI `--check` 会标红不一致。AGENTS.md「依赖图谱与分析」三步重算即此生成器 + 本快照。
 
 ## 设计原则
 

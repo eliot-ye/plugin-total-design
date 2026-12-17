@@ -27,7 +27,7 @@ for (const s of skills) {
   if (start === -1) continue; // 无依赖技能节 = 合法（如 system-engineering 本身是主基调，不依赖他人）
   const bullets = [];
   for (let i = start + 1; i < lines.length; i++) {
-    if (/^#{1,3}\s/.test(lines[i])) break; // 下一个标题即节结束
+    if (/^#+\s/.test(lines[i])) break; // 下一个标题（任意级别）即节结束
     bullets.push(lines[i]);
   }
   for (const line of bullets) {

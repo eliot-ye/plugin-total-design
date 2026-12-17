@@ -15,23 +15,23 @@ const PLATFORM_RE = new RegExp(
     'claude-plugin',             // CC/atomcode 加载路径
     'Antigravity',               // Google Antigravity 显示名
     'DeepSeek Harness',          // DSH 显示名
-    '\bDSH\b',                   // DSH 缩写（词边界）
+    '\\bDSH\\b',                 // DSH 缩写（词边界；注意 \\b 才是正则词边界，'\b' 是退格符）
     'atomcode',                  // atomcode 平台名
-    'pi.skills',                 // Pi Agent package.json 字段
-    'pi.extensions',
+    'pi\\.skills',               // Pi Agent package.json 字段（字面点转义）
+    'pi\\.extensions',
     'OpenAI Codex',              // Codex 显示名
-    '.codex-plugin',             // Codex 加载路径
+    '\\.codex-plugin',           // Codex 加载路径
     'Qwen Code',                 // Qwen 显示名
     'qwen-extension',            // Qwen 扩展清单
-    '.qwen/settings',            // Qwen 配置路径
-    '.agents/plugins',           // Codex marketplace 路径
-    '.mcp.json',                 // Claude Code MCP 配置路径
-    'cordis.patch',              // DSH bundle patch 路径
-    '\bagy\b',                   // Antigravity CLI 缩写（词边界）
-    '\bcodex\b',                 // Codex CLI（词边界）
-    '\bqwen\b',                  // Qwen CLI（词边界）
+    '\\.qwen/settings',          // Qwen 配置路径
+    '\\.agents/plugins',         // Codex marketplace 路径
+    '\\.mcp\\.json',             // Claude Code MCP 配置路径
+    'cordis\\.patch',            // DSH bundle patch 路径
+    '\\bagy\\b',                 // Antigravity CLI 缩写（词边界）
+    '\\bcodex\\b',               // Codex CLI（词边界）
+    '\\bqwen\\b',                // Qwen CLI（词边界）
   ].join('|'),
-  'g',
+  'gi',                          // i：大小写变体（Claude code / Dsh / Codex）也拦截
 );
 
 function scan(text, label, failures) {
