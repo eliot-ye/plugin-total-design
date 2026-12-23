@@ -17,10 +17,10 @@ constraint 列为子约束逻辑名，路径为 `constraints` 的 `references/<n
 
 ### 表 1 第 4 行（human-in-loop）语义说明
 
-**表 1 第 4 行是叠加在 `constraints` 的 `references/human-in-loop.md` 的第 1–5 类通用基线之上的 tier 额外触发条件，不是绝对强度值。** 第 1–5 类通用基线在所有 profile × tier 下都生效——这是"必须停"的下限。
+**表 1 第 4 行是叠加在 `constraints` 的 `references/human-in-loop.md` 的第 1–6 类通用基线之上的 tier 额外触发条件，不是绝对强度值。** 第 1–6 类通用基线在所有 profile × tier 下都生效——这是"必须停"的下限。
 
-- tier-small"—"：无额外 tier 触发条件，仅用第 1–5 类通用基线。
-- tier-medium"—"：无额外 tier 触发条件，仅用第 1–5 类通用基线（"公共契约变更"属基线第 1 类，所有 tier 生效）。
+- tier-small"—"：无额外 tier 触发条件，仅用第 1–6 类通用基线。
+- tier-medium"—"：无额外 tier 触发条件，仅用第 1–6 类通用基线（"公共契约变更"属基线第 1 类，所有 tier 生效）。
 - tier-large"+ 总体设计文档审阅"：基线之外，总体设计文档需要审阅时额外触发 human-in-loop。
 
 ### 表 1 critical-buffer 行计算基准
@@ -54,7 +54,7 @@ constraint 列为子约束逻辑名，路径同表 1。`critical-buffer` 不单�
 
 "—" 表示该格无 profile 场景加成，仅用表 1 第 4 行的 tier 基线。2 个有加成的 profile 在 tier-small 下都没有超出 tier 基线的加成。
 
-最终 human-in-loop 强度 = `constraints` 的 `references/human-in-loop.md` 的第 1–5 类通用基线 ∪ 表 1 第 4 行 tier 加成 ∪ 表 2 profile 场景加成（叠加语义见上方「表 1 第 4 行（human-in-loop）语义说明」节）。
+最终 human-in-loop 强度 = `constraints` 的 `references/human-in-loop.md` 的第 1–6 类通用基线 ∪ 表 1 第 4 行 tier 加成 ∪ 表 2 profile 场景加成（叠加语义见上方「表 1 第 4 行（human-in-loop）语义说明」节）。
 
 ### 表 2 profile-maintenance × tier-large 说明
 
