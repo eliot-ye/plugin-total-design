@@ -2,6 +2,21 @@
 
 本文件记录 total-design plugin 的版本变更。格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本遵循 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [1.25.2] - 2026-12-23
+
+### Added
+
+- **review 缺陷处置的必停基线第 6 类**（`271a391`）：`constraints/references/human-in-loop.md` 必停场景新增第 6 类「review 判出缺陷的『不处置类』结案」——把 review finding 的处置写成「移出 change scope / 降级延后 / park 到 backlog / 标不修」属 scope 级决策，review 报告的处置建议不是用户拍板，agent 不得自决（其中移出 scope 同时命中第 4 类超 scope 影响）。audit 触发修复类顺延为第 7 类，其「不参与 profile × tier 叠加」语义不变。
+
+### Changed
+
+- **review 防自欺清单换行**（`271a391`）：`requesting-review/references/review-anti-patterns.md` 删去与相邻行语义重复的「记进 tasks.md『已知问题』节了，不阻塞」行（其独立句「"记录下来"≠"已处置"」已被 `requesting-review/SKILL.md` 正文兜底），换入「这条缺陷移出 scope 记 todo，不用问用户」——处置建议当已拍板事实核对，review 就成了越权处置的背书。清单条数仍 10 条。
+- **必停基线计数同步**（`271a391`）：`field-assessment/references/strength-matrix.md`（4 行）、`profile-brownfield.md`、`executing-plans/SKILL.md` 的「第 1–5 类通用基线」→「第 1–6 类」；`executing-plans` 必停基线枚举补入第 6 类名称。`td-propose` 引用的「必停场景 5」（agent 置信度低）编号未动，无需改动。
+
+### Docs
+
+- **修复前审记录**（`271a391`）：新增 `docs/maintainer/review-audit-2026-12-23-review-disposition.md`——使用态实证教训（review 处置建议被自封拍板 → 复审按声明判「已修复」→ 缺陷漏网）的覆盖检查、依赖图谱分析、编号方案偏离与 blast radius 回访记录。
+
 ## [1.25.1] - 2026-12-23
 
 ### Added
