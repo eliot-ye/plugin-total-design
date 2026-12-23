@@ -46,21 +46,13 @@ DSH 不新增清单文件——其 bundle 身份由 `package.json` 承载。
 
 ## 自检命令
 
+一致性由开发态断言强制（不再是文档里的 inline 脚本——单源在 `tests/test-manifest-consistency.mjs`，`npm test` 与 CI 都跑它）：
+
 ```bash
-# 四处清单中本 plugin 的 name / version / description 一致且 ASCII
-node -e '
-const fs = require("fs");
-const entries = [
-  JSON.parse(fs.readFileSync("plugin.json", "utf8")),
-  JSON.parse(fs.readFileSync(".claude-plugin/plugin.json", "utf8")),
-  JSON.parse(fs.readFileSync(".claude-plugin/marketplace.json", "utf8")).plugins[0],
-  JSON.parse(fs.readFileSync("package.json", "utf8")),
-];
-for (const key of ["name", "version", "description"]) {
-  const values = entries.map((e) => e[key]);
-  if (new Set(values).size !== 1) throw new Error(`${key} 不一致: ${values.join(" | ")}`);
-  if (key === "description" && /[^\x00-\x7F]/.test(values[0])) throw new Error("description 非 ASCII");
-}
-console.log("OK: name/version/description 一致且 ASCII");
-'
+# 四处清单 name / version / description 一致且 description 纯 ASCII
+npm test            # 跑全部开发态断言（含本项）
+# 或单独跑本项
+node tests/test-manifest-consistency.mjs
 ```
+
+CI（`.github/workflows/ci.yml`）在 push / PR 上自动执行 `npm test`，漂移当天标红而非发版时爆雷。

@@ -1,0 +1,29 @@
+# Enforces the repo's documented hard invariants on every push / pull request.
+#
+# This is the machine gate that makes the constraints in AGENTS.md / docs/maintainer/*.md
+# fail-fast instead of drifting silently into a release. It mirrors the dev-time assertion
+# harness (tests/run-all.mjs → npm test): manifest consistency + ASCII, no platform-name
+# leakage into skills/, content budget, and no agent-instruction-file rule sources.
+#
+# The bundle has no runtime dependencies and the assertions are Node-stdlib-only, so a
+# single `npm test` step is sufficient — no install, no cache, no build.
+#
+# Trigger: push / PR on any branch. Kept separate from npm-publish.yml (release-only).
+
+name: Invariants
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false  # no deps to cache; keep the run fast and hermetic
+      - name: Run all dev-time assertions
+        run: npm test

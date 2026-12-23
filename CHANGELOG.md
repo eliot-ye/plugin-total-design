@@ -2,6 +2,25 @@
 
 本文件记录 total-design plugin 的版本变更。格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本遵循 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [1.25.1] - 2026-12-23
+
+### Added
+
+- **CI 门禁强制文档化硬约束**（`71afd8d`）：新增 `.github/workflows/ci.yml`，push / PR 自动执行 `npm test`——开发态硬约束（四处清单一致性 / 平台名零泄漏 / 依赖声明断链 / 依赖图谱漂移）漂移当天标红，而非发版时爆雷。
+- **依赖图谱快照改为生成式**（`2ae2792`）：新增 `scripts/gen-dependency-graph.mjs`，按规范规则（`SKILL.md` + 被引用 `references/`）重算全量出边图与入边热点并渲染 `docs/explanation/architecture.md` 的「## 依赖图谱」节；`--check` 模式比对当前图谱节、不一致即退出码 1（CI 门禁）。`docs/maintainer/manifests.md` / `architecture.md` 的「一定会漂移」声明改为「生成物勿手改 + CI --check」。
+- **依赖技能声明解析校验**（`511ea5c`）：新增 `tests/test-dependency-links.mjs`——`## 依赖技能` 条目须解析到真实 skill 或真实 references 文件，防断链静默漂移。
+
+### Fixed
+
+- **平台名门禁词边界失效**（`9d4f970`）：`tests/test-no-platform-in-skills.mjs` 的 `'\b'` 实为退格符而非词边界，4 个短 token（DSH / agy / codex / qwen）自始不匹配——转义为 `'\\b'`、字面点转义防误报、加 `gi` 拦大小写变体（Claude code / Dsh / Codex）。
+- **生成式图谱与断言的缺陷**（`9d4f970`）：图谱节锚定整行标题（防行内提及截断文档）、热点排序显式 `locale: 'en'`、文案「六步」→「三步」（AGENTS.md 实为三步）；`tests/test-dependency-links.mjs` 节终止改任意级标题（h4–h6 也终止）；`tests/test-manifest-consistency.mjs` 堵「四处同缺同一 key 误判一致」。
+- **重生成图谱节修复既有漂移**（`2ae2792`）：`td-init` 补入、剔除两条幽灵边、热点更正为 constraints(14) > field-assessment(12)。
+
+### Changed
+
+- **keywords 元数据更新**（`3424922`）：`package.json` keywords 调整（code-agent / skill-plugin / systems-engineering / openspec / superpowers / tdd / code-review / contract / dsh 等）。
+- **自检命令单源化**（`71afd8d`）：`docs/maintainer/manifests.md` 的自检命令指向 `npm test`（单源在 `tests/test-manifest-consistency.mjs`），消除文档 inline 双份事实源。
+
 ## [1.25.0] - 2026-12-16
 
 ### Added
