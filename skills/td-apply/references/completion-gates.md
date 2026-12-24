@@ -6,15 +6,17 @@
 
 触发 `verification-before-completion` 做 change-level 最终验证（全量测试 / lint / build / type check）。
 
-**验证面命中是前置判据**：先过 `verification-before-completion` 第 1 节的「验证面命中」判据——交付物含视觉 / 渲染面或交互 / 端到端往返面时，对应证据模态（渲染证据 / E2E 交互证据）缺位即该面未验证；环境无能力时按该节降级规则如实标注"未验证（原因）"。命令全绿但证据未命中交付失败面，不算本步骤通过，不得以协议层 / 单元测试的绿冒充。
+**验证面命中是前置判据**：先过 `verification-before-completion` 第 1 节的「验证面命中」判据——交付物含视觉 / 渲染面或交互 / 端到端往返面时，对应证据模态缺位即该面未验证；环境无能力时按该节降级规则如实标注。命令全绿但证据未命中交付失败面，不算本步骤通过。
 
 若 change 含 scenario→test 覆盖账本，审计账本全绿——**三层判据，全部通过才算账本绿**：
 
 1. **存在性**：所有非 `N/A` 行状态为 🟢，`N/A` 行须有等价机械校验项且校验通过。有未映射 scenario 或未标 `N/A` 的 unmapped scenario → **blocking defect**。
-2. **断言强度三判据**：逐个非 `N/A` 行复验其映射测试的断言是否承接该 scenario 承诺的预期行为（判据见 `td-propose/references/scenario-test-map-template.md`「断言强度三判据」节——断言覆盖场景承诺 / 可证伪 / 落点为行为非文本）。测试通过但断言只承接了弱保证（scenario 承诺"输出去重后的 1 条"，断言只测"调用成功"）→ 该行不得算 🟢，判为 **blocking defect**——这是 spec 与代码对不上的最隐蔽入口，账本全 🟢 不等于 spec 被满足。
+2. **断言强度三判据**：逐个非 `N/A` 行复验其映射测试的断言是否承接该 scenario 承诺的预期行为（判据见 `td-propose/references/scenario-test-map-template.md`「断言强度三判据」节）。测试通过但断言只承接了弱保证（scenario 承诺"输出去重后的 1 条"，断言只测"调用成功"）→ 该行不得算 🟢，判为 **blocking defect**——这是 spec 与代码对不上的最隐蔽入口，账本全 🟢 不等于 spec 被满足。
 3. **三向闭合**：账本 `实现 task` 列引用的 task 在 tasks.md 里存在且已 `[x]`；tasks.md 里声明 `覆盖 scenario` 的 task 反向能在账本找到（双向无孤儿，判据见账本模板「三向闭合」节）。任一侧孤儿 → **blocking defect**。
 
 三层任一不过 → 本步骤不通过，修复后重跑 change-level 验证。tier-small 的 task 侧孤儿降级为提醒（记录到 tasks.md，不阻塞），scenario 侧与断言强度三判据仍强制。
+
+**审计隔离（review 形态，实施者本人不得默认内联自评）**：三层审计按 `requesting-review/references/review-isolation.md` 的载体档位与降级标注执行，`reviewed-by:` 行落 tasks.md 的 6.1 验证证据处——`scope-medium` / `scope-large` 必须尝试 subagent 隔离（输入限 spec scenario + 测试文件 + 账本，不带实施记忆）；`scope-small` 可同上下文自评，标注 `reviewed-by: unisolated-self`。change-scope 档位读法同 6.3。
 
 ## 6.2 系统级验证（跨分系统边界，硬步骤）
 
@@ -58,10 +60,11 @@ review 判出 critical issue → **change 不算 done**，修复后重跑 6.1 ch
 声明 change done / 调 goal complete 前，必须逐条打勾并贴出证据；缺一项即 apply 未完成，不得进入最终报告：
 
 - [ ] 6.1 change-level 验证证据（命令 + 结果行）
-- [ ] 6.1 验证面命中声明：逐交付物标注"失败面 → 证据模态 → 是否命中"，未命中面须有"未验证（原因）"标注——报告缺此声明或含未标注的未命中面 = 6.1 未完成，机械可检。**纯逻辑/数据面 change 轻量豁免**：全部交付物既无视觉/渲染面也无交互/端到端往返面时，可一行声明"全部交付物为逻辑/数据面，既有测试命中"，不逐面铺陈
+- [ ] 6.1 验证面命中声明：逐交付物标注"失败面→证据模态→是否命中"，未命中面须有"未验证（原因）"标注，缺声明 = 6.1 未完成，机械可检；纯逻辑/数据面 change 可一行声明"全部交付物为逻辑/数据面，既有测试命中"豁免
+- [ ] 6.1 账本审计隔离标注（change 含账本时）：tasks.md 验证证据处含 `reviewed-by:` 行（`subagent` 须逐字回传原文支撑，gate 同下方 6.3 行）
 - [ ] 6.2 跨分系统边界验证证据（对照影响评估逐分系统结论）
 - [ ] 6.3 收尾 review 报告路径 `openspec/changes/<change-name>/reviews/<YYYYMMDD-HHMMSS>-closing.md` + critical / warning 结论（**报告文件不存在 = 6.3 未做，机械可检**）
-- [ ] 6.3 报告含 Verdict 锚点行 **且** `reviewed-by:` 隔离标注行（两者缺一 = 6.3 未做，机械可检）——`reviewed-by: subagent` 须有**逐字回传的报告原文**支撑（否则按 `requesting-review`「防编造 gate」等同编造 Verdict）；`reviewed-by: unisolated-self` 须是**如实标注的降级自评**（任何 change-scope 都不得无标注自评）。审查者读落盘报告的这两行判定隔离状态，不靠会话记忆
+- [ ] 6.3 报告含 Verdict 锚点行 **且** `reviewed-by:` 隔离标注行（两者缺一 = 6.3 未做，机械可检）——`reviewed-by: subagent` 须有**逐字回传的报告原文**支撑（否则按 `requesting-review`「防编造 gate」等同编造 Verdict）；`reviewed-by: unisolated-self` 须是**如实标注的降级自评**（任何 change-scope 都不得无标注自评）
 - [ ] 6.4 current-change audit 结论（tier-large 必触发；tier-medium 引 `executing-plans` checkpoint 证据；tier-small 记不要求）
 - [ ] scenario→test 账本全 🟢（change 含账本时）
 
