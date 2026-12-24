@@ -34,6 +34,8 @@ argument-hint: <change-name>
 2. **profile × tier** — 调 `field-assessment` 判读 `$_TD_PROFILE` / `$_TD_TIER`，读表 1 + 表 2 + 表 3，会话内缓存。apply 不主动触发 project-scope system-audit；current-change audit 按表 3 频率触发（步骤 6.4）。
 3. **其余 constraint** — 只读强度值；触发判断与 tasks 合规归后续步骤。
 
+**上下文卫生**：契约已落盘，建议从干净会话实施（步骤 1 重读 profile × tier）。
+
 ### 2. 前置检查
 
 对照步骤 1 强度与 change 状态判读。**六项检查的判据正文、tier/change-scope 分层强度、双闸门声明全部见 `references/precheck-gates.md`（单一事实源）**；本步只持检查项、触发条件与"缺项不算 apply-ready"的判定结论：
@@ -88,7 +90,7 @@ brooks-law / delay-decision / human-in-loop 在实施过程中按需触发，不
 
 1. **登记** — 在 tasks.md 对应任务下留一行 `Ruling: 削减验证 <砍了什么> — <为什么（上下文/工作量/阻塞）> — <漏检风险 + 补跑条件>`（复用 `constraints` 的 `references/human-in-loop.md` 的 `Ruling:` 记账形态）。
 2. **上报裁决** — 削减的是原 proposal / tasks 承诺的验证范围 → 走步骤 5 的 apply 全局必停通道问用户（补跑 / 接受风险 / 缩 change scope），**不得自行拍板砍掉就不提**。
-3. **登记已验证 / 未验证边界** — checkpoint 与收尾时明确区分"哪些验证跑过且绿 / 哪些还没跑 / 哪些被削减"——这条边界是 `verification-before-completion` 判"能否宣布完成"的依据，不得含糊。
+3. **登记已验证 / 未验证边界** — 记录形态见 `executing-plans` 步骤 1.2.3（单一事实源）；这条边界是 `verification-before-completion` 判"能否宣布完成"的依据，不得含糊。
 
 短任务（tier-small、单任务、无上下文压力）不要求此登记。
 
@@ -119,7 +121,7 @@ brooks-law / delay-decision / human-in-loop 在实施过程中按需触发，不
 
 ### 7. 输出总结（必填）
 
-完成判定全部通过后输出：change 名 + 位置；完成任务数 + 总任务数；change 级收尾 review 结果（scope-small 自检通过 / scope-medium·scope-large 通过 / 有 warning 已记录 / 未做 review 须写明）；若 critical issue 未清，change 不算 done（由 6.3 判定）；完成后可运行 `/td-archive` 归档。
+完成判定全部通过后输出：change 名 + 位置；完成任务数 + 总任务数；change 级收尾 review 结果（scope-small 自检通过 / scope-medium·scope-large 通过 / 有 warning 已记录 / 未做 review 须写明）；完成后可运行 `/td-archive` 归档。
 
 ## Guardrails
 
