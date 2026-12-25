@@ -34,8 +34,9 @@ function resolveToken(owner, token, line, idx) {
   }
   const m3 = token.match(/^([\w.-]+\.md)$/);
   if (m3) {
+    // 裸文件名只在本 skill 内解析：跨 skill 引用必须显式写 `` `owner` 的 `references/x.md` `` 或 `owner/references/x.md`，
+    // 否则「指向不存在的本 skill ref」会静默通过（td-archive 曾把 field-assessment 的 persistence.md 写成裸路径）。
     if (refText.get(owner)?.has(m3[1])) return { owner, name: m3[1] };
-    for (const [s, m] of refText) if (m.has(m3[1])) return { owner: s, name: m3[1] };
     return 'skip'; // 非 skill 资产（tasks.md / design.md / todo.md / spec.md 等工件）
   }
   return 'skip';
