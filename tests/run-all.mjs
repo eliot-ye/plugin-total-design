@@ -11,6 +11,7 @@ const tests = [
   'test-manifest-consistency.mjs',
   'test-dependency-links.mjs',
   'test-dependency-graph.mjs',
+  'test-anchors.mjs',
 ];
 
 let failed = 0;
