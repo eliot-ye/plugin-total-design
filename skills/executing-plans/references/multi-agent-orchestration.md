@@ -51,7 +51,7 @@ subagent **没有父上下文**，缺一项就会自行猜测或越界：
 
 1. **逐字收报告原文**——信任边界与 `requesting-review` 的「Review 上下文隔离」节同一原则："已派出"≠"已回传"。没逐字收到 subagent 报告原文，不得把任何归属给它的结论写进 artifact（防编造语义的权威在该 skill，本文件不复述）。
 2. **主上下文重跑验证**——合并后由 root 亲自重跑该 task 的 `验证` 命令，不凭 subagent 自报绿就记账。合并是把多份改动拼回一个 codebase，拼起来是否仍绿只有 root 的重跑能证。
-3. **命中必停即停**——任一 subagent 报告触碰公共契约 / 超 change scope / root 对合并结果置信度低 → 停下走 `human-in-loop` 必停基线，不自行合并。
+3. **命中必停即停**——任一 subagent 报告触碰公共契约 / 超 change scope / root 无法核对合并结果的意图对齐 → 停下走 `human-in-loop` 必停基线，不自行合并。
 
 ## 与 `requesting-review` 的职责边界（不混用）
 

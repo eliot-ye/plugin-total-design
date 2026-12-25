@@ -66,6 +66,7 @@ review 判出 critical issue → **change 不算 done**，修复后重跑 6.1 ch
 - [ ] 6.3 收尾 review 报告路径 `openspec/changes/<change-name>/reviews/<YYYYMMDD-HHMMSS>-closing.md` + critical / warning 结论（**报告文件不存在 = 6.3 未做，机械可检**）
 - [ ] 6.3 报告含 Verdict 锚点行 **且** `reviewed-by:` 隔离标注行（两者缺一 = 6.3 未做，机械可检）——`reviewed-by: subagent` 须有**逐字回传的报告原文**支撑（否则按 `requesting-review` 的 `references/review-isolation.md`「防编造 gate」节等同编造 Verdict）；`reviewed-by: unisolated-self` 须是**如实标注的降级自评**（任何 change-scope 都不得无标注自评）
 - [ ] 6.4 current-change audit 结论（tier-large 必触发；tier-medium 引 `executing-plans` checkpoint 证据；tier-small 记不要求）
+- [ ] 无未呈报的 `parked:` 项（延后的停车问项已在 6.3 或某次 one-way door 呈报；未呈报 = 6.5 未完成）
 - [ ] scenario→test 账本全 🟢（change 含账本时）
 
 **禁止替代**：6.1–6.4 是**独立动作**，不可用"任务内修过 bug / 跑过全量门 / 点状自纠"冒充；不得用"已在过程中覆盖 / 逐步执行"的措辞声明完成。

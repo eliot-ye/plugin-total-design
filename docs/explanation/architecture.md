@@ -19,7 +19,7 @@
 
 ```text
 agents-md-hygiene → td-propose
-constraints → field-assessment, requesting-review, system-engineering, td-apply, td-archive, td-explore, test-driven-development
+constraints → field-assessment, requesting-review, system-engineering, td-apply, td-archive, td-explore, test-driven-development, verification-before-completion
 executing-plans → constraints, field-assessment, requesting-review, systematic-debugging, td-apply, verification-before-completion, writing-plans
 field-assessment → constraints, executing-plans, td-apply, td-archive, td-system-audit
 requesting-review → constraints, executing-plans, td-apply, td-propose, verification-before-completion, writing-plans
@@ -55,7 +55,7 @@ writing-plans → constraints, executing-plans, field-assessment, requesting-rev
 
 两个维度以 `field-assessment` 的 `references/` 变体文件形态存在（3 profile + 3 tier），agent 现场判读后按需读取命中的 profile 一份 + tier 一份（共 2 份）。
 
-**冲突优先级**：profile 与 tier 强度冲突时**以 tier 为准**——tier 决定约束强度与流程重量（"不强求重流程"这类松绑优先），profile 只决定流程侧重（入口动作、TDD 边界、special rules），不改变强度。profile 的"默认激活的层"是默认值，最终强度以 `field-assessment` 表 1/表 2/表 3 为单一事实源。
+**冲突优先级**：profile 与 tier 强度冲突时**以 tier 为准**——tier 决定**约束强度**（buffer 比例 / audit 频率 / 实测门 / 集成验证深度），profile 只决定流程侧重（入口动作、TDD 边界、special rules），不改变强度。**流程重量（review 深度 / 必填节 / artifact 重量）不由 tier 决定，由 change-scope 决定**——per-change 判读，判据在 `td-propose` 步骤 7 的 `references/change-scope-criteria.md`。profile 的"默认激活的层"是默认值，最终强度以 `field-assessment` 表 1/表 2/表 3 为单一事实源。
 
 ### 3. 触发式而非 hook 强制
 

@@ -30,8 +30,9 @@ user-invocable: false
 
 命中下列任一 → **停下来问用户**（checkpoint 格式见下，含 `### 需要你拍板的` 节）：
 
-- **必停基线**：公共契约变更 / 不可逆决策 / 生产环境影响 / 超出当前 change scope / agent 置信度低 / review 判出缺陷的「不处置类」结案（判据见 `constraints` 的 `references/human-in-loop.md`「必须停下来等用户拍板的场景」节）
+- **必停基线**：命中 `constraints` 的 `references/human-in-loop.md`「必须停下来等用户拍板的场景」节任一类（此处不重枚举）
 - **四类值得问**：不可逆/破坏性操作 / 安全敏感操作 / worktree 之外的副作用 / 计划坏到每条路都是猜（判据见同文件「默认自主裁决」节的白名单）
+- **超预算转记账**：非 one-way door 命中超停止预算 → 不打断，留 `parked:` 记账、批量呈报
 
 #### 1.2 内务通道（静默完成，不打断）
 
