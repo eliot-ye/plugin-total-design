@@ -24,8 +24,8 @@ AI coding agent 的失控不是"模型不够强"，是**没有工程纪律**：
 ## 三层结构
 
 - **约束层（constraints）** — 钱学森系统工程主基调 + Brooks / Goldratt / 精益局部规律；局部优化不能制造全局失调
-- **行为层（skills）** — explore → plan → TDD → review → verify 强制流程，触发式不靠人盯
-- **契约层（commands）** — propose → apply → archive 的 artifact 流，agree before you build
+- **行为层** — explore → plan → TDD → review → verify 强制流程，触发式不靠人盯
+- **契约层** — propose → apply → archive 的 artifact 流，agree before you build
 
 约束层是第零层，是另外两层立起来的前提。
 
@@ -96,14 +96,16 @@ AI coding agent 的失控不是"模型不够强"，是**没有工程纪律**：
 
 ## Skill 清单
 
-18 个 skill 分布在四层：
+18 个 skill 按职责分四类：
 
 | 层 | 数量 | 代表 |
 |---|---|---|
 | 约束层 | 2 | `system-engineering` 主基调 + `constraints` 承载 5 份局部规律 |
 | 行为层 | 6 | writing-plans / executing-plans / test-driven-development / requesting-review / systematic-debugging / verification-before-completion |
 | 配置层 | 3 | `field-assessment`（profile×tier 配置入口）+ `todo-pool`（`openspec/todo.md` 格式约定）+ `agents-md-hygiene`（用户项目 agent 指令文件编写规范） |
-| 契约层 | 7 | 7 个 td-* skill，与 command 一一对应 |
+| 契约层 | 7 | 7 个 td-* skill（`td-list` 为只读命令、无同名 skill） |
+
+**配置层是职责分类标签，不是第四层**——它装的是不属于约束 / 行为 / 契约三层的配置入口与工具 skill（`field-assessment` 等）；三层结构不变，约束层仍为第零层。
 
 `td-*` 命令对应的 skill 与部分行为层 skill 由用户触发（`user-invocable: true`），其余 skill 由 agent 按上下文自动触发（`user-invocable: false`）；`td-init` 仅用户可调用（`disable-model-invocation: true`）。
 

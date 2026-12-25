@@ -63,7 +63,7 @@ total-design/
 ├── plugin.json              ← Agent Plugins 1.0.0 跨平台元数据
 ├── package.json             ← Pi Agent + DSH 共用
 │
-├── skills/                  ← 18 个 skill（变体在 field-assessment/references/ 与 constraints/references/）
+├── skills/                  ← 18 个 skill（13 个带 `references/` 变体目录，各 skill 自带）
 ├── commands/                ← 8 个 command（仅 atomcode / Claude Code 加载）
 ├── extensions/              ← 各平台包装层（pi-agent / dsh，按平台分子目录；dsh 另含 DSH 私有 skills/ 与装配配置）
 ├── hooks/                   ← SessionEnd 状态兜底（仅 atomcode / Claude Code）

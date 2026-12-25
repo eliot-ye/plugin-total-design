@@ -83,10 +83,10 @@ plugin_manager install_bundle target: /absolute/path/to/plugin-total-design
 - **`argument-hint` 被忽略** —— DSH 只认 `name`/`description`/
   `whenToUse`/`metadata`/`disable-model-invocation`/`user-invocable`；
   `argument-hint` 属未知字段，被静默丢弃，不影响加载。
-- **`td-propose`（约 10.2k 字符）与 `td-apply`（约 8.3k 字符）超过 DSH
-  官方 skill 的 ~8192 字符惯例** —— 仅在压缩压力触发时
-  `tool-result-pruner`（默认前 4096 + 后 1024）可能裁剪正文中段；
-  无压力时不受影响。需要时建议压缩这两篇。
+- **正文长度** —— 当前最大的 `td-apply` 约 7.3k 字符、`td-propose` 约 6.4k，均低于
+  DSH 官方 skill 的 ~8192 字符惯例；仅在压缩压力触发时 `tool-result-pruner`
+  （默认前 4096 + 后 1024）可能裁剪正文中段，无压力时不受影响。
+  长度随版本变动，用 `node scripts/measure-assets.mjs gates` 复核。
 - **`total-design-team` 全局可见** —— 它经 provider 注册进全局层，所有
   DSH 会话都能看到（不只选 Total Design preset 的会话）；正文已写明适用前提是
   Team 模式会话。其他平台不加载它。

@@ -19,7 +19,7 @@
 
 ```text
 agents-md-hygiene → td-propose
-constraints → field-assessment, requesting-review, system-engineering, td-apply, td-archive, td-explore, test-driven-development, verification-before-completion
+constraints → field-assessment, requesting-review, system-engineering, td-apply, td-archive, td-explore, td-propose, test-driven-development, verification-before-completion
 executing-plans → constraints, field-assessment, requesting-review, systematic-debugging, td-apply, verification-before-completion, writing-plans
 field-assessment → constraints, executing-plans, td-apply, td-archive, td-system-audit
 requesting-review → constraints, executing-plans, td-apply, td-propose, verification-before-completion, writing-plans
@@ -38,7 +38,7 @@ verification-before-completion → constraints, requesting-review, systematic-de
 writing-plans → constraints, executing-plans, field-assessment, requesting-review, td-apply, td-propose, td-reverse-spec, test-driven-development
 ```
 
-**热点节点**：`constraints`（入边最多 14，blast radius 最大）；其次 `field-assessment`（12） / `td-apply`（11） / `system-engineering`（9） / `td-propose`（9）。
+**热点节点**：`constraints`（入边最多 14，blast radius 最大）；其次 `field-assessment`（12） / `td-apply`（11） / `td-propose`（10） / `system-engineering`（9）。
 
 > 由 `scripts/gen-dependency-graph.mjs` 自动生成，勿手改。改动依赖声明后运行 `node scripts/gen-dependency-graph.mjs` 刷新本图谱；CI `--check` 会标红不一致。AGENTS.md「依赖图谱与分析」三步重算即此生成器 + 本快照。
 

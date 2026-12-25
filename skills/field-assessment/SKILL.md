@@ -6,7 +6,7 @@ user-invocable: false
 
 # 现场评估（profile × tier 判读 + 强度注入）
 
-本 skill 是所有 profile / tier / 局部 constraint（`constraints` skill 的 references 变体文件）引用的**配置入口**：判读现场 profile × tier，把三张强度表的值注入会话上下文。
+本 skill 是所有 profile / tier / 局部 constraint（`constraints` skill 的 references 变体文件）引用的**配置入口**：判读现场 profile × tier，把表 1 + 表 2 的强度值注入会话上下文（表 3 按需另读）。
 
 ## 服务的主基调原则
 

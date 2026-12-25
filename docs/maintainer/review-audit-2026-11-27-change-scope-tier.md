@@ -8,7 +8,7 @@
 
 **触发语义**：change-scope / tier 都不是 skill 名，而是判读结果——使用态 LLM 通过 `field-assessment`（profile × tier）与 `td-propose` 步骤 7 / `td-apply` 步骤 6.3（change-scope）获得。description 无歧义、无重叠冲突。✅
 
-**正文自包含性**：判读落点的锚点（`td-propose` 步骤 7、`td-apply` 步骤 6.3、`field-assessment/references/identification-flow.md`）均存在且可 grep 验证。⚠️ 一处指针指向"判据所在位置的宿主"而非"判据本身"（见 F1）。
+**正文自包含性**：判读落点的锚点（`td-propose` 步骤 7、`td-apply` 步骤 6.3、`field-assessment/references/identify.md`）均存在且可 grep 验证。⚠️ 一处指针指向"判据所在位置的宿主"而非"判据本身"（见 F1）。
 
 **入口链**：不涉及 slash 命令转发（本审核对象是判读与依赖操作，非命令入口）。✅
 
@@ -28,7 +28,7 @@
 - 结论：**tier-small 项目里命中触发条件的 change（change-scope=medium/large），其实时层（实测）默认跳过**。1.20.x 宣称 change-scope 轴「堵住大 change 进小系统只获轻量 review 的缺口」——只堵了**校验层/收尾深度**（方案 review、收尾 review 已按 scope），**实测层仍按 tier 门**。三层防护在 tier-small 下只兑现前馈层（+scope-large 时校验层），正交化不完整。
 
 ### 1.4 数字一致性——通过
-- tier 阈值（200+/20–199/<20）只在 `identification-flow.md:32-34` 单点定义；账本 tier 分层、audit 频率、复盘深度均引用而非重述。✅
+- tier 阈值（200+/20–199/<20）只在 `identify.md:32-34` 单点定义；账本 tier 分层、audit 频率、复盘深度均引用而非重述。✅
 
 ## 维度 2：语义重复 / 模糊
 
@@ -46,7 +46,7 @@
 - `requesting-review/SKILL.md:200`「scope-medium / scope-large 按全部任务 `风险` 最高档」，未定义 tasks 全无 `风险` 字段时的回退（第 1 节有「无风险字段→medium」回退，第 6 节无）。
 
 ### 2.5 子系统触发条件双处表述——通过（已委派权威）
-- `identification-flow.md:42`「当识别出有明显分系统边界时，触发子系统独立定 tier……以 `subsystem-tiering.md` 为权威」——已显式委派，`subsystem-tiering.md:7` 持权威触发条件。✅（仅提示：identification-flow.md:40「升级到 tier-medium」与 subsystem 触发同源，属层次观归位，非冲突。）
+- `identify.md:42`「当识别出有明显分系统边界时，触发子系统独立定 tier……以 `subsystem-tiering.md` 为权威」——已显式委派，`subsystem-tiering.md:7` 持权威触发条件。✅（仅提示：identify.md:40「升级到 tier-medium」与 subsystem 触发同源，属层次观归位，非冲突。）
 
 ## 维度 3：可精简
 
@@ -74,7 +74,7 @@
 | F7 | nit | `requesting-review/SKILL.md:200` | 收尾 review 深度缺「无风险字段」回退 |
 
 **C. 语义重复/模糊（维度 2，无违反，仅观察）**
-- `identification-flow.md:40` 升级 tier-medium 与 subsystem 触发同源，属层次观归位（非冲突）。
+- `identify.md:40` 升级 tier-medium 与 subsystem 触发同源，属层次观归位（非冲突）。
 
 ## 一句话风险评估
 

@@ -8,7 +8,7 @@
 
 ## 规则
 
-当用户想**扩大并行**（并行多开 subagent、同时推进多个 change、把串行的关键链强行拆开并行）来加快进度时，agent 触发本文件反思四件事（强度按表 1 的 brooks-law 行：tier-small 不强制——轻提示即可；tier-medium 提醒；tier-large 强制；表 1 见 `field-assessment/references/strength-matrix.md`）：
+当用户想**扩大并行**（并行多开 subagent、同时推进多个 change、把串行的关键链强行拆开并行）来加快进度时，agent 触发本文件反思四件事（强度按表 1 的 brooks-law 行取值，表 1 见 `field-assessment/references/strength-matrix.md`）：
 
 1. **协调成本的四个真实来源**（这是 agent 语境下"加人手会拖慢"的真实对应物）：
    - **同一 codebase 的冲突窗口**：并行 subagent 改同一仓库，改动落点重叠时合并冲突、语义冲突、重复实现的概率随并行数上升。
@@ -20,7 +20,7 @@
 
 3. **review 串行化是否已经到顶**：即使派发并行，subagent 报告的回传 + 裁决仍串行——并行收益是否已经被这个串行段吃掉？
 
-4. **替代方案**：扩大并行之前，是否试过"减少同时进行的 change"、"缩小范围"、"延迟非关键决策"？（分别见 `delay-decision.md`）
+4. **替代方案**：扩大并行之前，是否试过"减少同时进行的 change"、"缩小范围"、"延迟非关键决策"？（后者见 `delay-decision.md`；缩小范围见 `td-propose` 的 change-scope 判据）
 
 ## 触发时机
 

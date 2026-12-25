@@ -8,7 +8,7 @@
 |---|---|
 | OpenSpec 契约层 | **强**：proposal 先行，必须填"系统工程影响评估" |
 | 行为层（skills） | **强**：full SDD，td-explore → writing-plans → TDD → review → verify 全走 |
-| 工程管理约束层 | **中**：brooks-law 提醒，delay-decision 强 |
+| 工程管理约束层 | **侧重**：delay-decision 强，brooks-law 按表 1 的 tier 取值 |
 
 ## 特殊规则
 
@@ -26,7 +26,7 @@ greenfield 容易陷入"先把架构设计完美"。用 `constraints` 的 `refer
 
 ### 4. tier 松绑优先
 
-本 profile 的"行为层强：full SDD"与 tier-small 的"不强求重流程"冲突时，**以 tier 为准**（profile 只决定流程侧重、不改变强度，见 `strength-matrix.md`「表 2：profile 在 human-in-loop 上的场景加成」节）。greenfield × small 时流程从简，greenfield × medium/large 时再走全套 SDD。
+本 profile 的"行为层强：full SDD"与 tier-small 的"不强求重流程"冲突时，**以 tier 为准**（profile 只决定流程侧重、不改变强度，见 `strength-matrix.md`「表 2 profile-maintenance × tier-large 说明」节）。greenfield × small 时流程从简，greenfield × medium/large 时再走全套 SDD。
 
 ## 与其他 profile 的切换
 

@@ -39,7 +39,7 @@ argument-hint: (no arguments)
   - `openspec/changes/archive/` — 归档 change 目录
   - `openspec/config.yaml` — 配置骨架，写入 `context: ""`（空 context 的引导填写走步骤 5）
   - CLI 未安装时附带提示：后续 `/td-propose` / `/td-apply` / `/td-archive` 依赖 `openspec` CLI，建议安装 `npm install -g @fission-ai/openspec@latest`。
-- **CLI init 为可选项**：用户明确想要官方 CLI 的全套产物（含面向所选 agent 的 `.claude/skills/` 等工具文件）时才运行 `openspec init`——它是交互式命令（官方 CLI 文档将其列为 human-only），agent 环境下可能卡在 prompt；本 plugin 的运行时资产不依赖它生成的工具文件。
+  - **不运行 `openspec init`**
 - **已存在** → 跳过，继续步骤 3。
 
 ### 3. 配置 .gitignore（核心步骤）

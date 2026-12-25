@@ -46,7 +46,7 @@
 4. 是否触发跨分系统协调
 5. 术语表：本 change 引入的新领域概念，逐个给标准名 + 需避免的同义词；无新概念时写"沿用既有术语，无新增"
 
-没这份文档，proposal 不算 apply-ready。
+没这份文档、或前 4 项缺失任一（术语表填"沿用既有术语，无新增"即视为满足，口径见 `field-assessment` 的 `references/tier-large.md`「这份文档」判定口径节），proposal 不算 apply-ready。
 
 ## 三、proposal.md 必填节：caller impact 分析（触发命中时必填）
 

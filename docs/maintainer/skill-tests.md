@@ -32,13 +32,13 @@ pnpm test          # 或 node tests/run-all.mjs
 
 `tests/test-skill-size.mjs`
 
-单个 `SKILL.md` 字符数 ≤ **16000**。
+`tests/test-skill-size.mjs` 执行**五道**预算（总账口径，单一事实源为 `node scripts/measure-assets.mjs gates`）：单 `SKILL.md` ≤ **16000**、Σ SKILL.md ≤ **74000**、Σ 满载 `references/` ≤ **87000**、满载 max ≤ **22000**、**入口税** ≤ **13400**。
 
 - **口径用字符（`wc -m`）不用字节**：中文文档，tokenizer 按字符/token 计，字符数才反映上下文成本。
 - **只测 SKILL.md 本体**：触发即全量加载进上下文，是每次触发的固定成本；`references/` 按需读取、不总是进上下文，不在此强制（避免过度仪式）。
-- **阈值 16000 依据**：当前 max 为 `td-propose` 12181，留 ~31% 余量——防继续膨胀而不卡现状。实测分布见断言输出（按体积降序，带条形图便于发现膨胀趋势）。
+- **阈值依据**：各闸门基线见 `tests/test-skill-size.mjs` 顶部常量（当前单文件 max = `td-apply` 7318，余量 ~54%）；实测分布见 `node scripts/measure-assets.mjs gates` 输出（按体积降序，带条形图便于发现膨胀趋势）。任一闸门占用率 >85% 时，加法 PR 须在改动说明给出等量删除项（见 [review-standard](../explanation/review-standard.md) 维度 3）。
 
-**调阈值**：改 `test-skill-size.mjs` 顶部 `const LIMIT`。收紧前先看断言输出的体积分布——若有 skill 已贴近当前阈值，说明该瘦身而非硬卡。
+**调阈值**：改 `test-skill-size.mjs` 顶部常量。收紧前先看 `node scripts/measure-assets.mjs gates` 的体积分布——若有 skill 已贴近当前阈值，说明该瘦身而非硬卡。
 
 ## 防复发
 

@@ -8,7 +8,7 @@
 
 并行风险不对称：判错"可并行"→ 合并冲突 / 重复实现 / 伪造合并，**部分污染 artifact 不可恢复**；判错"不可并行"（过度保守）→ 只损失速度，**有界可恢复**。所以默认姿态是**串行推进**，仅当「可并行四条件」全部满足才派发。
 
-扩大并行会触发协调成本约束，强度按 `field-assessment` 表 1 的 brooks-law 行取值（tier-small 不强制 / tier-medium 提醒 / tier-large 强制），表 1 见 `field-assessment` 的 `references/strength-matrix.md`。
+扩大并行会触发协调成本约束，强度按 `field-assessment` 表 1 的 brooks-law 行取值（表 1 见 `field-assessment` 的 `references/strength-matrix.md`）。
 
 ## 可并行四条件（全部满足才派发，缺一即串行）
 
@@ -29,7 +29,7 @@
 - **多 subagent 可能触到同一批文件**（共享基建 / 接口同侧 / 测试 fixture）：**必须 worktree 隔离**，各自在独立 worktree 内改、主上下文合并。
 - **主上下文同时也在编辑**：**subagent 一律走 worktree**——root 的未提交改动会被 subagent 覆盖。
 
-**可用性前置**：隔离优先用平台自带 worktree 能力（如 `create_worktree`）；平台无此工具时按下列降级序，**不得用 shell 手写 `git worktree add`**（绕过平台状态记账）：
+**可用性前置**：隔离优先用平台自带的 worktree 能力（不要绕过平台状态记账）；平台无此能力时按下列降级序：
 
 1. **串行化**——并行改回串行，一次只跑一个 subagent（损失速度，零冲突）。
 2. **单写者**——并行保留，但同一时刻只允许一个 subagent 持写权。
