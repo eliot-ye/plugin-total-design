@@ -1,6 +1,6 @@
 # 强度矩阵（表 1 + 表 2）
 
-表 1（constraint × tier 强度）与表 2（profile × tier 的 human-in-loop 场景加成）。由 td-* skill 的"步骤 1"按入口 `field-assessment` 的「如何被引用」节读取策略注入——快车道直接读本文件全文；现判路径在 `references/identification-flow.md`「### 5. 注入强度」节读入。与其他位置的强度表述冲突时，以本文件为准。
+表 1（constraint × tier 强度）与表 2（profile × tier 的 human-in-loop 场景加成）。由 td-* skill 的"步骤 1"按入口 `field-assessment` 的「如何被引用」节读取策略注入——快车道与现判路径都在判读完成后读本文件全文。与其他位置的强度表述冲突时，以本文件为准。
 
 ## 表 1：4 个 constraint 在 3 个 tier 下的强度
 
@@ -63,3 +63,7 @@ maintenance × large 下的强度由 tier-large 表 1 行决定——profile 只
 system-audit 周期性由表 3（`audit-frequency.md`）决定，不在表 2 范围内。
 
 表 3（system-audit 频率）见 `audit-frequency.md`——独立成文件。
+
+### 子系统独立定 tier 时的强度注入
+
+`profile-tier.yaml` 含 `subsystems` 条目时，强度**按子系统分别注入**：每个子系统各有自己的表 1 / 表 2 取值；跨子系统的依赖链按"最高 tier 子系统"的强度处理（保守原则）。后续步骤引用强度时，须区分"当前操作作用于哪个子系统"。子系统切分机制见 `subsystem-tiering.md`。

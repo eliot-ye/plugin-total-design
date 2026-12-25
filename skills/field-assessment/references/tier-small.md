@@ -1,6 +1,6 @@
 # Tier: Small（小型系统）
 
-本文件是 `field-assessment` tier 维度三变体之一。判读命中 `tier-small` 后读本文件（判据见 `identification-flow.md`「### 3. 判读 tier（三选一）」节，任一成立取最高）。
+本文件是 `field-assessment` tier 维度三变体之一。判读命中 `tier-small` 后读本文件（判据见 `identify.md`「### 2. 判读 tier（三选一）」节，任一成立取最高）。
 
 ## 特殊规则
 
@@ -15,4 +15,4 @@
 ## 与其他 tier 的切换
 
 - 命中更高 tier 判据 → 切 `tier-medium`（变体文件 `tier-medium.md`）
-- 判据（文件数 / 团队 / 部署单元 / 分系统边界）见 `identification-flow.md`「### 3. 判读 tier（三选一）」节（单一事实源）
+- 判据（文件数 / 团队 / 部署单元 / 分系统边界）见 `identify.md`「### 2. 判读 tier（三选一）」节（单一事实源）

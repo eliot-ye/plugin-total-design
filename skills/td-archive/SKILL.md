@@ -79,7 +79,7 @@ archive 是契约层的"闭合点"，必须顺序触发三个后续接力。
 
 #### 5.1 profile/tier 重新判读
 
-archive 完一个 change 后项目 profile 可能变化（greenfield 走到 maintenance，或 brownfield 进入大重构）。**强制重新调用 `field-assessment` 的 `references/identification-flow.md`「识别流程」节**重判 `$_TD_PROFILE` / `$_TD_TIER`；重判策略见同文件「### 4. 缓存判读结果」节的"重判策略"段，本节不重复。
+archive 完一个 change 后项目 profile 可能变化（greenfield 走到 maintenance，或 brownfield 进入大重构）。**强制重新调用 `field-assessment` 重判 `$_TD_PROFILE` / `$_TD_TIER`**（判据见 `field-assessment` 的 `references/identify.md`）；重判策略与写回见 `references/persistence.md`「### 2. 重判触发与策略」，本节不重复。
 
 新判读结果与步骤 1 缓存不同 → 更新会话缓存，并提示用户："项目状态已从 `<old-profile>` × `<old-tier>` 变为 `<new-profile>` × `<new-tier>`。后续 constraint 强度按新配置走。"一致 → 跳过提示，不打扰用户。
 

@@ -246,7 +246,7 @@ skill 靠 agent 根据上下文判读触发，不靠 hook 强制。
 td-* skill 的 body 必须自包含书写此序列（SKILL.md 禁止引用 AGENTS.md）。此序列也定义"预加载 vs 按需触发"的分界。**只注入强度不做判断**：
 
 1. **`system-engineering`** —— 主基调四条进入上下文。各 td-* skill 在这一条后补自己的注解。
-2. **profile × tier 识别** —— 调用 `field-assessment` 的「识别流程」节，判读 `$_TD_PROFILE` / `$_TD_TIER`，把表 1 + 表 2 + 表 3（仅 archive/apply 需要）读入上下文。会话内缓存。
+2. **profile × tier 识别** —— 调用 `field-assessment` 的识别判据（`references/identify.md`），判读 `$_TD_PROFILE` / `$_TD_TIER`，把表 1 + 表 2 + 表 3（仅 archive/apply 需要）读入上下文。会话内缓存。
 3. **其余 constraint**（`constraints` 承载的 5 个局部规律 references）—— 只把 `field-assessment` 的强度值读入上下文，**不在步骤 1 判断是否触发**。"是否触发"是步骤 2 的事。
 
 ## commit 风格

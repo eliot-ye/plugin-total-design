@@ -54,7 +54,7 @@ argument-hint: "<scope: current-change | project>  (optional, default current-ch
   - `openspec/specs/` 为空（从未 reverse-spec、也未 archive 过任何 change）→ 跳过 baseline 锚点，仅审计活跃 change 与最近 archive 复盘。
   - **不完整报告兜底** — 读 `openspec/.td-state/audits/.incomplete.log`（SessionEnd hook 为"内容不完整、未进 audit-history"的报告写的清单，文件由 hook 按需创建）。存在且有内容 → 把这些报告列入审计报告的"发现的问题"，询问用户是补写完整报告还是删除——不完整报告不进 audit-history，属审计数据缺口。
 
-**层次观归位**：当 `field-assessment` 识别流程允许子系统独立定 tier 时，project scope audit 应**按子系统层次分别审计**，区分"子系统内部失调"与"跨子系统边界失调"（后者按最高 tier 子系统保守处理）。规则见 `field-assessment` 的 `references/subsystem-tiering.md`。
+**层次观归位**：当 `field-assessment` 的识别判据允许子系统独立定 tier 时，project scope audit 应**按子系统层次分别审计**，区分"子系统内部失调"与"跨子系统边界失调"（后者按最高 tier 子系统保守处理）。规则见 `field-assessment` 的 `references/subsystem-tiering.md`。
 
 ### 3. 对照主基调四条审计
 

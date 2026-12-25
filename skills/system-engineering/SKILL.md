@@ -37,7 +37,7 @@ user-invocable: false
 整体观：同第 1 条。
 层次观：多层级嵌套结构，不同层次有不同约束强度，必须按层次对待——不能把 tier-large 多仓库系统当成"一个 tier"硬解。
 
-→ profile × tier 二维配置是本原则的工程化——按系统规模分层对待。系统内部有明显子系统边界时，允许子系统独立定 tier（见 `field-assessment` 的 `references/identification-flow.md`）。
+→ profile × tier 二维配置是本原则的工程化——按系统规模分层对待。系统内部有明显子系统边界时，允许子系统独立定 tier（见 `field-assessment` 的 `references/subsystem-tiering.md`）。
 
 ## 反馈控制回路（贯穿四条主基调）
 

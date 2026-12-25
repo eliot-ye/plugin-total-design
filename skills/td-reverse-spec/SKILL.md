@@ -60,7 +60,7 @@ reverse-spec 是总体设计部在"接手"阶段的工作——先建立系统�
 
 不要过细——目标是识别"分系统"级别，不是"文件"级别。通常 3–8 个分系统。
 
-**层次观归位**：分系统切分是主基调第 4 条「层次观」在 reverse-spec 阶段的工程化。当分系统之间的边界明显时，本步骤的切分结果是 `field-assessment` 识别流程"子系统独立定 tier"机制的触发输入（执行规则见 `field-assessment` 的 `references/subsystem-tiering.md`）。
+**层次观归位**：分系统切分是主基调第 4 条「层次观」在 reverse-spec 阶段的工程化。当分系统之间的边界明显时，本步骤的切分结果是 `field-assessment` 的识别判据"子系统独立定 tier"机制的触发输入（执行规则见 `field-assessment` 的 `references/subsystem-tiering.md`）。
 
 ### 4. 对每个分系统 reverse-spec
 
