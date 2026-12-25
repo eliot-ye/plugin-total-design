@@ -123,13 +123,13 @@ AI coding agent 的失控不是"模型不够强"，是**没有工程纪律**：
 
 ### 轻量通道（小改动不必走三步）
 
-上面是完整流程，适合需要 artifact 沉淀的改动。但**一次性脚本、原型、探索性实验、改个配置、修个小 bug** 这类轻活，走完整 propose→apply→archive 是过度流程。total-design 的强度是按 profile × tier 分层的（见 `field-assessment`）——判为 `tier-small` / `profile-maintenance` 时：
+上面是完整流程，适合需要 artifact 沉淀的改动。但**一次性脚本、原型、探索性实验、改个配置、修个小 bug** 这类轻活，走完整 propose→apply→archive 是过度流程——轻活可走轻量通道，**该有多重不按项目大小推定，等改动成立后按其 change-scope 判读决定**：
 
-- **不必强上三步**：直接说"改 X"让 agent 干，按轻量强度执行即可，不强制生成 proposal / design / tasks artifact
+- **不必强上三步**：直接说"改 X"让 agent 干，不强制生成 proposal / design / tasks artifact
 - **仍守纪律底线**：验证后再宣称完成（`verification-before-completion`）、反过度工程（`yagni-ladder`）这些 gate 照常生效——轻量砍的是**流程 artifact 重量**，不是验证与纪律
 - 何时该回到完整三步：改动跨分系统边界、涉及公共契约、或需要留设计决策记录时
 
-强度分层判据见 [skills/field-assessment](skills/field-assessment/SKILL.md)。
+判据见 [skills/td-propose](skills/td-propose/SKILL.md)（change-scope：流程重量与 review 深度）与 [skills/field-assessment](skills/field-assessment/SKILL.md)（profile × tier：约束强度）。
 
 ---
 
