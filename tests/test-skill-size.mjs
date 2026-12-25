@@ -73,7 +73,7 @@ else if (entry.sum > ENTRY_TAX) failures.push(`入口税 = ${entry.sum} > ${ENTR
 
 console.log(`\n断言：skill 文本总量预算（单文件 / Σ SKILL.md / Σ 满载 refs / 满载 max / 入口税）\n`);
 
-const pct = (n, lim) => `${((n / lim) * 100).toFixed(0)}%`;
+const pct = (n, lim) => `${((n / lim) * 100).toFixed(1)}%`; // 一位小数：整数会让 84.8% 显示成 85% 却标 ✓
 const bars = (n, lim, w = 20) => '#'.repeat(Math.round((n / lim) * w)).padEnd(w);
 const mark = (n, lim) => (n > lim ? '✗' : n / lim > 0.85 ? '⚠' : '✓');
 

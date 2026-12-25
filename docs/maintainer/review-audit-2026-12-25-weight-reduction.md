@@ -129,3 +129,33 @@
 
 **仍未收敛的两道**：满载 max 19,258（td-propose 的 6,501 正文 + 7 份 refs 12,757）与入口税 11,688（其中 strength-matrix 3,306 + identify 1,340 是判据本体，不可削；可削的是 system-engineering 2,243 的复述段与 profile/tier 变体的解释段）。下一轮目标：这两道各降 5%。
 
+
+## 10. 第二轮执行记录（2026-12-25，同日）
+
+目标：让剩下两道 ⚠（满载 max 19,258 / 入口税 11,688）各降 5%。已执行 19 条，合计 **−1,404 字符**。
+
+| 类 | 条目 | 字符 |
+|---|---|---|
+| 归位装置（system-engineering） | :50 闭环列举 245 + :70 归位锚点 64 + :64 呈现纪律括注 37 | 346 |
+| 跨文件重复声明 | `strength-matrix:65` 表 3 指针（:63 已有）50、`constraints:18` 触发路径（:22 已有）79 | 129 |
+| 调用方职责描述 | `proposal-required-sections` 的「执行语义」节（archive/apply 怎么用本字段，产方不需要） | 250 |
+| | `scenario-test-map-template:5` 尾句（apply 步骤 2 / 6.1 怎么校验） | 90 |
+| 重复清单 | `proposal-required-sections` 5 字段与 `tier-large.md` 逐条重复 → 只留清单 + 一处指针 | 230 |
+| 理论渊源 | `brooks-law:7` 前半（原话 + 结构性事实，:5 与规则 1 已各有一份） | 110 |
+| 标签句 / meta | `tier-medium:11` 首句 50、`tier-small:13` 10、`field-assessment:13` 20、`agents-md-hygiene:15` 35 + `:79` 27、`proposal-required-sections:3` 100 | 242 |
+| 路由复述 | `proposal-required-sections:83`（三条指向，上文各 bullet 已给） | 120 |
+
+**结果**：
+
+| 指标 | 第一轮后 | 第二轮后 | 占用 |
+|---|---|---|---|
+| Σ SKILL.md | 62,489 | **61,999** | 84% → **83.8%** ✓ |
+| Σ 满载 refs | 71,645 | **70,731** | 82% → **81.5%** ✓ |
+| 满载 max | 19,258（td-propose） | **18,651（td-apply）** | 88% → **84.8%** ✓ |
+| 入口税 | 11,688 | **11,261** | 87% → **84.0%** ✓ |
+| 运行时资产合计 | 134,134 | **132,730** | 两轮累计 −3,337 |
+
+**四道闸门全部退出 ⚠ 区。** 满载 max 的瓶颈从 td-propose（19,471）转移到 td-apply（18,651）——削 td-propose 的 537 字符把天花板换了个人。
+
+**副作用（须记录）**：删掉 `system-engineering:50` 的闭环列举后，它的出边从 10 条降到 6 条（少了 `executing-plans` / `systematic-debugging` / `td-system-audit` / `verification-before-completion`），依赖图谱 110 → 105 条。**那 4 条边原本就是由「调用方清单」撑起来的**——删清单，边随之消失，图谱更接近真实的调用方向（是那些 skill 调 system-engineering，不是反过来）。
+

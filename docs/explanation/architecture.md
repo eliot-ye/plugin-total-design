@@ -23,13 +23,13 @@ constraints → field-assessment, requesting-review, system-engineering, td-appl
 executing-plans → constraints, field-assessment, requesting-review, systematic-debugging, td-apply, verification-before-completion, writing-plans
 field-assessment → constraints, executing-plans, td-apply, td-archive, td-system-audit
 requesting-review → constraints, executing-plans, td-apply, td-propose, verification-before-completion, writing-plans
-system-engineering → constraints, executing-plans, field-assessment, systematic-debugging, td-apply, td-archive, td-explore, td-propose, td-system-audit, verification-before-completion
+system-engineering → constraints, field-assessment, td-apply, td-archive, td-explore, td-propose
 systematic-debugging → constraints, executing-plans, td-apply, td-propose, test-driven-development, verification-before-completion
 td-apply → constraints, executing-plans, field-assessment, requesting-review, system-engineering, systematic-debugging, td-propose, test-driven-development, verification-before-completion, writing-plans
 td-archive → constraints, field-assessment, requesting-review, system-engineering, td-apply, td-propose, td-system-audit, todo-pool
 td-explore → constraints, field-assessment, system-engineering, td-archive, td-propose, todo-pool
 td-init → field-assessment, system-engineering
-td-propose → constraints, field-assessment, requesting-review, system-engineering, td-apply, td-archive, td-explore, test-driven-development, todo-pool, writing-plans
+td-propose → constraints, field-assessment, requesting-review, system-engineering, td-apply, td-archive, td-explore, test-driven-development, todo-pool
 td-reverse-spec → field-assessment, requesting-review, system-engineering, td-system-audit
 td-system-audit → constraints, executing-plans, field-assessment, system-engineering, td-archive, td-reverse-spec, todo-pool
 test-driven-development → constraints, field-assessment, system-engineering, systematic-debugging, td-apply, writing-plans
