@@ -90,7 +90,7 @@ brooks-law / delay-decision / human-in-loop 在实施过程中按需触发，不
 
 1. **登记** — 在 tasks.md 对应任务下留一行 `Ruling: 削减验证 <砍了什么> — <为什么（上下文/工作量/阻塞）> — <漏检风险 + 补跑条件>`（复用 `constraints` 的 `references/human-in-loop.md` 的 `Ruling:` 记账形态）。
 2. **上报裁决** — 削减的是原 proposal / tasks 承诺的验证范围 → 走步骤 5 的 apply 全局必停通道问用户（补跑 / 接受风险 / 缩 change scope），**不得自行拍板砍掉就不提**。
-3. **登记已验证 / 未验证边界** — 记录形态见 `executing-plans` 步骤 1.2.3（单一事实源）；这条边界是 `verification-before-completion` 判"能否宣布完成"的依据，不得含糊。
+3. **登记已验证 / 未验证边界** — 记录形态见 `executing-plans`「1.2 内务通道」第 3 条（单一事实源）；这条边界是 `verification-before-completion` 判"能否宣布完成"的依据，不得含糊。
 
 短任务（tier-small、单任务、无上下文压力）不要求此登记。
 
