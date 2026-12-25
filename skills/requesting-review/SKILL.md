@@ -67,7 +67,7 @@ review 自己写的产出 = authoring context 内内联执行，**禁止**；第
 
 ### 3. Review 报告
 
-报告格式（证据与判级约束 / 报告模板 / Verdict 锚点 / 报告落盘 / 多份报告对账）与全部判据见 `references/review-execution.md` 第一至三节（单一事实源）。本节只持判定结论：报告必须含 Verdict 锚点行 + `reviewed-by:` 标注，**缺锚点行 → 下游按 `MUST_FIX_CRITICAL` 保守处理**。
+报告格式（证据与判级约束 / 报告模板 / Verdict 锚点 / 报告落盘 / 多份报告读取）与全部判据见 `references/review-execution.md` 第一至三节（单一事实源）。本节只持判定结论：报告必须含 Verdict 锚点行 + `reviewed-by:` 标注，**缺锚点行 → 下游按 `MUST_FIX_CRITICAL` 保守处理**。
 
 ### 4. Critical 阻塞
 

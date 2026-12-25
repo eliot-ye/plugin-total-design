@@ -16,7 +16,7 @@ argument-hint: <topic or question>
 
 ## 服务的主基调原则
 
-**系统工程主基调第 2 条：总体设计部。** explore 是总体设计部（主基调 2）在"想"阶段的工作——先在系统全局立场探索，不直接动手；不简化还原问题（主基调 4），允许矛盾并存。
+**系统工程主基调第 2 条：总体设计部。** 具体动作：explore 在系统全局立场探索，不创建 change、不落盘 spec（见 Guardrails）；允许矛盾并存、不简化还原（主基调 4）。
 
 ## 输入 - 用户想探索的话题、问题、想法
 
@@ -27,8 +27,6 @@ argument-hint: <topic or question>
 ## 步骤
 
 ### 1. 激活主基调与配置层
-
-只注入强度、不做触发判断：
 
 1. **`system-engineering`** — 主基调四条进入上下文。
 2. **profile × tier** — 调 `field-assessment` 判读 `$_TD_PROFILE` / `$_TD_TIER`，读表 1 + 表 2。profile 决定 explore 侧重点（greenfield 重候选方向，brownfield 重"动老代码的影响"，maintenance 重"生产稳定性"）。

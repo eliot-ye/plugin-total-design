@@ -39,8 +39,6 @@ argument-hint: "<scope: current-change | project>  (optional, default current-ch
 
 ### 1. 激活主基调与配置层
 
-只注入强度、不做触发判断：
-
 1. **`system-engineering`** — 主基调四条进入上下文。
 2. **profile × tier** — 调 `field-assessment` 判读 `$_TD_PROFILE` / `$_TD_TIER`，读表 1 + 表 2 + 表 3，会话内缓存。读表 3 只为报告里引用间隔；频率达阈值的判定与计数器维护归 `td-archive` 步骤 5.2，current-change 的按关键链任务粒度触发归 `executing-plans` 步骤 1。
 3. **其余 constraint** — 只读强度值；触发判断归后续步骤。
@@ -86,7 +84,7 @@ argument-hint: "<scope: current-change | project>  (optional, default current-ch
 
 严重问题修复完成后**重跑同一 scope 的 audit**，确认：之前的严重问题已消除；修复动作没引入新的"局部优化制造全局失调"。
 
-重跑最多 3 次。3 次后仍有严重问题 → 触发 `constraints` 的 `references/human-in-loop.md`，让用户介入决定如何处理（继续修复、调整 scope、或接受残留风险）。
+重跑直到闭环——每次重跑前说明本轮仍存在的严重问题；持续无法消除 → 触发 `constraints` 的 `references/human-in-loop.md`，让用户介入决定如何处理（继续修复、调整 scope、或接受残留风险）。
 
 不重跑 = 闭环没合，问题可能换形式回来。
 

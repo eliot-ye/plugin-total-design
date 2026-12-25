@@ -68,7 +68,7 @@ review 报告按以下路径落盘，供下游跨会话读取 Verdict 锚点行�
 
 落盘文件含完整报告（含 Verdict 锚点行 + `reviewed-by`）。**读 Verdict 要读落盘文件而非会话记忆**——跨会话后 Verdict 不丢失。若 change 目录尚未创建（独立 review 请求），落盘到 `openspec/.td-state/reviews/` 下同名文件。
 
-**多份报告对账（同一 change 存在多份 review 报告时）**：同一 change 会有多份报告（方案 review → apply 复核 → 6.3 收尾），**以最新一份为权威**。后序报告推翻前序 Verdict（如前序 APPROVED、后序 MUST_FIX_CRITICAL）时，须在后序报告内显式记录推翻理由（`Ruling:` 形态，见 `constraints` 的 `references/human-in-loop.md`）。两报告结论冲突时，以后序报告的推翻记录为准，不得各取所需。
+**多份报告**：同一 change 可能有多份报告（方案 review → apply 复核 → 6.3 收尾），读取**最近落盘的一份**（Verdict 锚点行优先；落盘路径见上）。后序报告推翻前序 Verdict 时，以后序为准。
 
 ## 四、change 级收尾 review 执行语义
 
