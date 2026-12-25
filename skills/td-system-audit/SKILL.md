@@ -54,7 +54,7 @@ argument-hint: "<scope: current-change | project>  (optional, default current-ch
   - `openspec/specs/` 为空（从未 reverse-spec、也未 archive 过任何 change）→ 跳过 baseline 锚点，仅审计活跃 change 与最近 archive 复盘。
   - **不完整报告兜底** — 读 `openspec/.td-state/audits/.incomplete.log`（SessionEnd hook 为"内容不完整、未进 audit-history"的报告写的清单，文件由 hook 按需创建）。存在且有内容 → 把这些报告列入审计报告的"发现的问题"，询问用户是补写完整报告还是删除——不完整报告不进 audit-history，属审计数据缺口。
 
-**层次观归位**：当 `field-assessment` 识别流程允许子系统独立定 tier 时，project scope audit 应**按子系统层次分别审计**，报告里区分"子系统内部失调"和"跨子系统边界失调"——后者按"最高 tier 子系统"的强度处理（保守原则）。执行规则见 `field-assessment` 的 `references/subsystem-tiering.md`。
+**层次观归位**：当 `field-assessment` 识别流程允许子系统独立定 tier 时，project scope audit 应**按子系统层次分别审计**，区分"子系统内部失调"与"跨子系统边界失调"（后者按最高 tier 子系统保守处理）。规则见 `field-assessment` 的 `references/subsystem-tiering.md`。
 
 ### 3. 对照主基调四条审计
 
@@ -76,10 +76,11 @@ argument-hint: "<scope: current-change | project>  (optional, default current-ch
 
 ### 6. 触发修复
 
-**存疑路由与完整修复表（严重问题类型 → 触发的 constraint 变体）见 `references/repair-routing.md`（单一事实源）**。本节只持两条硬结论：
+**存疑路由与完整修复表（严重问题类型 → 触发的 constraint 变体）见 `references/repair-routing.md`（单一事实源）**。本节只持一条硬结论：存疑发现**不进修复表**——先向用户求证，确认成立后按对应行触发，不成立则仅记录；agent 不替用户拍板存疑发现是否成立（`constraints` 的 `references/human-in-loop.md` 语义）。"局部最优但全局失调"必须由总体设计部判断（判定语义见 `references/repair-routing.md`）。
 
-- **存疑发现不进修复表** — 先向用户求证，确认成立后按对应行触发，不成立则仅记录；agent 不替用户拍板存疑发现是否成立（`constraints` 的 `references/human-in-loop.md` 语义）。
-- **"局部最优但全局失调"必须由总体设计部判断** — agent 不能自拍板（同一文件该行有判定语义指向）。
+### 6b. 会话过程诊断（条件触发）
+
+`td-system-audit` 对照 artifact（产物真值），答不了"过程怎么跑偏"。**仅限**用户要求解释"为什么贵 / 为什么重复 / 哪个 skill 没触发 / 计划被忽略"时触发，不预载：用 harness 暴露的会话工具定位会话并读 transcript（不硬编码平台名；工具不可用或各 harness 无法通用表达 → 塌缩为"不做"），每条 finding 引 `path:line` + ≤200 字符引文，无 `path:line` 无 finding；只报告不改流程，修复走步骤 6。
 
 ### 7. 修复后重跑 audit 闭环
 

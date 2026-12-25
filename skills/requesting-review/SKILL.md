@@ -13,7 +13,7 @@ user-invocable: true
 ## 触发时机
 
 - **`td-propose` 完成后、`td-apply` 动手前（方案 review）** — proposal 刚定型，进入实施前检查方案整体，此时改架构成本最低。change-scope 分层强度由第 5 节持有，判读落点在 `td-propose` 步骤 7（scope-small 降为一行自检，不入本 review）。
-- **`executing-plans` 的 checkpoint 时机** — 含每完成一个关键链任务（关键链任务完成 → 触发 checkpoint（`executing-plans` 步骤 1）→ checkpoint 时做本 review；不是独立于 checkpoint 的触发点）。**checkpoint 内务通道里本 review 默认静默完成**——只有判出 critical 才升级为真必停显式打断（见 `executing-plans` 步骤 1.2），无 critical 静默落账不打断用户。
+- **`executing-plans` 的 checkpoint 时机** — 每完成一个关键链任务触发 checkpoint 时做本 review（不是独立于 checkpoint 的触发点；checkpoint 内务里本 review 默认静默完成，仅判出 critical 升级为真必停显式打断——见 `executing-plans` 步骤 1.2）。
 - **`td-apply` 步骤 6.3 的 change 级收尾** — 两层验证（change-level + 系统级）全绿后、change 判 done 前（触发条件与 change-scope 分层强度见该步骤，执行语义见本 skill 第 6 节）。
 - 用户显式要求 review。
 
@@ -63,15 +63,22 @@ review 深度由 tasks.md 对应任务的 `风险` 字段决定（风险判据�
 
 review 自己写的产出 = authoring context 内内联执行，**禁止**；第 1–6 节 checkpoint / 方案 / 收尾 review 全部适用。
 
-**三档隔离载体**（code review 工具 / subagent / 同上下文降级）、**降级必须如实标注 `reviewed-by: unisolated-self`**、**防编造 gate**（没逐字看到 subagent 报告原文就不准写 `reviewed-by: subagent`）、change-scope 对标注的强调程度、review 只读约束——全部见 `references/review-isolation.md`（单一事实源）。本节只持执行结论：**升级顺序固定，能隔离就必须隔离，降级必须如实标注且仍须写出具体检查结论**。
+**三档隔离载体、降级标注 `reviewed-by: unisolated-self`、防编造 gate、change-scope 强调程度、只读约束——全部见 `references/review-isolation.md`（单一事实源）。本节只持执行结论：**升级顺序固定，能隔离就必须隔离，降级必须如实标注且仍须写出具体检查结论**。
 
 ### 3. Review 报告
 
-证据与判级约束（证据强制指位 / 证据充分性判级 / Issues 上限 / 噪声抑制 / 工具 P0–P3 严重度映射）、报告模板、Verdict 锚点说明（`APPROVED` / `APPROVED_WITH_CHANGES` / `MUST_FIX_CRITICAL` / `PENDING_RESULT` 四态 + `reviewed-by:` 标注）、报告落盘路径与多份报告对账——全部见 `references/review-execution.md` 第一至三节（单一事实源）。本节只持判定结论：报告必须含 Verdict 锚点行 + `reviewed-by:` 标注，**缺锚点行 → 下游按 `MUST_FIX_CRITICAL` 保守处理**。
+报告格式（证据与判级约束 / 报告模板 / Verdict 锚点 / 报告落盘 / 多份报告对账）与全部判据见 `references/review-execution.md` 第一至三节（单一事实源）。本节只持判定结论：报告必须含 Verdict 锚点行 + `reviewed-by:` 标注，**缺锚点行 → 下游按 `MUST_FIX_CRITICAL` 保守处理**。
 
 ### 4. Critical 阻塞
 
 有 critical issue 时：① 不继续下一个任务；② 立即修复；③ 修复后重新 review。warning 不阻塞，但要记录在 tasks.md 的"已知问题"里。
+
+#### 处理 review 反馈（收到评审结论后）
+
+- **先验证，再实现**：每条 finding 先对照代码实证成立再决定实现，不得预设 finding 正确直接改——"先实现再说"是盲目信任（逐 finding 复验见 `references/review-execution.md`）。
+- **不清先澄清**：部分条目不清 → 停下，先向 reviewer 或用户澄清；部分理解 = 错误实现，不按猜实现。
+- **技术性反驳不升用户轮**：finding 与既有架构决策 / 技术判断冲突、或 reviewer 缺上下文时，直接技术性反驳（陈述理由），不把对 reviewer 的质疑推给用户。
+- **逐项实现 + 重验**：按 澄清 → 阻塞 → 简单 → 复杂 顺序逐项修复，每项重跑 `verification-before-completion`；禁致谢/表演性同意，只陈述修复。
 
 ### 5. 方案 review（proposal 完成后、apply 前）
 
@@ -79,7 +86,7 @@ review 自己写的产出 = authoring context 内内联执行，**禁止**；第
 
 ### 6. change 级收尾 review
 
-`td-apply` 完成判定链的最后阶段（触发条件与分层强度由 `td-apply` 步骤 6.3 持有，见 `td-propose/references/change-scope-criteria.md`）；执行语义——**完成判定链定位、review 对象、与 checkpoint review 的分工、执行方式、深度档位、critical 阻塞，全部见 `references/review-execution.md` 第四节（单一事实源）**。
+`td-apply` 完成判定链的最后阶段（触发条件与分层强度由 `td-apply` 步骤 6.3 持有，见 `td-propose/references/change-scope-criteria.md`）；**执行语义全部见 `references/review-execution.md` 第四节（单一事实源）**。
 
 ## 常见合理化
 

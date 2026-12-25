@@ -46,14 +46,14 @@ change 完成后归档。归档不是删除，是把"已完成的学习"沉淀�
 
 ### 3. 强制"实际 vs 预期"复盘（硬步骤）
 
-archive 之前**必须**在 change 里补一节"实际系统工程影响 vs 预期"。**五字段对照表、tier 分层、补充字段、模型验证展开、两个对照源全部见 `references/retrospective-fields.md`（单一事实源）**；本步只持落点与判定：
+archive 之前**必须**在 change 里补一节"实际系统工程影响 vs 预期"。**全部判据正文（字段对照表、tier 分层、补充字段、模型验证展开、对照源）见 `references/retrospective-fields.md`（单一事实源）**；本步只持落点与判定：
 
 - **落点**：复盘节统一落在 **proposal.md**（tasks.md 不承载复盘；写错落点按落在 proposal 对待并搬移）。
-- **tier 分层**：`tier-small` → 2 字段（实际影响分系统 + 预期行为模型验证）；`tier-medium` / `tier-large` → 全部 5 字段。
+- **tier 分层**：`tier-small` → 2 字段；`tier-medium` / `tier-large` → 全部 5 字段（字段明细见 `references/retrospective-fields.md`）。
 - **对照源**：proposal 的"系统工程影响评估"节（恒存在，主锚点）+ `openspec/specs/` 下相关分系统 baseline（有则用；无 → 跳过，不阻塞）。
 - **补充字段**至少含：预期之外的副作用（后续 `/td-system-audit` 输入）、覆盖账本状态、需求权衡处置、原始需求陈述对齐。
 
-没这一节，archive 拒绝继续——这是 `/td-system-audit` "实际 vs 预期"审计的数据来源，闭环必须闭合。
+复盘节缺失 → archive 拒绝继续（字段定义与拒绝语义见 `references/retrospective-fields.md`）。
 
 ### 4. archive（含 sync）
 
@@ -61,7 +61,7 @@ archive 之前**必须**在 change 里补一节"实际系统工程影响 vs 预�
 openspec archive "<name>" --yes
 ```
 
-`--yes` 跳过 CLI 确认提示——agent 运行环境通常非交互（stdin 关闭），不加此 flag 命令会在改动任何东西前 exit 1。CLI 侧确认语义（任务完成、spec 更新）已由步骤 2/3 的门禁承担。
+`--yes` 跳过 CLI 确认提示——agent 运行环境通常非交互（stdin 关闭），不加此 flag 命令会在改动任何东西前 exit 1。
 
 `openspec archive` 做两件事：① 把 change 从 `openspec/changes/<name>` 移到 `openspec/changes/archive/YYYY-MM-DD-<name>/`（按归档日期落子目录）；② 自动把 change 产生的 spec delta sync 到主 spec。
 
@@ -91,7 +91,7 @@ archive 是"完成一个 change"的事件，正好对照表 3（system-audit 频
 
 **达阈值判定**（频率数字一律查表 3 的 project scope 列）：
 
-- **`tier-small` / `tier-medium`** — count 驱动：`count` 为表 3 阈值的**整数倍**（count 累计不重置，恰好每第 N 次 archive 触发一次建议）。文件不存在 → 视为 `count: 0`，本事件 +1 后再判。
+- **`tier-small` / `tier-medium`** — count 驱动：`count` 为表 3 阈值的**整数倍**（count 累计不重置）。文件不存在 → 视为 `count: 0`，本事件 +1 后再判。
 - **`tier-large`** — 时间驱动：`audit-history.yaml` 最近一条 `scope: project` 的 `timestamp` 距今 ≥ 表 3 阈值（数值见 `field-assessment` 的 `references/audit-frequency.md` project scope 列）。文件不存在 → 视为从未跑过 project audit，直接判达阈值。
 
 达阈值 → **主动建议**用户跑 `/td-system-audit project`，不是强制——"按主基调第 2 条总体设计部职责，该周期性自检了"。两个文件均由本步骤首次运行时按需创建。

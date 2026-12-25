@@ -17,10 +17,10 @@ constraint 列为子约束逻辑名，路径为 `constraints` 的 `references/<n
 
 ### 表 1 第 4 行（human-in-loop）语义说明
 
-**表 1 第 4 行是叠加在 `constraints` 的 `references/human-in-loop.md` 的第 1–6 类通用基线之上的 tier 额外触发条件，不是绝对强度值。** 第 1–6 类通用基线在所有 profile × tier 下都生效——这是"必须停"的下限。
+**表 1 第 4 行是叠加在 `constraints` 的 `references/human-in-loop.md` 的第 1–6 类通用基线之上的 tier 额外触发条件，不是绝对强度值。** 第 1–6 类通用基线在所有 profile × tier 下都生效——这是"必须停"的下限（第 1 类"配置文件格式"在 tier-small 下的收窄见 `constraints/references/human-in-loop.md` 类 1 条款）。
 
-- tier-small"—"：无额外 tier 触发条件，仅用第 1–6 类通用基线。
-- tier-medium"—"：无额外 tier 触发条件，仅用第 1–6 类通用基线（"公共契约变更"属基线第 1 类，所有 tier 生效）。
+- tier-small"—"：无额外 tier 触发条件，仅用第 1–6 类通用基线（类 1 在 tier-small 收窄，见类 1 条款）。
+- tier-medium"—"：无额外 tier 触发条件，仅用第 1–6 类通用基线（"公共契约变更"属基线第 1 类）。
 - tier-large"+ 总体设计文档审阅"：基线之外，总体设计文档需要审阅时额外触发 human-in-loop。
 
 ### 表 1 critical-buffer 行计算基准
@@ -62,4 +62,4 @@ maintenance × large 下的强度由 tier-large 表 1 行决定——profile 只
 
 system-audit 周期性由表 3（`audit-frequency.md`）决定，不在表 2 范围内。
 
-表 3（system-audit 频率）见 `audit-frequency.md`——audit 频率的共现方与 constraint 强度不同，独立成文件。
+表 3（system-audit 频率）见 `audit-frequency.md`——独立成文件。

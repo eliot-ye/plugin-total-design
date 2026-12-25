@@ -16,7 +16,7 @@ OpenSpec 契约层入口。在写代码之前，让人和 AI 对"建什么、为
 
 ## 服务的主基调原则
 
-**系统工程主基调第 3 条：从定性到定量的综合集成。** 本 skill 的具体动作是：步骤 6.c 强制 proposal 写"系统工程影响评估"节（含"预期行为模型"字段，即综合集成的"模型"载体）。
+**系统工程主基调第 3 条：从定性到定量的综合集成。** 本 skill 的具体动作是：步骤 6.c 强制 proposal 写"系统工程影响评估"节（含"预期行为模型"字段）。
 
 ## 输入
 
@@ -116,7 +116,7 @@ openspec status --change "<name>" --json
 
 ### 7. 方案 review（proposal 定型后）
 
-**判读 change-scope**：单一事实源见 `references/change-scope-criteria.md`（判读表、`scope-small` 自检判据、锚点行约定均在该文件）。
+**判读 change-scope**：单一事实源见 `references/change-scope-criteria.md`。
 
 **分流**：`scope-small` → 跳过完整 review，只做一行自检（问句与落点措辞见上述文件「按档位查的清单节」），结论记到 proposal"系统工程影响评估"节末尾，直接进步骤 8。`scope-medium` / `scope-large` → 走下方完整流程。
 
@@ -140,7 +140,7 @@ change-scope: scope-small   # 或 scope-medium / scope-large
 openspec validate "<name>" --type change --json
 ```
 
-本 change 的校验问题 → 回步骤 6 修复后重跑。通过后显示最终状态——**直接用步骤 6.d 末次 `openspec status` 结果**，输出：change 名 + 位置；创建的 artifact 列表 + 简述；方案 review 结果（含 change-scope：scope-small 自检通过 / scope-medium·scope-large 通过 / 有 warning 已记录 / 未做 review 须写明）；`All artifacts created! Ready for implementation.`；`Run /td-apply to start implementing.`
+本 change 的校验问题 → 回步骤 6 修复后重跑。通过后显示最终状态——**直接用步骤 6.d 末次 `openspec status` 结果**，输出：change 名 + 位置；创建的 artifact 列表 + 简述；方案 review 结果（含 change-scope 档位）；`All artifacts created! Ready for implementation.`；`Run /td-apply to start implementing.`
 
 ## Guardrails
 
