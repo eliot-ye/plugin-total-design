@@ -69,7 +69,7 @@ change-level 验证通过 ≠ 系统整合正确。"总体性能不等于各部�
 - 数据流跨分系统传递的正确性
 - 边界 mock：一个分系统的行为变更是否破坏相邻分系统的契约
 
-边界验证也走本 skill 的 1–5 节流程——列出验证命令、实跑、检查输出、evidence-based 声明、失败触发 `systematic-debugging`。
+边界验证也走本 skill 的 1–5 节流程。
 
 **验证不替代 change 级收尾 review**：本节两类验证全绿，只证明**实现符合已写下的断言**——它回答不了"断言本身写对了吗、实现与 design/spec 有无错配、有没有测试照抄实现 / 边界遗漏 / 契约漂移"。后者是 `requesting-review` 第 6 节的问题（review 对象是本 change 全部 diff，不是单个任务的绿测试）。在 `td-apply` 流程里这是 6.1→6.2→6.3 三步判定链：验证（6.1+6.2）通过 ≠ change done，还须走完 6.3 收尾 review 无 critical 才算 done——验证全绿后别急着宣布完成，那正是最易被"我验证过了"的满足感骗过、跳过收尾 review 的时刻。
 

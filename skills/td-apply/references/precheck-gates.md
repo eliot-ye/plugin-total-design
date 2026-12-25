@@ -40,7 +40,3 @@ tasks.md 是否已标注关键链 + project buffer（比例按表 1 当前 tier 
 | **empty** | 三源均无内容 | 继续；只记"无文档可比" |
 
 **empty ≠ clear**：空检索只证"没查到可对比文档"，不证"无冲突"；empty 态不得写无冲突声明（无证据宣称无冲突）。
-
-### 按需触发的 constraint
-
-其余 constraint（`constraints` 的 `references/brooks-law.md` / `references/delay-decision.md` / `references/human-in-loop.md`）在实施过程中按需触发，不在本步预判。

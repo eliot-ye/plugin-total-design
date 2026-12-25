@@ -2,10 +2,6 @@
 
 > `td-system-audit` 步骤 6「触发修复」的单一事实源。严重问题类型 → 触发的 constraint 变体以本文件为准。
 
-## 存疑路由
-
-对照清单里标注"存疑"的发现**不进修复表**——先向用户求证，用户确认成立后按对应行触发，确认不成立则仅记录。agent 不替用户拍板存疑发现是否成立（`constraints` 的 `references/human-in-loop.md` 语义）。
-
 ## 修复表
 
 对每个严重问题按下表触发修复（constraint 类问题走 `constraints` 的 references 变体文件）：

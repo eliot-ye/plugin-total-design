@@ -27,8 +27,6 @@
 
 **不适用降级**：本判据服务于"有量化预期"的场景。纯结构调整（重命名 / 重排 / 拆分无行为变化的重构）在"整体性能预期变化"填"无行为变化，纯结构调整"即可（caller impact 触发命中时改引"见 caller impact 分析节"）；仅"预期行为模型"仍需满足可验证（列出重构后应成立的行为契约，如"所有既有 caller 的调用行为不变"）。**不为了凑四判据生成伪量化字段**——不适用场景按降级路径处理即可，不阻塞 apply-ready。
 
-四判据与 `requesting-review` 的 `references/proposal-review-checklist.md` 共用同一组判据，措辞冲突时以本文件为准。
-
 ### scope-small 字段精简集（锚 `td-propose` 步骤 7 的 change-scope 判读）
 
 `scope-small`（判据见 `references/change-scope-criteria.md`）下，本节字段 **4 降 3 保**；`scope-medium`/`scope-large` 全量必填。降档行由 scope-small 判读得出并各附一句理由：

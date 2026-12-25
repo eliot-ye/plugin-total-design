@@ -22,8 +22,6 @@ user-invocable: false
 
 ### 1. Human checkpoint
 
-**checkpoint 的呈现形态：默认静默过门，只在命中真必停时才打断用户。**
-
 本 skill 把 checkpoint 里性质不同的两类东西分开——**真必停**（命中 `constraints` 的 `references/human-in-loop.md` 必停基线，或四类"值得问"收敛白名单）必须停下来问用户；**agent 内务**（checkpoint review / current-change audit / 验证边界登记 / 超估时记账）默认静默完成，不打断。
 
 在以下时机触发 checkpoint 检查：完成一个关键链任务 / 命中 `constraints` 的 `references/human-in-loop.md` 必停场景 / 任务实际耗时 >2x 估时（**估时取任务模板的 `估时` 字段**，定义见 `writing-plans/references/task-template.md`「`估时` 字段」条；省略该字段时降级为"任务实际耗时明显超出同类任务预期"，不构成硬触发）。

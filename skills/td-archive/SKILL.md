@@ -40,9 +40,9 @@ change 完成后归档。归档不是删除，是把"已完成的学习"沉淀�
 
 - **tasks 全 done** — 未全 `[x]` → 不放行。
 - **两层验证已跑** — change-level + 系统级（跨分系统边界），缺一层不算完成。
-- **change 级收尾 review Verdict** — 读最新 review 报告的 Verdict 锚点行：`APPROVED` / `APPROVED_WITH_CHANGES` → 放行；`MUST_FIX_CRITICAL` 或无报告 → **阻塞**，提示回 `/td-apply` 步骤 6.3 修复或补做（scope-small 也不得跳过本检查）。缺报告且无法回溯 → 停下问用户是否重跑 6.3。
-- **`reviewed-by:` 隔离标注** — `subagent`：须有逐字回传的报告原文支撑，否则视同编造 Verdict → **阻塞**并按 `requesting-review`「防编造 gate」回正；`unisolated-self`：合法降级，放行（判据是标注是否如实，不是有没有用 subagent）。缺该行 → 按「无 review 报告」同口径，阻塞。
-- **`td-cut:` 标注收敛** — grep 本 change 改动代码的 `td-cut:`（约定见 `constraints` 的 `references/delay-decision.md`）：每条须已收敛（已升级实现 / 已进 `openspec/todo.md` / 用户确认接受为长期现状）；未收敛 → 停下问用户归哪类，不接受"留着不管"。
+- **change 级收尾 review Verdict** — 最新报告须为 `APPROVED` / `APPROVED_WITH_CHANGES`（`scope-small` 也不得跳过本检查）。
+- **`reviewed-by:` 隔离标注** — 须为 `subagent` 或 `unisolated-self` 且与报告原文相符；缺行视同无报告。
+- **`td-cut:` 标注收敛** — 本 change 改动代码里的每条 `td-cut:` 须已收敛（未收敛 → 停下问用户归哪类，不接受"留着不管"）。
 
 ### 3. 强制"实际 vs 预期"复盘（硬步骤）
 
@@ -75,7 +75,7 @@ openspec archive "<name>" --yes
 
 ### 5. archive 后接力动作
 
-archive 是契约层的"闭合点"，必须顺序触发三个后续接力。
+archive 是契约层的"闭合点"，必须顺序触发两个后续接力（5.1 / 5.2；归档成功的 TODO 子项勾选在步骤 4 内完成，不在本节）。
 
 #### 5.1 profile/tier 重新判读
 

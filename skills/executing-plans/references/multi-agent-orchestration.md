@@ -17,7 +17,7 @@
 3. **review 回传段未到顶**：派发可并行，但每个 subagent 的产出要回到主上下文合并 + 过 review 闸门，**这一段是串行的**。当前还有 subagent 结果未回传完时，不再新增派发——协调成本来源见 `constraints` 的 `references/brooks-law.md` 的「review 阶段的串行化」条。
 4. **buffer 有余量**：当前 change 的 project buffer 未被并行抢占摊薄（`constraints` 的 `references/critical-buffer.md`）。
 
-这四条是 `constraints` 的 `references/brooks-law.md` 的「不做的事」节那条并行边界条件的**可操作形态**（把"任务真的可并行、改动落点不重叠、review 串行段未到顶、buffer 有余量"落成可逐项判定的检查）；并行是否值得扩大仍由 `brooks-law` 主导，本节只判"这一批 task 是否满足并行条件"。
+这四条是 `constraints` 的 `references/brooks-law.md` 的「不做的事」节那条并行边界条件的**可操作形态**；并行是否值得扩大仍由 `brooks-law` 主导，本节只判"这一批 task 是否满足并行条件"。
 
 ## 写作用域隔离（并行派发的强制前置）
 

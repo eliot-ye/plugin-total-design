@@ -67,7 +67,6 @@ task 是 `td-apply` 步骤 4 直接消费的条目，主体必须是 agent 能**
 ## 与其他 skill 的关系
 
 - 与 `constraints` 的 `references/delay-decision.md` 配合：plan 里如果遇到可逆决策，标 `[延迟决策]` 而不是强行拍
-- 与 `field-assessment` 配合：子系统独立定 tier 时的切分规则见上方「工作方式」节 1 的子系统段（权威在 `field-assessment` 的 `references/subsystem-tiering.md`）。
 
 ## 不做的事
 
