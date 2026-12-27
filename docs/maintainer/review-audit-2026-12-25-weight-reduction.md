@@ -157,5 +157,6 @@
 
 **四道闸门全部退出 ⚠ 区。** 满载 max 的瓶颈从 td-propose（19,471）转移到 td-apply（18,651）——削 td-propose 的 537 字符把天花板换了个人。
 
-**副作用（须记录）**：删掉 `system-engineering:50` 的闭环列举后，它的出边从 10 条降到 6 条（少了 `executing-plans` / `systematic-debugging` / `td-system-audit` / `verification-before-completion`），依赖图谱 110 → 105 条。**那 4 条边原本就是由「调用方清单」撑起来的**——删清单，边随之消失，图谱更接近真实的调用方向（是那些 skill 调 system-engineering，不是反过来）。
+**⚠ 后续回归（须记录）**：上述「全部退出 ⚠」只在 `4d6e61c` 时点成立。后续 `347d6b1`（td-apply/references/completion-gates.md 新增 parked 勾选线）把 td-apply 满载推到 18,819（85.5%），`f156e1b` 收敛到 18,736（85.2%）并保持到 HEAD——满载 max 在本轮（v1.25.2..HEAD）范围内重新进入 ⚠ 区，该结论在 HEAD 不可复现。
 
+**副作用（须记录）**：删掉 `system-engineering:50` 的闭环列举后，它的出边从 10 条降到 6 条（少了 `executing-plans` / `systematic-debugging` / `td-system-audit` / `verification-before-completion`），依赖图谱 110 → 105 条。**那 4 条边原本就是由「调用方清单」撑起来的**——删清单，边随之消失，图谱更接近真实的调用方向（是那些 skill 调 system-engineering，不是反过来）。

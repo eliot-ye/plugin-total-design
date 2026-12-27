@@ -32,14 +32,14 @@ user-invocable: false
 
 - **必停基线**：命中 `constraints` 的 `references/human-in-loop.md`「必须停下来等用户拍板的场景」节任一类（此处不重枚举）
 - **四类值得问**：不可逆/破坏性操作 / 安全敏感操作 / worktree 之外的副作用 / 计划坏到每条路都是猜（判据见同文件「默认自主裁决」节的白名单）
-- **非即时响应的停车转记账**：命中必停基线但用户未即时响应 → 不无限等待，留 `parked:` 记账、批量呈报
+- **非即时响应的停车转记账**：命中必停基线但用户未即时响应 → 「永远当场发生」集当场等（见同文件「停止的分级」）；其余不无限等待，留 `parked:` 记账、批量呈报
 
 #### 1.2 内务通道（静默完成，不打断）
 
 未命中真必停 → **静默完成以下内务，不打断用户**，但结果就地落账：
 
 1. **checkpoint review**：调 `requesting-review` 做 checkpoint review（含与既有风格一致性检查）。**判出 critical → 立即升级为真必停，显式打断用户**（铁律②——critical 是阻断信号，绝不静默）；无 critical → 静默落账。
-2. **current-change audit**：按表 3 的 current-change scope 频率触发 `/td-system-audit current-change`（归属与分层见 `field-assessment/references/audit-frequency.md` 表 3——tier-medium 每个关键链任务完成时）。audit 判出"局部最优但全局失调"等严重问题 → 升级为真必停显式打断；否则静默落账。
+2. **current-change audit**：按表 3 的 current-change scope 频率触发 `/td-system-audit current-change`（表 3 见 `field-assessment/references/audit-frequency.md`）。audit 判出"局部最优但全局失调"等严重问题 → 升级为真必停显式打断；否则静默落账。
 3. **验证边界登记**：把"已验证且绿 / 未验证待跑 / 被削减"三类边界记录到 tasks.md 对应任务验证证据附注（`Ruling:` 记账形态，见 `constraints` 的 `references/human-in-loop.md`），**不打断**。
 
 #### 1.3 超估时（>2x 估时）

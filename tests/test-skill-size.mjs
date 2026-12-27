@@ -28,6 +28,7 @@ const ENTRY_FILES = [
   'system-engineering/SKILL.md',
   'field-assessment/SKILL.md',
   'field-assessment/references/identify.md',
+  'field-assessment/references/persistence.md',
   'field-assessment/references/strength-matrix.md',
   'field-assessment/references/audit-frequency.md',
 ];
@@ -64,6 +65,14 @@ const totalSkill = single.reduce((sum, r) => sum + r.chars, 0);
 const totalRefsActual = skills.reduce((sum, s) => sum + (s.loadedChars - s.skillMd.length), 0);
 const maxLoaded = skills.reduce((m, s) => Math.max(m, s.loadedChars), 0);
 const entry = computeEntryTax();
+
+// 反向核对（清单失配即断言失败）：读取策略（field-assessment/SKILL.md 正文）提及的 references 必须都列在清单里
+const strategyRefs = [...new Set(
+  (skills.find((s) => s.name === 'field-assessment')?.skillMd ?? '')
+    .match(/references\/[\w.-]+\.md/g) ?? []
+)];
+const unlisted = strategyRefs.filter((f) => !ENTRY_FILES.includes('field-assessment/' + f));
+if (unlisted.length) failures.push(`入口税清单失配（读取策略提及但清单未列）：${unlisted.join(', ')}`);
 
 if (totalSkill > TOTAL_SKILL) failures.push(`Σ SKILL.md = ${totalSkill} > ${TOTAL_SKILL} (超出 ${totalSkill - TOTAL_SKILL})`);
 if (totalRefsActual > TOTAL_REFS) failures.push(`Σ 满载 refs = ${totalRefsActual} > ${TOTAL_REFS} (超出 ${totalRefsActual - TOTAL_REFS})`);

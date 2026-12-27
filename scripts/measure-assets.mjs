@@ -14,6 +14,7 @@ const ENTRY_FILES = [
   'system-engineering/SKILL.md',
   'field-assessment/SKILL.md',
   'field-assessment/references/identify.md',
+  'field-assessment/references/persistence.md',
   'field-assessment/references/strength-matrix.md',
   'field-assessment/references/audit-frequency.md',
 ];
