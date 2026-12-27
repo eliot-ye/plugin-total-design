@@ -71,7 +71,7 @@ openspec status --change "<name>" --json
 
 - **探索产物** — 会话已产出 `td-explore` 候选方向评估 → 把取舍与"系统工程影响"合并进 proposal 骨架，作 6.c 输入。
 - **矛盾承接** — `td-explore` 产物含未决矛盾 → proposal"系统工程影响评估"节须描述"需求权衡 + 设计侧处置（两全 / 取舍+理由 / 留待 archive 对照）"。**描述义务，不是拍板门**；是否需用户确认按 `human-in-loop` 必停场景 5 判定。
-- **能力清点** — `openspec/specs/` 已有 baseline（greenfield 首个 change 跳过）→ 动笔前清点既有能力面防撞名撞职责；三问判读与 tier 分层见 `references/capability-inventory.md`。判出撞职责 → 先澄清边界再进 6.b。
+- **能力清点** — `openspec/specs/` 已有 baseline（greenfield 首个 change 跳过）→ 动笔前清点既有能力面防撞名撞职责，并对本次需求点做覆盖度分解（已实现/需扩展/需新增）；三问判读、覆盖度分解与 tier 分层见 `references/capability-inventory.md`。判出撞职责 → 先澄清边界再进 6.b。
 - **读 baseline spec** — 上下文无本次触及分系统的 spec 内容 → 读 `openspec/specs/` 下相关 `spec.md`，作 6.c"与既有架构/风格的遵循关系"输入；无 baseline → 跳过。
 - **设计决策可逆性** — 用户对某设计点犹豫，或 design 写"先选 A，以后再改" → 按 `constraints` 的 `references/delay-decision.md`「区分两类决策」表查可逆性（探索阶段查过的不重复）。
 - **全局约束核对** — 仅触及系统级接缝时（跨边界注入 / 装配接线 / 包间依赖）→ 设计阶段先核对注入形态是否被既有约束放行，不依赖下游 review 兜底；触发条件、约束面识别、放行理由见 `references/global-constraint-check.md`。**写不出放行理由 = 设计期就该改方案**。
