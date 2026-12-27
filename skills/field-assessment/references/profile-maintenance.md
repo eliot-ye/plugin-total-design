@@ -1,6 +1,6 @@
 # Profile: Maintenance（上线维护）
 
-本文件是 `field-assessment` profile 维度三变体之一。判读命中 `profile-maintenance` 后读本文件（判据见 `identification-flow.md`「### 2. 判读 profile（三选一，按优先级）」节）。
+本文件是 `field-assessment` profile 维度三变体之一。判读命中 `profile-maintenance` 后读本文件（判据见 `identify.md`「### 1. 判读 profile（三选一，按优先级）」节）。
 
 ## 默认激活的层
 
@@ -58,7 +58,7 @@ maintenance 不需要 greenfield 那么重的 proposal。proposal 可以短到�
 - 与既有架构/风格的遵循关系：<...>
 ```
 
-字段与 `/td-propose` 步骤 6.c 的必填项一致（7 项全必填，字段名同步对齐）；"轻量"指篇幅与论述深度，**不减少必填字段**。没有"预期行为模型"或"与既有架构/风格的遵循关系"的 proposal 不算 apply-ready。
+字段与 `/td-propose` 步骤 6.c 的必填项一致（7 项全必填，字段名同步对齐；`scope-small` 下按 `td-propose/references/proposal-required-sections.md`「scope-small 字段精简集」4 降 3 保）；"轻量"指篇幅与论述深度。没有"预期行为模型"或"与既有架构/风格的遵循关系"的 proposal 不算 apply-ready。
 
 ## 与其他 profile 的切换
 

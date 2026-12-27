@@ -100,7 +100,7 @@ DSH 通过根 `package.json` 的 `dsh` 字段识别本 plugin。机制与已知�
 
 ## 装完怎么确认
 
-1. 打开新会话，确认 agent 能看到 18 个 skill（约束层 2 + 行为层 6 + 配置层 3 + 契约层 7）。
+1. 打开新会话，确认 agent 能看到 18 个 skill（约束层 2 + 行为层 6 + 配置层 3 + 契约层 7；DSH 下另有私有 skill `total-design-team`，合计 19）。
 2. 输入 `/td-propose`（各平台前缀差异见 [usage.md](../user/usage.md#命令前缀)），能触发即安装成功。
 3. 需要 hook 兜底的平台，确认已按上文授权。
 

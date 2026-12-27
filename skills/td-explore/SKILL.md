@@ -16,7 +16,7 @@ argument-hint: <topic or question>
 
 ## 服务的主基调原则
 
-**系统工程主基调第 2 条：总体设计部。** explore 是总体设计部（主基调 2）在"想"阶段的工作——先在系统全局立场探索，不直接动手；不简化还原问题（主基调 4），允许矛盾并存。
+**系统工程主基调第 2 条：总体设计部。** 具体动作：explore 在系统全局立场探索，不创建 change、不落盘 spec（见 Guardrails）；允许矛盾并存、不简化还原（主基调 4）。
 
 ## 输入 - 用户想探索的话题、问题、想法
 
@@ -27,8 +27,6 @@ argument-hint: <topic or question>
 ## 步骤
 
 ### 1. 激活主基调与配置层
-
-只注入强度、不做触发判断：
 
 1. **`system-engineering`** — 主基调四条进入上下文。
 2. **profile × tier** — 调 `field-assessment` 判读 `$_TD_PROFILE` / `$_TD_TIER`，读表 1 + 表 2。profile 决定 explore 侧重点（greenfield 重候选方向，brownfield 重"动老代码的影响"，maintenance 重"生产稳定性"）。
@@ -54,7 +52,7 @@ explore 阶段不落盘 spec，成果以对话形式交付（见步骤 6）。**
 
 - **不直接给方案** — 开场问"你想达到什么？现在为什么不行？"，不是"我建议你这样做"。
 - **不凑方向** — 每个候选方向给**具体草图**（示例输入→输出、行为片段、1–2 行伪代码），**不给抽象标签**（"稳健/激进方案"）；决策已闭合时输出"没有需要你的决策点，直接继续推进"，不为凑格式生成伪选项。
-- **允许矛盾** — 用户说矛盾的话不强行调和，记下来让用户看到；矛盾在 `/td-propose` 步骤 6.a 被承接，未解决者由 `td-archive` 步骤 3 暴露并交还用户。
+- **允许矛盾** — 用户说矛盾的话不强行调和，记下来让用户看到；承接链见 `references/brainstorm-protocol.md`。
 
 ### 5. 系统工程视角评估
 
@@ -67,7 +65,7 @@ explore 阶段不落盘 spec，成果以对话形式交付（见步骤 6）。**
 
 对每个候选方向评估五个维度（步骤 4 标注的深化）：影响哪些分系统 / 整体性能预期变化 / 是局部优化还是全局协调 / 局部优化对全局失调的风险 / 可逆性（two-way door / one-way door，`constraints` 的 `references/delay-decision.md` 检查的输入）。
 
-评估侧重按步骤 1 判读的 `$_TD_PROFILE` 调整——各 profile 的特殊规则见 `field-assessment` 的对应变体文件（`references/profile-greenfield.md` / `references/profile-brownfield.md` / `references/profile-maintenance.md`，单一事实源）。本节只列五点维度与"按命中的 profile 变体调侧重"的指向。
+评估侧重按步骤 1 判读的 `$_TD_PROFILE` 调整——各 profile 的特殊规则见 `field-assessment` 的对应变体文件（`references/profile-greenfield.md` / `references/profile-brownfield.md` / `references/profile-maintenance.md`，单一事实源）。
 
 ### 6. 总结给用户看
 

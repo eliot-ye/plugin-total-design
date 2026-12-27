@@ -28,15 +28,15 @@ argument-hint: <change-name>
 
 ### 1. 激活主基调与配置层
 
-只注入强度、不做触发判断：
-
 1. **`system-engineering`** — 主基调四条进入上下文。
 2. **profile × tier** — 调 `field-assessment` 判读 `$_TD_PROFILE` / `$_TD_TIER`，读表 1 + 表 2 + 表 3，会话内缓存。apply 不主动触发 project-scope system-audit；current-change audit 按表 3 频率触发（步骤 6.4）。
 3. **其余 constraint** — 只读强度值；触发判断与 tasks 合规归后续步骤。
 
+**上下文卫生**：契约已落盘，建议从干净会话实施（步骤 1 重读 profile × tier）。
+
 ### 2. 前置检查
 
-对照步骤 1 强度与 change 状态判读。**六项检查的判据正文、tier/change-scope 分层强度、双闸门声明全部见 `references/precheck-gates.md`（单一事实源）**；本步只持检查项、触发条件与"缺项不算 apply-ready"的判定结论：
+对照步骤 1 强度与 change 状态判读。**六项检查的判据正文全部见 `references/precheck-gates.md`（单一事实源）**；本步只持检查项、触发条件与"缺项不算 apply-ready"的判定结论：
 
 | 检查项 | 触发条件 | 不合格后果 |
 |---|---|---|
@@ -59,7 +59,7 @@ brooks-law / delay-decision / human-in-loop 在实施过程中按需触发，不
 
 #### Caller Impact 实测（任务实施前的闸门）
 
-触发条件、四类变更点定义与边界裁定见 `references/change-point-classes.md`；实测动作、scope 升级回路（C1：实测超 scope 时的五步）与 tier 分层见 `references/caller-impact-execution.md`。是否主动实测由 tier 分层判定（tier-large 无条件实测；tier-medium 满足信号才实测；tier-small 默认跳过——不给小改动加流程开销）。实测发现 proposal 未标注的 caller → 不得静默跳过，按升级回路或步骤 5 的 apply 全局必停通道处置。
+触发条件、四类变更点定义与边界裁定见 `references/change-point-classes.md`；实测动作、scope 升级回路（C1：实测超 scope 时的五步）与 tier 分层见 `references/caller-impact-execution.md`。是否主动实测由 tier 分层判定（tier-large 无条件实测；tier-medium 满足信号；tier-small 默认跳过）。实测发现 proposal 未标注的 caller → 不得静默跳过，按升级回路或步骤 5 的 apply 全局必停通道处置。
 
 方案 review 与 caller impact 实测均通过后，按 `tasks.md` 任务序列实施。
 
@@ -78,7 +78,7 @@ brooks-law / delay-decision / human-in-loop 在实施过程中按需触发，不
 
 - **关键链 checkpoint** — 完成一个关键链任务时触发 checkpoint。**默认静默过门**，只在命中真必停（`human-in-loop` 必停基线 / 四类值得问 / checkpoint review 判出 critical）时打断用户——执行语义见 `executing-plans`「工作方式」节 1.1 / 1.2 / 1.3。
 - **任务执行失败** — 触发 `executing-plans` 的失败处理。
-- **current-change audit**（tier-medium）— 每个关键链任务完成时随 checkpoint 触发，见步骤 6.4。
+- **current-change audit**（tier-medium）— 随 checkpoint 触发，见步骤 6.4。
 
 条件不命中时全程走自持的基本执行循环，不加载 `executing-plans`。
 
@@ -88,7 +88,7 @@ brooks-law / delay-decision / human-in-loop 在实施过程中按需触发，不
 
 1. **登记** — 在 tasks.md 对应任务下留一行 `Ruling: 削减验证 <砍了什么> — <为什么（上下文/工作量/阻塞）> — <漏检风险 + 补跑条件>`（复用 `constraints` 的 `references/human-in-loop.md` 的 `Ruling:` 记账形态）。
 2. **上报裁决** — 削减的是原 proposal / tasks 承诺的验证范围 → 走步骤 5 的 apply 全局必停通道问用户（补跑 / 接受风险 / 缩 change scope），**不得自行拍板砍掉就不提**。
-3. **登记已验证 / 未验证边界** — checkpoint 与收尾时明确区分"哪些验证跑过且绿 / 哪些还没跑 / 哪些被削减"——这条边界是 `verification-before-completion` 判"能否宣布完成"的依据，不得含糊。
+3. **登记已验证 / 未验证边界** — 记录形态见 `executing-plans`「1.2 内务通道」第 3 条（单一事实源）；这条边界是 `verification-before-completion` 判"能否宣布完成"的依据，不得含糊。
 
 短任务（tier-small、单任务、无上下文压力）不要求此登记。
 
@@ -109,17 +109,17 @@ brooks-law / delay-decision / human-in-loop 在实施过程中按需触发，不
 
 ### 6. 完成判定
 
-所有任务 `[x]` 后做**两层最终验证**，两层都通过才算 done。6.1–6.5 五个闸门的**判据正文、tier/change-scope 分层强度、终局 checklist 全部见 `references/completion-gates.md`（单一事实源）**；本步只持顺序与"缺一不算 done"的判定。
+所有任务 `[x]` 后做**两层最终验证**，两层都通过才算 done。6.1–6.5 闸门的**判据正文与分层强度全部见 `references/completion-gates.md`（单一事实源）**；本步只持顺序与"缺一不算 done"的判定。
 
 - **6.1 change-level 验证** — 触发 `verification-before-completion`。含 scenario→test 账本时审计账本全绿（三层判据见 `references/completion-gates.md` 6.1）。
 - **6.2 系统级验证（跨分系统边界，硬步骤）** — 对照 proposal 影响评估的受影响分系统逐条跑跨边界验证。执行语义由 `verification-before-completion` 第 6 节承载，tier 分层与层次观归位见 `references/completion-gates.md` 6.2。
-- **6.3 change 级收尾 code review（硬步骤）** — 两层全绿后对本 change 全部新增/修改代码做收尾 review。**执行语义（工具优先 + Impact plan 预处理 + LLM 兜底的逐 finding 复验、与 checkpoint review 分工、深度档位、critical 阻塞）见 `requesting-review/references/review-execution.md` 第四节（单一事实源）**；change-scope 分层与"只降维度数不降隔离要求"见 `references/completion-gates.md` 6.3。critical 未清 → change 不算 done。
+- **6.3 change 级收尾 code review（硬步骤）** — 两层全绿后对本 change 全部新增/修改代码做收尾 review。**执行语义全部见 `requesting-review/references/review-execution.md` 第四节（单一事实源）**；change-scope 分层与"只降维度数不降隔离要求"见 `references/completion-gates.md` 6.3。critical 未清 → change 不算 done。
 - **6.4 current-change audit（按表 3 频率）** — 6.1–6.3 通过后按 `field-assessment/references/audit-frequency.md` 表 3 current-change 频率决定是否触发 `td-system-audit current-change`；tier 分层见 `references/completion-gates.md` 6.4。
 - **6.5 完成 checklist（终局闸门）** — 声明 done 前逐条打勾并贴证据，缺一项即未完成。完整 checklist（含 6.3 报告的两行机械可检锚点、禁止替代与如实报告纪律）见 `references/completion-gates.md` 6.5。
 
 ### 7. 输出总结（必填）
 
-完成判定全部通过后输出：change 名 + 位置；完成任务数 + 总任务数；change 级收尾 review 结果（scope-small 自检通过 / scope-medium·scope-large 通过 / 有 warning 已记录 / 未做 review 须写明）；若 critical issue 未清，change 不算 done（由 6.3 判定）；完成后可运行 `/td-archive` 归档。
+完成判定全部通过后输出：change 名 + 位置；完成任务数 + 总任务数；change 级收尾 review 结果（scope-small 自检通过 / scope-medium·scope-large 通过 / 有 warning 已记录 / 未做 review 须写明）；完成后可运行 `/td-archive` 归档。
 
 ## Guardrails
 

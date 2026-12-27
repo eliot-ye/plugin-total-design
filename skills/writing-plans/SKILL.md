@@ -44,7 +44,7 @@ tasks.md 分两个阶段完成：
 - ❌ "把所有 UI 改动放一组，所有 API 改动放一组"——按技术层切分，破坏了分系统边界。
 - ✅ "auth 分系统：先改 token 验证模块，再改 session 模块；payment 分系统：先改订单模块，再改退款模块"——按分系统边界 + 分系统内部层次切分。
 
-**子系统独立定 tier 时的切分规则**：当 `field-assessment` 识别流程允许子系统独立定 tier 时，本 skill 的任务切分按子系统层次分别拆——每个子系统一份子任务序列，子系统之间的依赖任务是跨子系统的关键链。执行规则见 `field-assessment` 的 `references/subsystem-tiering.md`。
+**子系统独立定 tier 时的切分规则**：当 `field-assessment` 的识别判据允许子系统独立定 tier 时，本 skill 的任务切分按子系统层次分别拆——每个子系统一份子任务序列，子系统之间的依赖任务是跨子系统的关键链。执行规则见 `field-assessment` 的 `references/subsystem-tiering.md`。
 
 ### 2. 每个任务必填字段
 
@@ -67,7 +67,6 @@ task 是 `td-apply` 步骤 4 直接消费的条目，主体必须是 agent 能**
 ## 与其他 skill 的关系
 
 - 与 `constraints` 的 `references/delay-decision.md` 配合：plan 里如果遇到可逆决策，标 `[延迟决策]` 而不是强行拍
-- 与 `field-assessment` 配合：子系统独立定 tier 时的切分规则见上方「工作方式」节 1 的子系统段（权威在 `field-assessment` 的 `references/subsystem-tiering.md`）。
 
 ## 不做的事
 

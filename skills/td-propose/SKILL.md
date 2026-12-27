@@ -16,7 +16,7 @@ OpenSpec 契约层入口。在写代码之前，让人和 AI 对"建什么、为
 
 ## 服务的主基调原则
 
-**系统工程主基调第 3 条：从定性到定量的综合集成。** 本 skill 的具体动作是：步骤 6.c 强制 proposal 写"系统工程影响评估"节（含"预期行为模型"字段，即综合集成的"模型"载体）。
+**系统工程主基调第 3 条：从定性到定量的综合集成。** 本 skill 的具体动作是：步骤 6.c 强制 proposal 写"系统工程影响评估"节（含"预期行为模型"字段）。
 
 ## 输入
 
@@ -27,8 +27,6 @@ kebab-case change 名 / 自然语言描述（推导 kebab-case 名）/ 空（问
 ## 步骤
 
 ### 1. 激活主基调与配置层
-
-只注入强度、不做触发判断：
 
 1. **`system-engineering`** — 主基调四条进入上下文；propose 的每个判断都在其框架下做。
 2. **profile × tier** — 调 `field-assessment` 判读 `$_TD_PROFILE` / `$_TD_TIER`，读表 1 + 表 2（`yagni-ladder` 信号驱动、无分档，不入表），会话内缓存。
@@ -116,17 +114,11 @@ openspec status --change "<name>" --json
 
 ### 7. 方案 review（proposal 定型后）
 
-**判读 change-scope**：单一事实源见 `references/change-scope-criteria.md`（判读表、`scope-small` 自检判据、锚点行约定均在该文件）。
+**判读 change-scope**：单一事实源见 `references/change-scope-criteria.md`。
 
 **分流**：`scope-small` → 跳过完整 review，只做一行自检（问句与落点措辞见上述文件「按档位查的清单节」），结论记到 proposal"系统工程影响评估"节末尾，直接进步骤 8。`scope-medium` / `scope-large` → 走下方完整流程。
 
-**落 scope 机械锚点行（C2）**：判读出 change-scope 后在 proposal"系统工程影响评估"节末尾落一行：
-
-```
-change-scope: scope-small   # 或 scope-medium / scope-large
-```
-
-锚点行是判据的落盘投影，非第二判据源——与判读表冲突以判读表为准。**任何 change-scope 都不得无锚点行**（缺 → 下游视为未判读，按 `scope-large` 保守处理）。
+**落 scope 机械锚点行（C2）**：格式、仲裁与「缺锚点行按 `scope-large` 保守处理」见 `references/change-scope-criteria.md`「落 scope 机械锚点行」节。
 
 **完整方案 review**：所有 artifact 创建完、进入实施前，调 `requesting-review` 的方案 review（该 skill 第 5 节）。对象是 proposal 的**方案整体**；检查清单见 `requesting-review` 的 `references/proposal-review-checklist.md`（按 change-scope 查对应节）。
 
@@ -140,7 +132,7 @@ change-scope: scope-small   # 或 scope-medium / scope-large
 openspec validate "<name>" --type change --json
 ```
 
-本 change 的校验问题 → 回步骤 6 修复后重跑。通过后显示最终状态——**直接用步骤 6.d 末次 `openspec status` 结果**，输出：change 名 + 位置；创建的 artifact 列表 + 简述；方案 review 结果（含 change-scope：scope-small 自检通过 / scope-medium·scope-large 通过 / 有 warning 已记录 / 未做 review 须写明）；`All artifacts created! Ready for implementation.`；`Run /td-apply to start implementing.`
+本 change 的校验问题 → 回步骤 6 修复后重跑。通过后显示最终状态——**直接用步骤 6.d 末次 `openspec status` 结果**，输出：change 名 + 位置；创建的 artifact 列表 + 简述；方案 review 结果（含 change-scope 档位）；`All artifacts created! Ready for implementation.`；`Run /td-apply to start implementing.`
 
 ## Guardrails
 

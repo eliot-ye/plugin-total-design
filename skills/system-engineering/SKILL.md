@@ -37,7 +37,7 @@ user-invocable: false
 整体观：同第 1 条。
 层次观：多层级嵌套结构，不同层次有不同约束强度，必须按层次对待——不能把 tier-large 多仓库系统当成"一个 tier"硬解。
 
-→ profile × tier 二维配置是本原则的工程化——按系统规模分层对待。系统内部有明显子系统边界时，允许子系统独立定 tier（见 `field-assessment` 的 `references/identification-flow.md`）。
+→ profile × tier 二维配置是本原则的工程化——按系统规模分层对待。系统内部有明显子系统边界时，允许子系统独立定 tier（见 `field-assessment` 的 `references/subsystem-tiering.md`）。
 
 ## 反馈控制回路（贯穿四条主基调）
 
@@ -46,8 +46,6 @@ user-invocable: false
 - **propose（前馈控制）**：在实施前预测"系统工程影响"，建立控制目标。
 - **apply（控制执行 + 实时误差检测）**：按 tasks.md 实施，TDD 是契约级误差检测，verification 是系统级误差检测。
 - **archive（反馈控制回路闭合）**："实际 vs 预期"复盘是事后误差检测，修正下一个 propose 的预测模型。
-
-本工作流里多个闭环实现都是这个反馈控制回路的具体形态：`td-system-audit` 步骤 7"修复后重跑 audit 闭环"、`systematic-debugging` 4-phase 闭环、`executing-plans` 步骤 1 的 human checkpoint、`verification-before-completion` 第 6 节系统级验证。下游 skill 触发这些闭环时，应意识到这是《工程控制论》反馈控制原理在本工作流里的工程化，不是孤立的"重跑一下"。
 
 ## 用户呈现纪律
 
@@ -66,5 +64,3 @@ user-invocable: false
 ## 如何使用本 skill
 
 本 skill 是**所有局部 constraint（`constraints` skill 承载的 5 份局部规律变体文件）的前提**，不是单独触发的。当 agent 执行任一局部规律规则时，应该同时意识到本 skill 的四条主基调，把局部规则放在系统工程框架下执行。
-
-当 agent 触发任何反馈控制闭环（见「反馈控制回路」节的列举）时，本 skill 的「反馈控制回路」节是这些闭环的归位锚点。

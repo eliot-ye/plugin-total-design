@@ -7,12 +7,6 @@ user-invocable: true
 
 # 专家团队工作流
 
-## 依赖技能
-
-- `writing-plans` —— 把目标拆成有界任务，是本 skill「拆解」步的输入。
-- `systematic-debugging` —— 执行中出现不明失败时按 4-phase 找根因，禁止无根因改动。
-- `verification-before-completion` —— 汇总收尾步，Lead 在给出最终答复前必须先跑验证。
-
 ## 正文
 
 本 skill 在 Team 模式开启的会话里运行：你（Lead）与所有派生的 teammate 共享**同一个工作目录、同一套文件系统、同一块共享任务看板**。你的职责是**组织工作**，不是亲手做完所有事。
@@ -49,14 +43,14 @@ user-invocable: true
 
 ### 编排流程
 
-1. **理解目标**：识别哪些阶段可并行、哪些必须等待前序；若有 td 契约，先定位脊柱与阶段内并行点。
+1. **理解目标**：识别哪些阶段可并行、哪些必须等待前序；若有 td 契约，先定位脊柱与阶段内并行点。拆解任务按 `writing-plans` 的 task 模板（每任务一个有界交付物）。
 2. **组建专家**：用 `subagent` 派生 teammate，每个给一段精确 `description`（明确职责、产出形态、写入范围、应加载的 skill），并给可识别的名字（如 `explorer` / `implementer` / `verifier`）。
 3. **看板拆解**：**执行开始前**用 `team_task_create` 建好所有任务。每个任务写清——
    - 交付物是什么；
    - 阻塞依赖（`blockedBy`）：一个任务只有等它的全部阻塞任务 `complete` 后才可被认领；
    - 建议写入范围（`writeScopes`，advisory）：让不同 teammate 修改**不相交的路径**。
-4. **执行**：teammate 各自 `list` → `get` → 用当前 `revision` 认领 → 执行 → `complete`。**就绪/建任务不会唤醒空闲 teammate**——需要某个成员行动时，用 `send_message` 直接叫它，不要只改看板。
-5. **汇总验收**：等必需 teammate 全部完成，Lead 亲自 review 合并后的 diff、跑验证门（td 场景含 6.1–6.5 完成判定 + 6.2 跨分系统边界验证）、收集证据，然后才给用户最终答复并归档。
+4. **执行**：teammate 各自 `list` → `get` → 用当前 `revision` 认领 → 执行 → `complete`。**出现不明失败先按 `systematic-debugging` 找根因，禁止无根因改动。** 就绪/建任务不会唤醒空闲 teammate**——需要某个成员行动时，用 `send_message` 直接叫它，不要只改看板。
+5. **汇总验收**：等必需 teammate 全部完成，Lead 亲自 review 合并后的 diff、跑验证门（td 场景含 6.1–6.5 完成判定 + 6.2 跨分系统边界验证）、收集证据，然后才给用户最终答复并归档。**给出最终答复前按 `verification-before-completion` 先过验证门。**
 
 ### 硬约束
 
