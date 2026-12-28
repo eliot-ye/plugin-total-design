@@ -1,6 +1,6 @@
 # apply 前置检查（`td-apply` 步骤 2 的判据文件）
 
-> `td-apply` 步骤 2「前置检查」的单一事实源。与 `td-propose` 步骤 6.c 重叠的检查（总体设计文档、caller impact 分析节）为**双闸门**：两处分别校验、避免漏检，propose 漏执行时由本步兜底。
+> `td-apply` 步骤 2「前置检查」的单一事实源。与 `td-propose` 步骤 6.c 重叠的检查（总体设计文档、caller impact 分析节）由本步**复核其结论**、判据单一事实源在 `td-propose/references/proposal-required-sections.md`——propose 漏执行时由本步兜底。
 
 ## 检查项
 
@@ -24,7 +24,7 @@ tasks.md 是否已标注关键链 + project buffer（比例按表 1 当前 tier 
 
 ### scenario→test 覆盖账本 + 三向闭合完整性
 
-若 change 的 `applyRequires` 含 `specs` artifact **且 specs 未被 `skip_specs` 跳过**（`td-propose` 步骤 6.a 纯重构逃生阀；跳过时 `.openspec.yaml` 顶层有 `skip_specs: true`，无 spec delta 也无账本可查），检查 proposal 是否附了 scenario→test 覆盖账本（见 `td-propose/references/scenario-test-map-template.md`），且账本 **scenario ↔ task ↔ test 三向闭合**——逐项核对：① 无 unmapped scenario（每个 spec scenario 至少一行）；② 账本 `实现 task` 列引用的 task 编号在 tasks.md 里存在，且 tasks.md 里声明 `覆盖 scenario` 的 task 反向能在账本找到（双向无孤儿，判据见账本模板「三向闭合」节）。
+若 change 的 `applyRequires` 含 `specs` artifact **且 specs 未被 `skip_specs` 跳过**（`td-propose` 步骤 6.a 纯重构逃生阀；跳过时 `.openspec.yaml` 顶层有 `skip_specs: true`，无 spec delta 也无账本可查），检查 proposal 是否附了 scenario→test 覆盖账本，且账本 **scenario ↔ task ↔ test 三向闭合**——**闭合判据与断言强度三判据见 `td-propose/references/scenario-test-map-template.md`（单一事实源）**，此处只持判定，不重复展开。
 
 缺账本、有 unmapped scenario 未标 `N/A`、或任一侧孤儿 → **不算 apply-ready**，提示用户回 `/td-propose` 步骤 6.c 补账本。specs 被跳过 → 本项整体跳过，不索要账本。tier-small 仅在 `applyRequires` 含 `specs`、未被跳过、且含可执行测试面时检查（task 侧孤儿在 tier-small 降级为提醒，不阻塞）。
 
@@ -40,7 +40,3 @@ tasks.md 是否已标注关键链 + project buffer（比例按表 1 当前 tier 
 | **empty** | 三源均无内容 | 继续；只记"无文档可比" |
 
 **empty ≠ clear**：空检索只证"没查到可对比文档"，不证"无冲突"；empty 态不得写无冲突声明（无证据宣称无冲突）。
-
-### 按需触发的 constraint
-
-其余 constraint（`constraints` 的 `references/brooks-law.md` / `references/delay-decision.md` / `references/human-in-loop.md`）在实施过程中按需触发，不在本步预判。

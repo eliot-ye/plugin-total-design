@@ -16,7 +16,7 @@ argument-hint: <topic or question>
 
 ## 服务的主基调原则
 
-**系统工程主基调第 2 条：总体设计部。** explore 是总体设计部（主基调 2）在"想"阶段的工作——先在系统全局立场探索，不直接动手；不简化还原问题（主基调 4），允许矛盾并存。
+**系统工程主基调第 2 条：总体设计部。** 具体动作：explore 在系统全局立场探索，不创建 change、不落盘 spec（见 Guardrails）；允许矛盾并存、不简化还原（主基调 4）。
 
 ## 输入 - 用户想探索的话题、问题、想法
 
@@ -27,8 +27,6 @@ argument-hint: <topic or question>
 ## 步骤
 
 ### 1. 激活主基调与配置层
-
-只注入强度、不做触发判断：
 
 1. **`system-engineering`** — 主基调四条进入上下文。
 2. **profile × tier** — 调 `field-assessment` 判读 `$_TD_PROFILE` / `$_TD_TIER`，读表 1 + 表 2。profile 决定 explore 侧重点（greenfield 重候选方向，brownfield 重"动老代码的影响"，maintenance 重"生产稳定性"）。
@@ -54,20 +52,20 @@ explore 阶段不落盘 spec，成果以对话形式交付（见步骤 6）。**
 
 - **不直接给方案** — 开场问"你想达到什么？现在为什么不行？"，不是"我建议你这样做"。
 - **不凑方向** — 每个候选方向给**具体草图**（示例输入→输出、行为片段、1–2 行伪代码），**不给抽象标签**（"稳健/激进方案"）；决策已闭合时输出"没有需要你的决策点，直接继续推进"，不为凑格式生成伪选项。
-- **允许矛盾** — 用户说矛盾的话不强行调和，记下来让用户看到；矛盾在 `/td-propose` 步骤 6.a 被承接，未解决者由 `td-archive` 步骤 3 暴露并交还用户。
+- **允许矛盾** — 用户说矛盾的话不强行调和，记下来让用户看到；承接链见 `references/brainstorm-protocol.md`。
 
 ### 5. 系统工程视角评估
 
 **先判完整性口径，再评五维度**（本判据在 delay-decision 之前——延迟"怎么实现"的决策，不延迟"这个交付物该长成什么形状"的判断；漏判完整性口径是"最小实现交付"的首要来源）：
 
-- **完整形状分流** — 该方向的目标交付物，完整形状是什么（核心路径 + 错误路径 + 边界情况 + 可配置面 + 该有的测试）？逐项标注：**本轮全做 / 刻意裁剪（裁了哪块、为什么、记入候选方向描述）/ 不适用**。
+- **完整形状分流** — 该方向的目标交付物，完整形状是什么（核心路径 + 错误路径 + 边界情况 + 业务规则 + 非功能性约束 + 可配置面 + 该有的测试）？逐项标注：**本轮全做 / 刻意裁剪（裁了哪块、为什么、记入候选方向描述）/ 不适用**。七项口径定义见 `td-propose` 的 `references/proposal-required-sections.md`「完整形状与裁剪记录」（单一事实源）。
   - 判据：裁剪项必须有明确理由（YAGNI / 依赖未就绪 / 用户已另行拍板），**不得默认倒向"先做最小"**——默认最小 = 用户拿到骨架，不是拿到能用的东西。
   - 用户目标态是"完整可用的功能"时，完整性口径 = 完整形状；是"先验证方向"时，完整性口径 = 验证所需的最小切片。拿不准 → 作为决策点问用户，不替用户默认裁剪。
   - 完整性口径标注进候选方向描述——`/td-propose` 的 What Changes / Non-Goal 据此对齐，避免 explore 定了完整形状、propose 却悄悄缩回最小。
 
 对每个候选方向评估五个维度（步骤 4 标注的深化）：影响哪些分系统 / 整体性能预期变化 / 是局部优化还是全局协调 / 局部优化对全局失调的风险 / 可逆性（two-way door / one-way door，`constraints` 的 `references/delay-decision.md` 检查的输入）。
 
-评估侧重按步骤 1 判读的 `$_TD_PROFILE` 调整——各 profile 的特殊规则见 `field-assessment` 的对应变体文件（`references/profile-greenfield.md` / `references/profile-brownfield.md` / `references/profile-maintenance.md`，单一事实源）。本节只列五点维度与"按命中的 profile 变体调侧重"的指向。
+评估侧重按步骤 1 判读的 `$_TD_PROFILE` 调整——各 profile 的特殊规则见 `field-assessment` 的对应变体文件（`references/profile-greenfield.md` / `references/profile-brownfield.md` / `references/profile-maintenance.md`，单一事实源）。
 
 ### 6. 总结给用户看
 
@@ -84,4 +82,4 @@ explore 阶段不落盘 spec，成果以对话形式交付（见步骤 6）。**
 - 不创建任何 change 文件
 - 不修改代码
 - 对话中的想法允许矛盾，不急着自洽
-- 用户想直接跳到 propose → 提醒："explore 是为了想清楚建什么，跳过可能让你 propose 错方向。但你是 boss，你说跳就跳。"
+- 用户想直接跳到 propose → 提醒："explore 是为了想清楚建什么，跳过可能让你 propose 错方向。但拍板权在你，你说跳就跳。"

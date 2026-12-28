@@ -8,7 +8,7 @@
 
 并行风险不对称：判错"可并行"→ 合并冲突 / 重复实现 / 伪造合并，**部分污染 artifact 不可恢复**；判错"不可并行"（过度保守）→ 只损失速度，**有界可恢复**。所以默认姿态是**串行推进**，仅当「可并行四条件」全部满足才派发。
 
-扩大并行会触发协调成本约束，强度按 `field-assessment` 表 1 的 brooks-law 行取值（tier-small 不强制 / tier-medium 提醒 / tier-large 强制），表 1 见 `field-assessment` 的 `references/strength-matrix.md`。
+扩大并行会触发协调成本约束，强度按 `field-assessment` 表 1 的 brooks-law 行取值（表 1 见 `field-assessment` 的 `references/strength-matrix.md`）。
 
 ## 可并行四条件（全部满足才派发，缺一即串行）
 
@@ -17,7 +17,7 @@
 3. **review 回传段未到顶**：派发可并行，但每个 subagent 的产出要回到主上下文合并 + 过 review 闸门，**这一段是串行的**。当前还有 subagent 结果未回传完时，不再新增派发——协调成本来源见 `constraints` 的 `references/brooks-law.md` 的「review 阶段的串行化」条。
 4. **buffer 有余量**：当前 change 的 project buffer 未被并行抢占摊薄（`constraints` 的 `references/critical-buffer.md`）。
 
-这四条是 `constraints` 的 `references/brooks-law.md` 的「不做的事」节那条并行边界条件的**可操作形态**（把"任务真的可并行、改动落点不重叠、review 串行段未到顶、buffer 有余量"落成可逐项判定的检查）；并行是否值得扩大仍由 `brooks-law` 主导，本节只判"这一批 task 是否满足并行条件"。
+这四条是 `constraints` 的 `references/brooks-law.md` 的「不做的事」节那条并行边界条件的**可操作形态**；并行是否值得扩大仍由 `brooks-law` 主导，本节只判"这一批 task 是否满足并行条件"。
 
 ## 写作用域隔离（并行派发的强制前置）
 
@@ -29,7 +29,7 @@
 - **多 subagent 可能触到同一批文件**（共享基建 / 接口同侧 / 测试 fixture）：**必须 worktree 隔离**，各自在独立 worktree 内改、主上下文合并。
 - **主上下文同时也在编辑**：**subagent 一律走 worktree**——root 的未提交改动会被 subagent 覆盖。
 
-**可用性前置**：隔离优先用平台自带 worktree 能力（如 `create_worktree`）；平台无此工具时按下列降级序，**不得用 shell 手写 `git worktree add`**（绕过平台状态记账）：
+**可用性前置**：隔离优先用平台自带的 worktree 能力（不要绕过平台状态记账）；平台无此能力时按下列降级序：
 
 1. **串行化**——并行改回串行，一次只跑一个 subagent（损失速度，零冲突）。
 2. **单写者**——并行保留，但同一时刻只允许一个 subagent 持写权。
@@ -51,7 +51,7 @@ subagent **没有父上下文**，缺一项就会自行猜测或越界：
 
 1. **逐字收报告原文**——信任边界与 `requesting-review` 的「Review 上下文隔离」节同一原则："已派出"≠"已回传"。没逐字收到 subagent 报告原文，不得把任何归属给它的结论写进 artifact（防编造语义的权威在该 skill，本文件不复述）。
 2. **主上下文重跑验证**——合并后由 root 亲自重跑该 task 的 `验证` 命令，不凭 subagent 自报绿就记账。合并是把多份改动拼回一个 codebase，拼起来是否仍绿只有 root 的重跑能证。
-3. **命中必停即停**——任一 subagent 报告触碰公共契约 / 超 change scope / root 对合并结果置信度低 → 停下走 `human-in-loop` 必停基线，不自行合并。
+3. **命中必停即停**——任一 subagent 报告触碰公共契约 / 超 change scope / root 无法核对合并结果的意图对齐 → 停下走 `human-in-loop` 必停基线，不自行合并。
 
 ## 与 `requesting-review` 的职责边界（不混用）
 

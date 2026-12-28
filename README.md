@@ -24,8 +24,8 @@ AI coding agent 的失控不是"模型不够强"，是**没有工程纪律**：
 ## 三层结构
 
 - **约束层（constraints）** — 钱学森系统工程主基调 + Brooks / Goldratt / 精益局部规律；局部优化不能制造全局失调
-- **行为层（skills）** — explore → plan → TDD → review → verify 强制流程，触发式不靠人盯
-- **契约层（commands）** — propose → apply → archive 的 artifact 流，agree before you build
+- **行为层** — explore → plan → TDD → review → verify 强制流程，触发式不靠人盯
+- **契约层** — propose → apply → archive 的 artifact 流，agree before you build
 
 约束层是第零层，是另外两层立起来的前提。
 
@@ -96,14 +96,16 @@ AI coding agent 的失控不是"模型不够强"，是**没有工程纪律**：
 
 ## Skill 清单
 
-18 个 skill 分布在四层：
+18 个 skill 按职责分四类：
 
 | 层 | 数量 | 代表 |
 |---|---|---|
 | 约束层 | 2 | `system-engineering` 主基调 + `constraints` 承载 5 份局部规律 |
 | 行为层 | 6 | writing-plans / executing-plans / test-driven-development / requesting-review / systematic-debugging / verification-before-completion |
 | 配置层 | 3 | `field-assessment`（profile×tier 配置入口）+ `todo-pool`（`openspec/todo.md` 格式约定）+ `agents-md-hygiene`（用户项目 agent 指令文件编写规范） |
-| 契约层 | 7 | 7 个 td-* skill，与 command 一一对应 |
+| 契约层 | 7 | 7 个 td-* skill（`td-list` 为只读命令、无同名 skill） |
+
+**配置层是职责分类标签，不是第四层**——它装的是不属于约束 / 行为 / 契约三层的配置入口与工具 skill（`field-assessment` 等）；三层结构不变，约束层仍为第零层。
 
 `td-*` 命令对应的 skill 与部分行为层 skill 由用户触发（`user-invocable: true`），其余 skill 由 agent 按上下文自动触发（`user-invocable: false`）；`td-init` 仅用户可调用（`disable-model-invocation: true`）。
 
@@ -123,13 +125,13 @@ AI coding agent 的失控不是"模型不够强"，是**没有工程纪律**：
 
 ### 轻量通道（小改动不必走三步）
 
-上面是完整流程，适合需要 artifact 沉淀的改动。但**一次性脚本、原型、探索性实验、改个配置、修个小 bug** 这类轻活，走完整 propose→apply→archive 是过度流程。total-design 的强度是按 profile × tier 分层的（见 `field-assessment`）——判为 `tier-small` / `profile-maintenance` 时：
+上面是完整流程，适合需要 artifact 沉淀的改动。但**一次性脚本、原型、探索性实验、改个配置、修个小 bug** 这类轻活，走完整 propose→apply→archive 是过度流程——轻活可走轻量通道，**该有多重不按项目大小推定，等改动成立后按其 change-scope 判读决定**：
 
-- **不必强上三步**：直接说"改 X"让 agent 干，按轻量强度执行即可，不强制生成 proposal / design / tasks artifact
+- **不必强上三步**：直接说"改 X"让 agent 干，不强制生成 proposal / design / tasks artifact
 - **仍守纪律底线**：验证后再宣称完成（`verification-before-completion`）、反过度工程（`yagni-ladder`）这些 gate 照常生效——轻量砍的是**流程 artifact 重量**，不是验证与纪律
 - 何时该回到完整三步：改动跨分系统边界、涉及公共契约、或需要留设计决策记录时
 
-强度分层判据见 [skills/field-assessment](skills/field-assessment/SKILL.md)。
+判据见 [skills/td-propose](skills/td-propose/SKILL.md)（change-scope：流程重量与 review 深度）与 [skills/field-assessment](skills/field-assessment/SKILL.md)（profile × tier：约束强度）。
 
 ---
 

@@ -8,7 +8,7 @@
 |---|---|---|---|
 | `tier-small` | 每完成 5 个 change | 不要求 | — |
 | `tier-medium` | 每完成 3 个 change | 每个关键链任务完成时 | `executing-plans` 步骤 1 |
-| `tier-large` | 每周一次 | 每完成 1 个 change | `td-apply` 步骤 6.4 |
+| `tier-large` | 每完成 2 个 change | 每完成 1 个 change | `td-apply` 步骤 6.4 |
 
 **子系统独立定 tier 时的频率**：当系统内部有子系统独立定 tier 时，project scope audit 频率按"最高 tier 子系统"处理（保守原则），current-change scope audit 频率按"当前 change 所跨子系统中最高 tier"处理。
 

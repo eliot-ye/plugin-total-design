@@ -37,8 +37,6 @@ reverse-spec 是总体设计部在"接手"阶段的工作——先建立系统�
 
 ### 1. 激活主基调与配置层
 
-只注入强度、不做触发判断：
-
 1. **`system-engineering`** — 主基调四条进入上下文。
 2. **profile × tier** — 调 `field-assessment` 判读 `$_TD_PROFILE` / `$_TD_TIER`，读表 1 + 表 2，会话内缓存。reverse-spec 本身是 profile-brownfield 的入口动作，但 tier 决定 reverse-spec 的粒度（small 粗粒度即可，large 要画分系统接口图）。
 3. **其余 constraint** — 只把强度值读入上下文；触发判断归后续步骤。
@@ -60,7 +58,7 @@ reverse-spec 是总体设计部在"接手"阶段的工作——先建立系统�
 
 不要过细——目标是识别"分系统"级别，不是"文件"级别。通常 3–8 个分系统。
 
-**层次观归位**：分系统切分是主基调第 4 条「层次观」在 reverse-spec 阶段的工程化。当分系统之间的边界明显时，本步骤的切分结果是 `field-assessment` 识别流程"子系统独立定 tier"机制的触发输入（执行规则见 `field-assessment` 的 `references/subsystem-tiering.md`）。
+**层次观归位**：分系统切分是主基调第 4 条「层次观」在 reverse-spec 阶段的工程化。当分系统之间的边界明显时，本步骤的切分结果是 `field-assessment` 的识别判据"子系统独立定 tier"机制的触发输入（执行规则见 `field-assessment` 的 `references/subsystem-tiering.md`）。
 
 ### 4. 对每个分系统 reverse-spec
 

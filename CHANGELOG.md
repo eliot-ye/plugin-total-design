@@ -2,6 +2,39 @@
 
 本文件记录 total-design plugin 的版本变更。格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本遵循 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [1.26.0] - 2026-12-28
+
+### Added
+
+- **proposal 完整形状扩为 7 项**（`430ca4b`）：`td-propose/references/proposal-required-sections.md` 完整形状与裁剪记录字段 5 项 → 7 项，新增**业务规则**（触达的业务不变量，如"订单只能取消一次"，无触达标 N/A）与**非功能性约束**（安全 / 可观测性 / 合规留痕等非功能面，性能仍由"整体性能预期变化"承载）；`td-explore` 步骤 5 完整形状分流同口径对齐并指向该判据文件（单一事实源）。
+- **能力清点需求覆盖度分解**（`430ca4b`）：`td-propose/references/capability-inventory.md` 新增"汇总三段"——已实现（勿当新增重复实现）/ 需扩展 / 需新增，结论以"需求覆盖度：已实现 X / 需扩展 Y / 需新增 Z"写入 proposal"影响哪些分系统"字段。
+- **用户呈现纪律语言风格约束**（`ecc1cce`）：`system-engineering`「用户呈现纪律」新增"非专业人类可读"条——需专业背景才能看懂的句子须改写或术语后紧跟白话解释；机器可读锚点行（Verdict / change-scope:）豁免。序号判据收紧为两种禁止形态（只给序号无自含内容 / 只给需专业背景的句子）。
+- **处理 review 反馈纪律**（`8d49948`）：`requesting-review` 新增「处理 review 反馈（收到评审结论后）」——先验证再实现、不清楚先澄清、技术性反驳不升用户轮、逐项修复后重验。
+- **会话过程诊断**（`8d49948`）：`td-system-audit` 新增条件触发小节 6b——harness 会话工具定位问题、transcript 引 `path:line`、只报告不改流程；工具不可用则塌缩为不做。
+- **scope-small 字段精简集**（`8d49948`）：proposal 必填节新增 scope-small 精简集（4 项降 3 保，安全关键字段保持全量），`profile-maintenance` 同步指向。
+
+### Changed
+
+- **任务估时轴换为工具调用轮次轴**（`1a104a3` `4581b96` `6c312bb`）：任务模板"估时"字段 → **轮次**字段（轮次 = 一次工具调用），`executing-plans`「>2x 估时」→「>2x 预计轮次」、「Human checkpoint」→「Checkpoint 门」；`critical-buffer` 关键链定义改为"消耗轮次最多的路径"，project buffer = 关键链总轮次 × 表 1 比例（20/35/50% 不变）；`brooks-law` 回合预算 → 轮次预算、超线性断言分解两段、补 agent 自发 fan-out 触发面；`audit-frequency` tier-large 唯一日历格"每周一次" → "每完成 2 个 change"。
+- **停止面治理重构**（`347d6b1` `f156e1b` `93208b2` 净效果）：必停基线类 5「agent 置信度低」谓词化为**意图不可推定**（proposal/spec 既有表述、用户本会话明确陈述、仓库既有惯例三源判定，"别问了"豁免）；类 1 tier-small 收窄（"配置文件格式"限对外暴露契约：部署边界 / 发布 API / 被消费格式，拿不准转 Ruling 记账）；删除停止预算配额制（scope 2/3/5 封顶），保留「永远当场发生」集与 parked 记账批量呈报；`checkpoint-anti-patterns`「真必停不能攒」限定为 one-way door 类。
+- **field-assessment 识别流程拆分**（`99d3bc5` `3e691a8`）：`identification-flow.md` 拆为 `identify.md`（识别判据）+ `persistence.md`（判读持久化），判读时只读判据、写回时才读模板；入口税 15,330 → 13,070（拆分时点 11,688，−24%；入口税清单如实补列 persistence.md 后为 13,070）；子系统强度注入规则移入 strength-matrix。
+- **三轮重量削减与冗余收敛**（`ce882c5` `4d6e61c` `f156e1b`）：按审核可删清单净削约 3,900 字符——删 SKILL 正文越界复述 ref 判据、调用方职责清单、理论渊源段与仪式性 meta；7 个 td-* SKILL 重复的"只注入强度"引言行删除；`review-execution` 多份报告对账改"读最近落盘一份（Verdict 锚点优先）"；`td-system-audit` 删"重跑最多 3 次"硬上限，改"重跑直到闭环"；6.4 current-change audit 落盘结论作为 archive 复盘"实际系统工程影响"字段证据来源。
+- **td-init 删入口流程重量判档**（`9e795b9`）：入口阶段无 change-scope 可读、判档等于前置一个无法执行的判断；轻量通道判据归 change-scope（README 同步：不按项目大小推定）。
+- **agent 人称与视角统一**（`9fad534`）：TDD 触发主体"用户写代码"→"agent 写代码"；「群体」→「角色」；`field-assessment` 节名「如何被引用」→「读取策略」（同步 3 处指针）。
+
+### Fixed
+
+- **停止分级的绕行缺口**（`93208b2`）：`human-in-loop`「停止的分级」补「未即时响应」判据（已显式提问后用户的下一次输入未触及问项；无用户通道时恒成立）与 parked 默认路径约束——**默认路径不得预执行待拍板的处置**（第 1 类默认不改契约面、第 6 类保持处置前状态），封住必停基线第 1/6 类被默认路径绕过的口；`executing-plans` 1.1 四类白名单枚举与非即时响应复述收敛为指向权威节的指针。
+- **指针与语序歧义**（`93208b2`）：`capability-inventory` 覆盖度结论补落点；`scenario-test-map-template` TDD RED 指针语序修正（原可误读为「可证伪性自检」子项 3）；`td-init` openspec init 禁令补兜底（交互式 CLI 可能卡住会话）。
+- **td-apply 收敛**（`4d2294c`）：步骤 7 删除死代码 critical 判定（6.3 已判，步骤 7 只在全部通过后执行）；验证边界登记三分类枚举改为指向 executing-plans 的运行时指针。
+
+### Docs
+
+- **发布前重量削减审核报告**（`3181964` `3e691a8`）：新增 `docs/maintainer/review-audit-2026-12-25-weight-reduction.md`——四维度审核 21 条可删项、执行记录与后续回归（满载 max 重新进入 ⚠ 的如实登记）。
+- **审核标准补数字可复现**（`a5945af`）：review-standard 维度 1 加可重跑命令与修正不可复现数字，维度 3 加决策锚点与可删清单。
+- **指针与数字一致性**（`981d688` `ea5ed01` `53693c9` `cab8a1d`）：「防编造 gate」等 4 处引用直达权威文件少一跳；README 澄清「配置层」非第四层、补 td-list 与 DSH 7 桥说明；usage 常见问题表补 QA 发现修改的归属判据；AGENTS.md 编辑规则总起句限定为 LLM 文件。
+- **测试门禁扩展**（`a5945af` `3e691a8`）：新增正文锚点断言（`tests/test-anchors.mjs`）与入口税闸门（五道预算），入口税清单改双向断言；CI 注释同步。
+
 ## [1.25.2] - 2026-12-23
 
 ### Added

@@ -1,6 +1,6 @@
 # Tier: Large（大型系统）
 
-本文件是 `field-assessment` tier 维度三变体之一。判读命中 `tier-large` 后读本文件（判据见 `identification-flow.md`「### 3. 判读 tier（三选一）」节，任一成立取最高）。
+本文件是 `field-assessment` tier 维度三变体之一。判读命中 `tier-large` 后读本文件（判据见 `identify.md`「### 2. 判读 tier（三选一）」节，任一成立取最高）。
 
 ## 特殊规则
 
@@ -38,4 +38,4 @@ audit 报告里特别关注：
 
 - 简化到更低 tier → 切 `tier-medium`（变体文件 `tier-medium.md`）
 - 系统拆分成多个独立子系统 → 每个子系统独立定 tier（见 `subsystem-tiering.md`）
-- 判据见 `identification-flow.md`「### 3. 判读 tier（三选一）」节（单一事实源）
+- 判据见 `identify.md`「### 2. 判读 tier（三选一）」节（单一事实源）

@@ -39,8 +39,6 @@ argument-hint: "<scope: current-change | project>  (optional, default current-ch
 
 ### 1. 激活主基调与配置层
 
-只注入强度、不做触发判断：
-
 1. **`system-engineering`** — 主基调四条进入上下文。
 2. **profile × tier** — 调 `field-assessment` 判读 `$_TD_PROFILE` / `$_TD_TIER`，读表 1 + 表 2 + 表 3，会话内缓存。读表 3 只为报告里引用间隔；频率达阈值的判定与计数器维护归 `td-archive` 步骤 5.2，current-change 的按关键链任务粒度触发归 `executing-plans` 步骤 1。
 3. **其余 constraint** — 只读强度值；触发判断归后续步骤。
@@ -54,7 +52,7 @@ argument-hint: "<scope: current-change | project>  (optional, default current-ch
   - `openspec/specs/` 为空（从未 reverse-spec、也未 archive 过任何 change）→ 跳过 baseline 锚点，仅审计活跃 change 与最近 archive 复盘。
   - **不完整报告兜底** — 读 `openspec/.td-state/audits/.incomplete.log`（SessionEnd hook 为"内容不完整、未进 audit-history"的报告写的清单，文件由 hook 按需创建）。存在且有内容 → 把这些报告列入审计报告的"发现的问题"，询问用户是补写完整报告还是删除——不完整报告不进 audit-history，属审计数据缺口。
 
-**层次观归位**：当 `field-assessment` 识别流程允许子系统独立定 tier 时，project scope audit 应**按子系统层次分别审计**，报告里区分"子系统内部失调"和"跨子系统边界失调"——后者按"最高 tier 子系统"的强度处理（保守原则）。执行规则见 `field-assessment` 的 `references/subsystem-tiering.md`。
+**层次观归位**：当 `field-assessment` 的识别判据允许子系统独立定 tier 时，project scope audit 应**按子系统层次分别审计**，区分"子系统内部失调"与"跨子系统边界失调"（后者按最高 tier 子系统保守处理）。规则见 `field-assessment` 的 `references/subsystem-tiering.md`。
 
 ### 3. 对照主基调四条审计
 
@@ -76,21 +74,22 @@ argument-hint: "<scope: current-change | project>  (optional, default current-ch
 
 ### 6. 触发修复
 
-**存疑路由与完整修复表（严重问题类型 → 触发的 constraint 变体）见 `references/repair-routing.md`（单一事实源）**。本节只持两条硬结论：
+**存疑路由与完整修复表（严重问题类型 → 触发的 constraint 变体）见 `references/repair-routing.md`（单一事实源）**。本节只持一条硬结论：存疑发现**不进修复表**——先向用户求证，确认成立后按对应行触发，不成立则仅记录；agent 不替用户拍板存疑发现是否成立（`constraints` 的 `references/human-in-loop.md` 语义）。"局部最优但全局失调"必须由总体设计部判断（判定语义见 `references/repair-routing.md`）。
 
-- **存疑发现不进修复表** — 先向用户求证，确认成立后按对应行触发，不成立则仅记录；agent 不替用户拍板存疑发现是否成立（`constraints` 的 `references/human-in-loop.md` 语义）。
-- **"局部最优但全局失调"必须由总体设计部判断** — agent 不能自拍板（同一文件该行有判定语义指向）。
+### 6b. 会话过程诊断（条件触发）
+
+`td-system-audit` 对照 artifact（产物真值），答不了"过程怎么跑偏"。**仅限**用户要求解释"为什么贵 / 为什么重复 / 哪个 skill 没触发 / 计划被忽略"时触发，不预载：用 harness 暴露的会话工具定位会话并读 transcript（不硬编码平台名；工具不可用或各 harness 无法通用表达 → 塌缩为"不做"），每条 finding 引 `path:line` + ≤200 字符引文，无 `path:line` 无 finding；只报告不改流程，修复走步骤 6。
 
 ### 7. 修复后重跑 audit 闭环
 
 严重问题修复完成后**重跑同一 scope 的 audit**，确认：之前的严重问题已消除；修复动作没引入新的"局部优化制造全局失调"。
 
-重跑最多 3 次。3 次后仍有严重问题 → 触发 `constraints` 的 `references/human-in-loop.md`，让用户介入决定如何处理（继续修复、调整 scope、或接受残留风险）。
+重跑直到闭环——每次重跑前说明本轮仍存在的严重问题；持续无法消除 → 触发 `constraints` 的 `references/human-in-loop.md`，让用户介入决定如何处理（继续修复、调整 scope、或接受残留风险）。
 
 不重跑 = 闭环没合，问题可能换形式回来。
 
 ## Guardrails
 
-- audit 的定位是"总体设计部的周期性自检"，不是找错问责——语气要建设性
+- audit 的定位是"总体设计部的周期性自检"，不是问责——语气要有建设性
 - audit 报告必须包含"建议的下一步动作"，不只是"你这里错了"
 - **频率纪律**：实际执行 audit 频率不超表 3（表 3 见 `field-assessment/references/audit-frequency.md`；tier-medium 的 current-change 按关键链任务粒度触发是合法频率）——"建议动作本身不限频，实际执行频率不超表 3"。信号触发（用户表达"感觉最近推进不顺利"、关键链缓冲被压缩 2 次以上，触发来源为使用态 LLM 判读本 skill description 与 `executing-plans` 步骤 1）与步骤 7 的修复闭环重跑**不受此限**——过频会变成形式主义

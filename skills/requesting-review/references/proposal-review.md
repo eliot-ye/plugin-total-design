@@ -16,7 +16,7 @@ per-change 判读，与 tier 正交——tier 管项目级 constraint 强度，c
 
 **判据复用**：change-scope 判据里"跨 N 分系统""命中 N 类变更点"直接引用 `td-apply/references/change-point-classes.md`（四类变更点与触发条件的单一事实源）。change-scope 判读不缓存——每个 change 独立判。
 
-**隔离载体**：按 `requesting-review` SKILL.md「Review 上下文隔离」共享前置，本 review 的优先级从 subagent 起——本 review 的检查清单（高内聚 / 低耦合 / 循环依赖 / 隐式依赖 / 预期行为模型质量等）超出 code review 工具 reviewer 覆盖范围，工具跑不出本 skill 定义的检查语义（跳过隔离档第一档）。
+**隔离载体**：按 `requesting-review`「Review 上下文隔离」共享前置，本 review 的优先级从 subagent 起——本 review 的检查清单（高内聚 / 低耦合 / 循环依赖 / 隐式依赖 / 预期行为模型质量等）超出 code review 工具 reviewer 覆盖范围，工具跑不出本 skill 定义的检查语义（跳过隔离档第一档）。
 
 检查清单见 `requesting-review/references/proposal-review-checklist.md`（按上表 change-scope 决定查哪几节）。
 

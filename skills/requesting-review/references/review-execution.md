@@ -55,7 +55,7 @@ reviewed-by: subagent | unisolated-self
 <可以继续 / 必须先修 critical / 结果未回传·待补>
 ```
 
-**Verdict 锚点说明**：第一行是机器可读锚点（前四态对应 Issue 分级：无 critical = `APPROVED`；有 warning 且用户接受延后 = `APPROVED_WITH_CHANGES`；有 critical = `MUST_FIX_CRITICAL`；**委派已发起但 subagent 报告未回传到当前上下文 = `PENDING_RESULT`**）。第二行 `reviewed-by` 标注评审的隔离状态（见 `requesting-review` 的「Review 上下文隔离」节）。第三行自由文本保留服务人读。**读 Verdict 优先读锚点行；缺锚点行 → 视为 `MUST_FIX_CRITICAL`（保守），不静默放行**。**`PENDING_RESULT` 是 subagent 结果未回传时的唯一合法锚点**——此时**禁止**编造前三态的任何一个（见 `requesting-review` 的「防编造 gate」），读到 `PENDING_RESULT` 应视为「review 未完成、不得进入实施」，等同阻塞直至拿到真实结果或明确转 unisolated-self 自评。
+**Verdict 锚点说明**：第一行是机器可读锚点（前四态对应 Issue 分级：无 critical = `APPROVED`；有 warning 且用户接受延后 = `APPROVED_WITH_CHANGES`；有 critical = `MUST_FIX_CRITICAL`；**委派已发起但 subagent 报告未回传到当前上下文 = `PENDING_RESULT`**）。第二行 `reviewed-by` 标注评审的隔离状态（见 `requesting-review` 的「Review 上下文隔离」节）。第三行自由文本保留服务人读。**读 Verdict 优先读锚点行；缺锚点行 → 视为 `MUST_FIX_CRITICAL`（保守），不静默放行**。**`PENDING_RESULT` 是 subagent 结果未回传时的唯一合法锚点**——此时**禁止**编造前三态的任何一个（见 `review-isolation.md`「防编造 gate」节），读到 `PENDING_RESULT` 应视为「review 未完成、不得进入实施」，等同阻塞直至拿到真实结果或明确转 unisolated-self 自评。
 
 **Verdict 前置验证**：给出"可以继续"的 Verdict 之前，先触发 `verification-before-completion` 跑验证命令拿到证据——Verdict 是完成声明，没有验证证据的"可以继续"不成立。
 
@@ -68,7 +68,7 @@ review 报告按以下路径落盘，供下游跨会话读取 Verdict 锚点行�
 
 落盘文件含完整报告（含 Verdict 锚点行 + `reviewed-by`）。**读 Verdict 要读落盘文件而非会话记忆**——跨会话后 Verdict 不丢失。若 change 目录尚未创建（独立 review 请求），落盘到 `openspec/.td-state/reviews/` 下同名文件。
 
-**多份报告对账（同一 change 存在多份 review 报告时）**：同一 change 会有多份报告（方案 review → apply 复核 → 6.3 收尾），**以最新一份为权威**。后序报告推翻前序 Verdict（如前序 APPROVED、后序 MUST_FIX_CRITICAL）时，须在后序报告内显式记录推翻理由（`Ruling:` 形态，见 `constraints` 的 `references/human-in-loop.md`）。两报告结论冲突时，以后序报告的推翻记录为准，不得各取所需。
+**多份报告**：同一 change 可能有多份报告（方案 review → apply 复核 → 6.3 收尾），读取**最近落盘的一份**（Verdict 锚点行优先；落盘路径见上）。后序报告推翻前序 Verdict 时，以后序为准。
 
 ## 四、change 级收尾 review 执行语义
 
@@ -80,8 +80,8 @@ review 报告按以下路径落盘，供下游跨会话读取 Verdict 锚点行�
 
 **执行方式（工具优先，LLM 兜底）**：
 
-1. 当前 agent 环境自带 code review 工具 → 优先调用，把 review 对象与深度档位作为范围输入。**Impact plan 预处理**：若工具支持从 diff 生成结构化探索计划（如按 changed files + 高风险符号 + 生命周期/契约节点渲染 review plan），先取该计划作为 reviewer 的探索入口，把无依赖的 `read_file` / `grep` / `ast_grep` 调用并发发出；否则直接从 diff 起。**可选透传参数**：若工具支持按语言/文件模式注入领域规则目录（`rules_dir` 类）与轮次/时长上限（`max_rounds` / `max_duration` 类），把 tier 分层的强度上限作为范围输入传入——这些是工具原生能力，本 skill 不内置规则内容。
-2. 工具 review 失败（不可用 / 报错 / 超时）或环境无 review 工具 → LLM 人工 review：按 `requesting-review` 第 1 节维度、Issue 分级、本文件第二节报告格式执行（报告标题用 change 名）。**逐 finding 复验**：报告中的每个 finding 在进报告前须对照代码逐条实证——重新打开对应文件与行，确认问题**真实存在于被改代码本身**（不是既有旧代码、不是无关兄弟路径），且**触发条件可由 diff 与周边代码推出**（不必已发生，但须能说出「在什么条件下发生什么失败」）；指不出对应行区间或说不出触发条件的候选 → 剔除，不进报告。不得凭实施记忆直接写入——实施者自审场景下记忆性误报率最高，复验是兜底路径的独立性补偿
+1. 当前 agent 环境自带 code review 工具 → 优先调用，把 review 对象与深度档位作为范围输入。**Impact plan 预处理**：若工具支持从 diff 生成结构化探索计划（按 changed files + 高风险符号 + 生命周期/契约节点渲染 review plan），先取该计划作为 reviewer 的探索入口，把无依赖的读取与检索调用并发发出；否则直接从 diff 起。**可选透传参数**：若工具支持按语言/文件模式注入领域规则目录与轮次/时长上限，把 tier 分层的强度上限作为范围输入传入——这些是工具原生能力，本 skill 不内置规则内容。
+2. 工具 review 失败（不可用 / 报错 / 超时）或环境无 review 工具 → LLM 亲自 review：按 `requesting-review` 第 1 节维度、Issue 分级、本文件第二节报告格式执行（报告标题用 change 名）。**逐 finding 复验**：报告中的每个 finding 在进报告前须对照代码逐条实证——重新打开对应文件与行，确认问题**真实存在于被改代码本身**（不是既有旧代码、不是无关兄弟路径），且**触发条件可由 diff 与周边代码推出**（不必已发生，但须能说出「在什么条件下发生什么失败」）；指不出对应行区间或说不出触发条件的候选 → 剔除，不进报告。不得凭实施记忆直接写入——实施者自审场景下记忆性误报率最高，复验是兜底路径的独立性补偿
 
 **深度档位**：以 `td-apply` 步骤 6.3 持有的 change-scope 为准（change-scope 判据与 proposal review 同源，判据见 `td-propose` 步骤 7 的 `references/change-scope-criteria.md`；scope-medium / scope-large 按全部任务 `风险` 最高档（tasks 全无 `风险` 字段时按 `requesting-review` 第 1 节的 medium 处理）；scope-small 保底抽查）。
 

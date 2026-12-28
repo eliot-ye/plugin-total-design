@@ -2,7 +2,7 @@
 
 ## 用途
 
-本账本是 **scenario ↔ task ↔ test 三向闭合**的覆盖声明——把 specs/ 里每个 `#### Scenario:` 映射到具名测试与实现它的 task。由 `td-propose` 步骤 6.c 在 proposal 定型后产出（当 change 的 `applyRequires` 含 `specs` artifact **且 specs 未被 `skip_specs` 跳过**时——`td-propose` 步骤 6.a 纯重构逃生阀命中时无 spec delta 即无 scenario 可映射，不产出本账本），由 `td-apply` 步骤 2 前置检查验证三向闭合完整性（specs 被跳过时跳过本检查）、步骤 6.1 审计全绿与断言强度。
+本账本是 **scenario ↔ task ↔ test 三向闭合**的覆盖声明——把 specs/ 里每个 `#### Scenario:` 映射到具名测试与实现它的 task。由 `td-propose` 步骤 6.c 在 proposal 定型后产出（当 change 的 `applyRequires` 含 `specs` artifact **且 specs 未被 `skip_specs` 跳过**时——`td-propose` 步骤 6.a 纯重构逃生阀命中时无 spec delta 即无 scenario 可映射，不产出本账本）。
 
 ## 账本格式
 
@@ -32,7 +32,7 @@
 账本 🟢 不是"测试存在且通过"——那是覆盖存在性。🟢 的完整判据是"测试断言承接了该 scenario 承诺的预期结果"，逐行过三条：
 
 1. **断言覆盖场景承诺**：测试的断言点覆盖该 scenario 描述的预期行为（输入 → 期望输出/状态），不是只测"不报错""不抛异常"这类弱保证。scenario 承诺"返回去重后的 1 条"，断言就得落到"结果集大小 == 1"，不能只断言"调用成功"。
-2. **断言可证伪**：能说出哪个产线变更会让这个断言失败（口径沿用 `test-driven-development` 的「可证伪性自检」节）。从实现反抄期望的断言不算——那是变化检测器。
+2. **断言可证伪**：能说出哪个产线变更会让这个断言失败（口径沿用 `test-driven-development` RED 节第 3 条「可证伪性自检」）。从实现反抄期望的断言不算——那是变化检测器。
 3. **断言落点为行为非文本**：断言落点是返回值 / 状态变化 / 外部效果，不是"源码里出现某字符串"（口径沿用 `test-driven-development` 的「三个伪测试陷阱」的字符串存在性陷阱）。
 
 三判据任一不过 → 该行不得标 🟢，回改测试补强断言，或经 `td-apply` 步骤 6.1 判为 blocking defect。
@@ -50,7 +50,7 @@
 
 ### 需求条目侧核对（tier-large 追加，非默认）
 
-tier-large 的账本追加一层——账本 `Requirement` 列的每个需求条目至少被一行覆盖（需求条目是 requirements 级承诺，区别于 scenario 级）。需求条目侧孤儿（某需求条目没有任何 scenario 映射到它）在 tier-large 判为 blocking defect；tier-small / tier-medium 不追加本层（scenario 侧闭合已足够）。tier 分层表见本文件「tier 分层」节。
+tier-large 的账本追加一层：账本 `Requirement` 列的每个需求条目至少被一行覆盖（需求条目是 requirements 级承诺，区别于 scenario 级）。tier-small / tier-medium 不追加本层（scenario 侧闭合已足够）。
 
 ### 机械校验（产出账本时逐行做，任一不过即回改，不得带病交付）
 

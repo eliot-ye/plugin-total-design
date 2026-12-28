@@ -17,19 +17,13 @@ argument-hint: (no arguments)
 
 ## 服务的主基调原则
 
-**系统工程主基调第 1 条：系统工程。**
+**系统工程主基调第 1 条：系统工程。** init 建立 specs 基线、change 目录与 git 边界，是后续每个局部动作"从整体性能反推"的立足点。
 
-init 是"把系统的工作方式先立起来"——先有 specs 基线、change 目录、git 边界，后续每个局部动作才有从整体性能反推的立足点。没有框架就开工，是"局部动作制造全局失调"的第一个来源。
-
-**系统工程主基调第 2 条：总体设计部。**
-
-多人协作的 git 边界（`.td-state/` 可推导状态不进版本库）是总体设计部视角的工程决策：状态能从文件系统事实推导，就不该让 git 冲突假装它很重要。
+**系统工程主基调第 2 条：总体设计部。** `.td-state/` 不进版本库——状态能从文件系统事实推导，就不该让 git 冲突假装它很重要。
 
 ## 步骤
 
 ### 1. 激活主基调与配置层
-
-只注入强度、不做触发判断：
 
 1. **`system-engineering`** — 主基调四条进入上下文。
 2. **profile × tier** — 调 `field-assessment` 判读 `$_TD_PROFILE` / `$_TD_TIER`。greenfield 项目（仓库空或只有脚手架）通常判为 `profile-greenfield`；init 阶段 profile/tier 可能还没建立 `.td-state/` 缓存，按"文件不存在现判"处理。
@@ -45,7 +39,7 @@ init 是"把系统的工作方式先立起来"——先有 specs 基线、change
   - `openspec/changes/archive/` — 归档 change 目录
   - `openspec/config.yaml` — 配置骨架，写入 `context: ""`（空 context 的引导填写走步骤 5）
   - CLI 未安装时附带提示：后续 `/td-propose` / `/td-apply` / `/td-archive` 依赖 `openspec` CLI，建议安装 `npm install -g @fission-ai/openspec@latest`。
-- **CLI init 为可选项**：用户明确想要官方 CLI 的全套产物（含面向所选 agent 的 `.claude/skills/` 等工具文件）时才运行 `openspec init`——它是交互式命令（官方 CLI 文档将其列为 human-only），agent 环境下可能卡在 prompt；本 plugin 的运行时资产不依赖它生成的工具文件。
+  - **不运行 `openspec init`**（交互式 CLI 可能卡住会话；用户要求全量产物时提示其自行运行）
 - **已存在** → 跳过，继续步骤 3。
 
 ### 3. 配置 .gitignore（核心步骤）
@@ -97,7 +91,6 @@ git rm -r --cached openspec/.td-state/
 - `.gitignore`：根目录已有 / openspec/.gitignore 已创建或追加 / 无需
 - 老项目迁移：已完成 / 无需 / 待用户确认
 - config context：已填写 / 跳过
-- **轻量通道提示**（按步骤 1 判读的 profile × tier）：若判为 `tier-small` 或 `profile-maintenance`，附一行——"当前项目偏小 / 维护态，一次性脚本、原型、探索性实验、改配置这类轻活**不必走完整 propose→apply→archive 三步**，按 `field-assessment` 的 `references/profile-maintenance.md` / `references/strength-matrix.md` 的轻量强度走即可；完整三步留给真正需要 artifact 沉淀的改动。" 避免"修个 bug 也要三步走"的流程重量观感（机制已存在，这里做入口暴露）。
 
 ## Guardrails
 

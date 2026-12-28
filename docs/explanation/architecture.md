@@ -19,17 +19,17 @@
 
 ```text
 agents-md-hygiene → td-propose
-constraints → field-assessment, requesting-review, system-engineering, td-apply, td-archive, td-explore, test-driven-development
+constraints → field-assessment, requesting-review, system-engineering, td-apply, td-archive, td-explore, td-propose, test-driven-development, verification-before-completion
 executing-plans → constraints, field-assessment, requesting-review, systematic-debugging, td-apply, verification-before-completion, writing-plans
 field-assessment → constraints, executing-plans, td-apply, td-archive, td-system-audit
 requesting-review → constraints, executing-plans, td-apply, td-propose, verification-before-completion, writing-plans
-system-engineering → constraints, executing-plans, field-assessment, systematic-debugging, td-apply, td-archive, td-explore, td-propose, td-system-audit, verification-before-completion
+system-engineering → constraints, field-assessment, td-apply, td-archive, td-explore, td-propose
 systematic-debugging → constraints, executing-plans, td-apply, td-propose, test-driven-development, verification-before-completion
 td-apply → constraints, executing-plans, field-assessment, requesting-review, system-engineering, systematic-debugging, td-propose, test-driven-development, verification-before-completion, writing-plans
 td-archive → constraints, field-assessment, requesting-review, system-engineering, td-apply, td-propose, td-system-audit, todo-pool
 td-explore → constraints, field-assessment, system-engineering, td-archive, td-propose, todo-pool
 td-init → field-assessment, system-engineering
-td-propose → constraints, field-assessment, requesting-review, system-engineering, td-apply, td-archive, td-explore, test-driven-development, todo-pool, writing-plans
+td-propose → constraints, field-assessment, requesting-review, system-engineering, td-apply, td-archive, td-explore, test-driven-development, todo-pool
 td-reverse-spec → field-assessment, requesting-review, system-engineering, td-system-audit
 td-system-audit → constraints, executing-plans, field-assessment, system-engineering, td-archive, td-reverse-spec, todo-pool
 test-driven-development → constraints, field-assessment, system-engineering, systematic-debugging, td-apply, writing-plans
@@ -38,7 +38,7 @@ verification-before-completion → constraints, requesting-review, systematic-de
 writing-plans → constraints, executing-plans, field-assessment, requesting-review, td-apply, td-propose, td-reverse-spec, test-driven-development
 ```
 
-**热点节点**：`constraints`（入边最多 14，blast radius 最大）；其次 `field-assessment`（12） / `td-apply`（11） / `system-engineering`（9） / `td-propose`（9）。
+**热点节点**：`constraints`（入边最多 14，blast radius 最大）；其次 `field-assessment`（12） / `td-apply`（11） / `td-propose`（10） / `system-engineering`（9）。
 
 > 由 `scripts/gen-dependency-graph.mjs` 自动生成，勿手改。改动依赖声明后运行 `node scripts/gen-dependency-graph.mjs` 刷新本图谱；CI `--check` 会标红不一致。AGENTS.md「依赖图谱与分析」三步重算即此生成器 + 本快照。
 
@@ -55,7 +55,7 @@ writing-plans → constraints, executing-plans, field-assessment, requesting-rev
 
 两个维度以 `field-assessment` 的 `references/` 变体文件形态存在（3 profile + 3 tier），agent 现场判读后按需读取命中的 profile 一份 + tier 一份（共 2 份）。
 
-**冲突优先级**：profile 与 tier 强度冲突时**以 tier 为准**——tier 决定约束强度与流程重量（"不强求重流程"这类松绑优先），profile 只决定流程侧重（入口动作、TDD 边界、special rules），不改变强度。profile 的"默认激活的层"是默认值，最终强度以 `field-assessment` 表 1/表 2/表 3 为单一事实源。
+**冲突优先级**：profile 与 tier 强度冲突时**以 tier 为准**——tier 决定**约束强度**（buffer 比例 / audit 频率 / 实测门 / 集成验证深度），profile 只决定流程侧重（入口动作、TDD 边界、special rules），不改变强度。**流程重量（review 深度 / 必填节 / artifact 重量）不由 tier 决定，由 change-scope 决定**——per-change 判读，判据在 `td-propose` 步骤 7 的 `references/change-scope-criteria.md`。profile 的"默认激活的层"是默认值，最终强度以 `field-assessment` 表 1/表 2/表 3 为单一事实源。
 
 ### 3. 触发式而非 hook 强制
 
@@ -104,6 +104,16 @@ token 消耗、调用次数、时间三者方向常不一致，必须分开报�
 #### 产出格式
 
 五节结构：重量（量化表）/ 价值（分场景表）/ 代价（分级表）/ 风险不对称性（判定）/ 结论（做 / 不做 / 缩窄范围做 三选一）。
+
+### 6. 方法论过时淘汰（维护层，非运行时）
+
+规则可能因模型能力进步而失效——Claude Code 公开发布一张「What you can stop doing」表（`IMPORTANT` 强调、主动管上下文、"delegate 换更好答案"），记录已被模型追平的旧建议。**本 plugin 不在此层设机制，理由与边界如下：**
+
+- **退化风险低，且方向不同**。Claude Code 淘汰的都是 **prompt 层建议**（强调标记、think hard）。本 plugin 编码的是**流程结构**（`human-in-loop` 必停基线、`verification-before-completion`、tier 强度分层），不是模型提示词——退化风险远低于 prompt 层。
+- **失效检测已有载体，不新增**。运行时：`td-system-audit`（对照主基调自检）+ `review-standard` 维度 3「可精简」（仪式性内容 = 对执行决策零增量的文本）。开发态：内容守恒（AGENTS.md 编辑规则）+ 四维度审核清单。三者叠加已覆盖"某条规则不再必要"的检测，无需第 4 个机制。
+- **不可测则不入资产**。"模型进步到哪一条失效"当前无可测判据，把它写进 SKILL 会违反「SKILL 正文不得含开发态语句」与「无休止新增内容」红线。
+
+**处置**：作为维护笔记留档，不进任何 SKILL / command。若未来某条强度因模型进步实际失效，按「设计变更评估维度」五节走一次设计讨论再改。
 
 ## 相关
 

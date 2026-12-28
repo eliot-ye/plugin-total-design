@@ -111,14 +111,14 @@ EOF
 # DSH：bundle 清单字段存在且指向 patch
 node -e 'const p = require("./package.json"); if (!p.dsh?.bundle?.patch) throw new Error("missing dsh.bundle.patch"); console.log("OK dsh.bundle.patch:", p.dsh.bundle.patch)'
 
-# DSH：provider 能发现全部 18 个 skill（模拟 ctx.skills 注册，不依赖 DSH 运行时）
+# DSH：provider 能发现全部 19 个 skill（18 跨平台 + DSH 私有 total-design-team，模拟 ctx.skills 注册，不依赖 DSH 运行时）
 node --input-type=module -e '
 import { apply } from "./extensions/dsh/index.mjs";
 let provider;
 apply({ logger: { warn: console.error }, skills: { registerProvider(create) { provider = create({ signal: new AbortController().signal, invalidate() {} }); } } });
 const list = await provider.list();
 console.log(`OK dsh provider: ${list.length} skills`);
-if (list.length !== 18) process.exit(1);
+if (list.length !== 19) process.exit(1);
 '
 ```
 

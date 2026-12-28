@@ -96,6 +96,7 @@ extension 注册了 8 个 `/td-*` 短命令——7 个桥接到同名 skill，�
 
 | 现象 | 原因与处理 |
 |---|---|
+| change 完成后 QA/验收发现个别地方要改 | 看是否已归档：**未归档** → 不新起，在本 change 内收口——实现缺陷直接修，spec/proposal 前提有误先请用户拍板再改 artifact，补回归测试、重跑完成验证后 `/td-archive`；**已归档** → 归档后只读，新起 change：`/td-propose fix-<name>` → `/td-apply` → `/td-archive`。新需求（非缺陷）→ 另立 change，不并入 |
 | `/td-propose` 找不到 | 确认已装好且新开会话；Claude Code 试 `/total-design:td-propose` |
 | hook 不生效（`.td-state/` 没校正） | atomcode：`atomcode plugin trust total-design`；Claude Code：按其 trust 机制授权；Pi：检查 extension 是否加载；DSH：无 hook，属预期 |
 | DSH 下 `/td-list` 不可用 | 无同名 skill，直接用 `openspec list` |

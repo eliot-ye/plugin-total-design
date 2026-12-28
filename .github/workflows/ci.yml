@@ -3,7 +3,8 @@
 # This is the machine gate that makes the constraints in AGENTS.md / docs/maintainer/*.md
 # fail-fast instead of drifting silently into a release. It mirrors the dev-time assertion
 # harness (tests/run-all.mjs → npm test): manifest consistency + ASCII, no platform-name
-# leakage into skills/, content budget, and no agent-instruction-file rule sources.
+# leakage into skills/, content budget (five gates incl. entry tax), body anchor integrity,
+# and no agent-instruction-file rule sources.
 #
 # The bundle has no runtime dependencies and the assertions are Node-stdlib-only, so a
 # single `npm test` step is sufficient — no install, no cache, no build.

@@ -20,32 +20,31 @@ user-invocable: false
 
 ## 工作方式
 
-### 1. Human checkpoint
+### 1. Checkpoint 门
 
-**checkpoint 的呈现形态：默认静默过门，只在命中真必停时才打断用户。**
+本 skill 把 checkpoint 里性质不同的两类东西分开——**真必停**（命中 `constraints` 的 `references/human-in-loop.md` 必停基线，或四类"值得问"收敛白名单）必须停下来问用户；**agent 内务**（checkpoint review / current-change audit / 验证边界登记 / 超轮次记账）默认静默完成。
 
-本 skill 把 checkpoint 里性质不同的两类东西分开——**真必停**（命中 `constraints` 的 `references/human-in-loop.md` 必停基线，或四类"值得问"收敛白名单）必须停下来问用户；**agent 内务**（checkpoint review / current-change audit / 验证边界登记 / 超估时记账）默认静默完成，不打断。
-
-在以下时机触发 checkpoint 检查：完成一个关键链任务 / 命中 `constraints` 的 `references/human-in-loop.md` 必停场景 / 任务实际耗时 >2x 估时（**估时取任务模板的 `估时` 字段**，定义见 `writing-plans/references/task-template.md`「`估时` 字段」条；省略该字段时降级为"任务实际耗时明显超出同类任务预期"，不构成硬触发）。
+在以下时机触发 checkpoint 检查：完成一个关键链任务 / 命中 `constraints` 的 `references/human-in-loop.md` 必停场景 / 任务实际轮次 >2x 预计轮次（**预计轮次取任务模板的 `轮次` 字段**，省略与 compaction 截断的降级口径见 `writing-plans/references/task-template.md`「`轮次` 字段」条）。
 
 #### 1.1 真必停通道（显式打断，绝不静默）
 
 命中下列任一 → **停下来问用户**（checkpoint 格式见下，含 `### 需要你拍板的` 节）：
 
-- **必停基线**：公共契约变更 / 不可逆决策 / 生产环境影响 / 超出当前 change scope / agent 置信度低 / review 判出缺陷的「不处置类」结案（判据见 `constraints` 的 `references/human-in-loop.md`「必须停下来等用户拍板的场景」节）
-- **四类值得问**：不可逆/破坏性操作 / 安全敏感操作 / worktree 之外的副作用 / 计划坏到每条路都是猜（判据见同文件「默认自主裁决」节的白名单）
+- **必停基线**：命中 `constraints` 的 `references/human-in-loop.md`「必须停下来等用户拍板的场景」节任一类（此处不重枚举）
+- **四类值得问**（收敛白名单，判据见同文件「默认自主裁决」节）
+- **非即时响应的停车转记账**：命中必停但用户未即时响应 → 判据、分级与 parked 默认路径约束见同文件「停止的分级」节
 
 #### 1.2 内务通道（静默完成，不打断）
 
 未命中真必停 → **静默完成以下内务，不打断用户**，但结果就地落账：
 
 1. **checkpoint review**：调 `requesting-review` 做 checkpoint review（含与既有风格一致性检查）。**判出 critical → 立即升级为真必停，显式打断用户**（铁律②——critical 是阻断信号，绝不静默）；无 critical → 静默落账。
-2. **current-change audit**：按表 3 的 current-change scope 频率触发 `/td-system-audit current-change`（归属与分层见 `field-assessment/references/audit-frequency.md` 表 3——tier-medium 每个关键链任务完成时）。audit 判出"局部最优但全局失调"等严重问题 → 升级为真必停显式打断；否则静默落账。
+2. **current-change audit**：按表 3 的 current-change scope 频率触发 `/td-system-audit current-change`（表 3 见 `field-assessment/references/audit-frequency.md`）。audit 判出"局部最优但全局失调"等严重问题 → 升级为真必停显式打断；否则静默落账。
 3. **验证边界登记**：把"已验证且绿 / 未验证待跑 / 被削减"三类边界记录到 tasks.md 对应任务验证证据附注（`Ruling:` 记账形态，见 `constraints` 的 `references/human-in-loop.md`），**不打断**。
 
-#### 1.3 超估时（>2x 估时）
+#### 1.3 超轮次（>2x 预计轮次）
 
-任务实际耗时 >2x 估时 → 就地留一行 `Ruling:` 记账（什么任务、估时多少、实际多少、为什么超），**不单独停车**；在**下一次真必停**（或收尾 6.3）时一并呈报用户。**不得**把 >2x 估时当作独立停车理由——它是信号不是门（任务比想象复杂或估时不准，都值得用户知道但不需要立即打断）。
+任务实际轮次 >2x 预计轮次 → 就地留一行 `Ruling:` 记账（什么任务、预计轮次多少、实际多少、为什么超），**不单独停车**；在**下一次真必停**（或收尾 6.3）时一并呈报用户。**不得**把 >2x 轮次当作独立停车理由——它是信号不是门。
 
 checkpoint 格式（真必停时使用）：
 
