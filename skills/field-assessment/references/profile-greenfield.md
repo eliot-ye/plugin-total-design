@@ -8,7 +8,7 @@
 |---|---|
 | OpenSpec 契约层 | **强**：proposal 先行，必须填"系统工程影响评估" |
 | 行为层（skills） | **强**：full SDD，td-explore → writing-plans → TDD → review → verify 全走 |
-| 工程管理约束层 | **侧重**：delay-decision 强，brooks-law 按表 1 的 tier 取值 |
+| 工程管理约束层 | **侧重**：delay-decision、brooks-law，强度均按表 1 |
 
 ## 特殊规则
 

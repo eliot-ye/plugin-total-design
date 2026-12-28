@@ -31,8 +31,8 @@
 ```
 openspec/.td-state/
 ├── profile-tier.yaml        ← field-assessment 维护：profile/tier 判读缓存 + 触发重判的时间戳
-├── archive-counter.yaml     ← td-archive 维护：累计归档计数（system-audit 频率触发用）
-├── audit-history.yaml       ← td-system-audit 维护：audit 时间戳序列
+├── archive-counter.yaml     ← td-archive 维护：累计归档计数（system-audit 频率触发用；模板见 `td-archive` 的 `references/archive-counter-template.md`）
+├── audit-history.yaml       ← td-system-audit 维护：audit 时间戳序列（模板见 `td-system-audit` 的 `references/audit-history-template.md`）
 └── audits/                  ← td-system-audit 维护：每次完整 audit 报告
 ```
 
@@ -54,8 +54,3 @@ subsystems:
 ```
 
 **文件不存在时的行为**：按现判路径处理，判读完成后创建文件写入结果（写回规则见「### 1. 写回缓存」）。
-
-### 5. 其余持久化文件的模板归属
-
-- `archive-counter.yaml` 模板 → `td-archive` 的 `references/archive-counter-template.md`
-- `audit-history.yaml` 模板 → `td-system-audit` 的 `references/audit-history-template.md`
