@@ -1,35 +1,42 @@
-# total-design v1.25.2 发布说明
+# total-design v1.26.0 发布说明
 
-> 面向使用态用户：本次为**使用态规则修复版**——把「review 报告的处置建议」明确界定为**不是用户拍板**：agent 不得自行把 review finding 处置成「移出 change scope / 降级延后 / park 到 backlog / 标不修」，须停下问用户。跨平台 `skills/` 仍 18 个 skill、8 个 command，契约层 7 个 td-* 流程与四平台加载不变，**无破坏性变更**。
+> 面向使用态用户：本次为 **minor 功能版**——三条主线：① proposal 完整性（完整形状 5→7 项 + 能力清点需求覆盖度分解）；② 任务计量轴由"估时"换为**工具调用轮次**（buffer 公式、超轮次判定、audit 频率全部换轴）；③ 停止面治理重构（类 5 谓词化、tier-small 类 1 收窄、parked 默认路径不得预执行）+ 三轮重量削减（运行时资产净减约 3,900 字符）。跨平台 `skills/` 仍 18 个 skill、8 个 command，契约层 7 个 td-* 流程与四平台加载不变，**无破坏性变更**。
 
 ## 本版本是什么
 
-1.25.2 是 **1.25.1 之后的 patch 版**。1.25.1 是开发态质量门禁版（用户面零变更）；本版本落在**使用态**，修的是一个真实缺陷：
+1.26.0 是 **1.25.2 之后的 minor 版**。1.25.2 是使用态规则修复版；本版本在其上叠加一批向后兼容的能力增强与治理重构：
 
-**实证场景**：某 change 的 review 报告对一处缺陷给出「移出范围记 todo」的处置建议，agent 据此自行落账；下一轮复审核对「交付物是否自洽实现声明的处置」——声明存在、实现自洽，故判「已修复」。复审在其职责内没有错，错在喂给它的核对基准（该声明本身未经用户拍板）。缺陷因此漏网。
-
-两层教训：① agent 不得对 review finding 的 scope 级处置自封拍板；② review 机制只能验证「声明与实现一致」，不能验证「处置决策该不该做」——这是机制的正常边界，本版本不改它。
-
-- **Added — 必停基线第 6 类**：`constraints/references/human-in-loop.md` 必停场景新增「review 判出缺陷的『不处置类』结案」——处置建议不是拍板，agent 不得自决；其中移出 scope 同时命中第 4 类（超 scope 影响）。audit 触发修复类顺延为第 7 类，其「不参与 profile × tier 叠加」语义不变。
-- **Changed — 必停基线计数同步**：`field-assessment` 的 `strength-matrix.md`（4 行）、`profile-brownfield.md` 与 `executing-plans/SKILL.md` 的「第 1–5 类通用基线」→「第 1–6 类」；`executing-plans` 必停基线枚举补入第 6 类名称。`td-propose` 引用的「必停场景 5」（agent 置信度低）编号未动。
-- **Changed — 防自欺清单换行**：`requesting-review/references/review-anti-patterns.md` 删去与相邻行语义重复的一行（其独立句「"记录下来"≠"已处置"」已被 `requesting-review/SKILL.md` 正文兜底），换入「这条缺陷移出 scope 记 todo，不用问用户」——把处置建议当已拍板事实核对，review 就成了越权处置的背书。清单条数仍 10 条。
+- **Added — proposal 完整形状 5→7 项**：完整形状与裁剪记录新增**业务规则**（触达的业务不变量，如"订单只能取消一次"，无触达标 N/A）与**非功能性约束**（安全 / 可观测性 / 合规留痕等非功能面；性能仍由"整体性能预期变化"承载）；`td-explore` 步骤 5 分流同口径对齐。
+- **Added — 能力清点覆盖度分解**：能力清点产出"已实现 / 需扩展 / 需新增"三段汇总，结论写入 proposal"影响哪些分系统"字段——已实现的能力不当新增重复实现。
+- **Added — 用户呈现语言风格**：`system-engineering` 呈现纪律要求非专业人类可读——需专业背景才能看懂的句子须改写或术语后紧跟白话解释。
+- **Added — 处理 review 反馈 / 会话过程诊断 / scope-small 字段精简集**：requesting-review 新增反馈处理纪律（先验证再实现、逐项修复后重验）；td-system-audit 新增条件触发的会话过程诊断（transcript 引 `path:line`，只报告不改流程）；proposal 必填节为 scope-small 提供精简集（安全关键字段保持全量）。
+- **Changed — 估时轴换为轮次轴**：任务模板"估时"字段 → **轮次**字段（轮次 = 一次工具调用）；`>2x 预计轮次` 就地记账、不单独停车；critical-buffer 关键链定义改为"消耗轮次最多的路径"，project buffer = 关键链总轮次 × 表 1 比例（20/35/50% 不变）；tier-large audit 频率"每周一次" → "每完成 2 个 change"。
+- **Changed — 停止面治理重构**：必停基线类 5「agent 置信度低」→ **意图不可推定**（三源判定：proposal/spec 既有表述、用户本会话明确陈述、仓库既有惯例；任一能对齐即记 Ruling 继续，"别问了"豁免）；类 1 tier-small 收窄（内部配置格式不再必停，限对外暴露契约）；删除停止预算配额制，保留 parked 记账批量呈报。
+- **Changed — 重量削减**：field-assessment 识别流程拆为 identify + persistence（判读时只读判据），加三轮全文削减——运行时资产净减约 3,900 字符，入口税 15,330 → 13,070。
 
 ## 行为变更表（升级用户感知差异）
 
 | 环节 | 变更 | 感知 |
 |---|---|---|
-| review finding 处置 | 不处置类结案须用户拍板 | agent 停下来问，不再自行把 finding 移出范围 / 记 todo；降级、park 同理 |
-| checkpoint 真必停判定 | 必停基线由 5 类扩为 6 类 | 命中即显式打断用户；判定优先级不变（必停基线优先，直接推进是补集） |
-| review 复审机制 | 无变更 | 仍只核对「实现与声明处置一致」，不新增「核对处置正当性」的义务 |
-| 用户面 skills / commands | 无变更 | 18 个 skill、8 个 command、7 个 td-* 流程与四平台加载不变 |
-| 四处 manifest | 版本同步 1.25.2 | 更新 plugin 后各处读取一致 |
+| proposal 必填节 | 完整形状 5→7 项 | 新 proposal 须补"业务规则""非功能性约束"两栏（无触达标标 N/A）；scope-small 有字段精简集 |
+| tasks.md 任务字段 | 估时 → 轮次 | 新任务用"轮次"字段（轮次 = 一次工具调用）；省略或 compaction 截断时 >2x 判定降级为软信号、不构成硬触发，进行中的旧 change 无需手工迁移 |
+| 必停基线类 5 | 置信度低 → 意图不可推定 | 三源任一能对齐意图即记 Ruling 继续；对实现细节没把握不再触发停车（走 verification） |
+| 必停基线类 1（tier-small） | 配置文件格式收窄 | 单部署单元、无外部消费者时内部配置格式不再必停；限对外暴露契约（部署边界 / 发布 API / 被消费格式） |
+| checkpoint 非即时响应 | parked 记账 + 批量呈报 | 已显式提问未获响应 → 记 parked 转记账，下一个 one-way door / 收尾 review 批量呈报；默认路径不预执行待拍板的处置 |
+| tier-large audit 频率 | 每周一次 → 每完成 2 个 change | 唯一日历格改事件驱动，其余 tier 频率不变 |
+| review 报告读取 | 多份对账 → 读最近落盘一份 | 复核以 Verdict 锚点优先，不再做多份报告对账 |
+| td-system-audit 重跑上限 | 最多 3 次 → 重跑直到闭环 | 有未闭环项不因次数上限提前收口 |
+| agent 呈现语言 | 非专业人类可读 | 需专业背景的句子改写或术语后跟白话解释；Verdict / change-scope: 等机器可读锚点行不变 |
+| td-init 入口输出 | 删流程重量判档提示 | 轻量通道在 change-scope 判读后决定，不再在 init 出口预判 |
+| 用户面 skills / commands | 结构无变更 | 18 个 skill、8 个 command、7 个 td-* 流程与四平台加载不变 |
+| 四处 manifest | 版本同步 1.26.0 | 更新 plugin 后各处读取一致 |
 
 ## 升级方式
 
-- **atomcode / Claude Code**：更新 plugin 后重载即可，四处 manifest 版本已同步 1.25.2。
+- **atomcode / Claude Code**：更新 plugin 后重载即可，四处 manifest 版本已同步 1.26.0。
 - **Pi Agent / DSH**：同一份 `skills/`，按各自加载机制重新安装 / 打 bundle。
-- 无状态迁移、无新前置依赖、无 hook 变更、无跨平台 skill 增删（18 个不变）。
+- 无状态迁移、无新前置依赖、无 hook 变更、无跨平台 skill 增删（18 个不变）；进行中 change 的 tasks.md 若沿用旧"估时"字段，新版本按"轮次缺失"口径处理（>2x 判定降级为软信号），无需手工迁移。
 
 ## 完整变更列表
 
-见 [CHANGELOG.md](CHANGELOG.md) 的 [1.25.2] 条目。
+见 [CHANGELOG.md](CHANGELOG.md) 的 [1.26.0] 条目。
