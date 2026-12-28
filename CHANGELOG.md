@@ -2,6 +2,27 @@
 
 本文件记录 total-design plugin 的版本变更。格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本遵循 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [1.26.1] - 2026-12-28
+
+### Fixed
+
+- **DSH 0.4 preset 装配适配**（`9a535a4`）：`preset-total-design` 原引用 0.4 已移除的 `@deepseek-ai/dsh-workflow-ptc` 与 `@deepseek-ai/dsh-tool-workflow`，导致 preset 定义挂载被 registry 拒绝、Agent preset 选择器里 **Total Design 模式消失**。对齐 0.4 内置 standard 结构——delegation 组拆平铺、subagent 三行顶层化、删除 `tool-fs` 的 `applyPatch: false`（恢复 `apply_patch` 工具）、补充 `progress-updates` 行；根 `package.json` 新增 `engines.dsh: ^0.4.0-rc.1`，版本不匹配时明确报 `incompatible-version` 而非静默丢模式。
+
+### Removed
+
+- **删除 `.claude-plugin/` 目录**（`marketplace.json` + `plugin.json`）：Claude Code 只通过 `.claude-plugin/plugin.json` 加载插件，删除后**本仓库不再被 Claude Code 识别**——已安装的旧副本可继续运行，但 `claude plugin marketplace update` 不再拉取新版本。若需恢复 Claude Code 支持，须重新引入该目录的两个文件。
+
+### Changed
+
+- **marketplace 声明迁至 `.atomcode-plugin/marketplace.json`**：删除 `.claude-plugin/marketplace.json` 后 `load_marketplace_manifest` 返回 `None`，`resolve_marketplace_identity` 走单插件 fallback——注册名与插件名双双退化为 URL 尾段 `plugin-total-design`。后果不止命名难看：`update_marketplace` 会把 `marketplaces.json` 的 plugins 列表重写成 `["plugin-total-design"]`，而已装记录里 plugin 仍是 `total-design`，`installer::install` 的名字校验（installer.rs L571-577）随即失配，**插件级更新报 `plugin 'total-design' not found in marketplace`**。迁至 `.atomcode-plugin/`（加载器搜索顺序 `.atomcode-plugin` → `.claude-plugin`，前者排第一）后 marketplace 身份 `total-design-marketplace` 与插件名 `total-design` 原样保留，marketplace 升级链路完整，且不再依赖已退役的 Claude Code 目录。一致性约束随之由两处回到三处（根 `plugin.json` / `.atomcode-plugin/marketplace.json` 的 `plugins[0]` / `package.json`）。
+- **清掉 `.atomcode-plugin/marketplace.json` 的死字段**：原文件带 `owner`（顶层）与 `author`（`plugins[0]`）——那是 Claude Code schema 的残留，atomcode 的 `MarketplaceManifest` 只有 `name` / `plugins`、`PluginEntry` 只有 `name` / `source` / `description` / `version`，serde 无 `deny_unknown_fields` 故两者被静默忽略、不报错也不生效。移除后文件只剩 atomcode 实际读取的字段；`manifests.md` 字段规则同步改为只列真实字段，并补一条「不要在此声明 `skills` / `commands` / `hooks`」——资产路径只由插件目录自己的 `plugin.json` 或默认路径约定决定，marketplace 条目不参与，写了是死字段。
+
+### Docs
+
+- **文档对齐 marketplace 迁移**：`docs/maintainer/manifests.md` 清单表由四处改为三处（`.claude-plugin/` 两条换成 `.atomcode-plugin/marketplace.json` 一条），字段规则补 marketplace 合法字段与「此文件不可删」的理由，一致性硬约束与发布流程同步为三处；`docs/maintainer/platforms.md` 总表标记 Claude Code 不再识别、atomcode 加载清单加 marketplace 声明并补 fallback 失配后果；`docs/user/install.md` 移除 Claude Code 安装段并加不再支持提示（atomcode 的 marketplace 安装命令保留）；`AGENTS.md` 目录树加 `.atomcode-plugin/` 条目、产出形态与「三处清单」措辞同步；`CONTRIBUTING.md` 加载器规范指针同步；`extensions/dsh/README.md` 与 `package.json` 的 `files` 白名单移除 `.claude-plugin` 条目、加回 `.atomcode-plugin/`；`tests/test-manifest-consistency.mjs` 断言面由四处改为三处。
+- **修正 hooks 缺省路径表述**：原写「hooks 缺省 → `hooks/hooks.json`」混淆了两层机制——`PluginManifest::hooks_path()` 缺省返回 `hooks.json`，真正命中 `hooks/hooks.json` 的是 loader 的独立探测（`hooks/hooks.json` → `hooks.json`，首个存在且可解析者胜）。`manifests.md` 与 `platforms.md` 统一改为按探测顺序表述；`skills` / `commands` 缺省值去掉尾斜杠（源码返回 `skills` / `commands`）。
+- **文档地图去掉「四个平台」措辞**：Claude Code 退出后受支持平台为三个，`AGENTS.md` / `README.md` / `docs/user/install.md` 的三处文档地图指针由「四个平台怎么加载」改为「各平台怎么加载」；`docs/user/install.md` 前置段补 **DSH ≥ 0.4.0-rc.1** 硬约束（`engines.dsh` 是 `9a535a4` 引入的，此前只写在 `extensions/dsh/README.md` 与发布说明里，用户装前看不到）。
+
 ## [1.26.0] - 2026-12-28
 
 ### Added

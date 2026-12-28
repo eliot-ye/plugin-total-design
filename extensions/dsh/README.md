@@ -1,11 +1,11 @@
 # total-design for DeepSeek Harness (DSH)
 
 本目录把 total-design 包装为 DSH 插件（Cordis bundle），让 DSH 用户能像装
-atomcode / Claude Code / Pi 插件一样把它装进自己的 profile。
+atomcode / Pi 插件一样把它装进自己的 profile。
 
 只改动/新增本目录与根 `package.json` 的 `dsh` 字段；`skills/`、`commands/`、
-`hooks/`、根 `plugin.json`、`.claude-plugin/`、`AGENTS.md` 中的流程语义均保持不变，
-atomcode / Claude Code / Pi 的加载现状不受影响。
+`hooks/`、根 `plugin.json`、`AGENTS.md` 中的流程语义均保持不变，
+atomcode / Pi 的加载现状不受影响。
 
 ## 这是什么
 
@@ -76,7 +76,7 @@ plugin_manager install_bundle target: /absolute/path/to/plugin-total-design
   `td-*` 命令由同名 user-invocable skill 的手势天然等价，无需移植；
   **`td-list`（`openspec list` 查询）没有同名 skill，在 DSH 下缺失**，
   需要时可用 bash 直接跑 `openspec list`。
-- **`hooks/`（SessionEnd）无对应加载器** —— DSH 没有 Claude Code 式
+- **`hooks/`（SessionEnd）无对应加载器** —— DSH 没有 atomcode 式
   `hooks.json`/`SessionEnd`；`.td-state/` 的状态校正（从文件系统事实推导
   `profile-tier.yaml` 等）在 DSH 下**仍未实现**。注意与遥测的区别：遥测记录
   "skill 被加载过"这一事实，不推导、不写入 `.td-state/`，二者不互相替代。
@@ -119,5 +119,6 @@ plugin_manager install_bundle target: /absolute/path/to/plugin-total-design
 ## 一致性
 
 - 根 `package.json` 的 `dsh.bundle.patch` 指向本目录 `cordis.patch.yml`。
-- DSH 只读根 `package.json` 的 `dsh` 字段；根 `plugin.json`（Agent Plugins
-  1.0.0）、`.claude-plugin/plugin.json`、`pi` 字段对 DSH 均不生效。
+- DSH 读根 `package.json` 的 `dsh` 字段与 `engines.dsh` 版本约束；根
+  `plugin.json`（Agent Plugins 1.0.0）、`pi`
+  字段对 DSH 均不生效。

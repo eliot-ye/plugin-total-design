@@ -8,15 +8,17 @@
 - **Node.js ≥22.20.0** —— OpenSpec CLI 与 SessionEnd hook 共用同一运行时；DSH 端由 Harness 自带 Node 运行时，无需另装
 - **OpenSpec CLI** —— `npm install -g @fission-ai/openspec@latest`
 - **git** —— 从仓库安装时需要
+- **DSH ≥ 0.4.0-rc.1**（仅 DSH）—— 根 `package.json` 的 `engines.dsh` 声明了此约束；版本不匹配会明确报 `incompatible-version` 而非静默丢 preset
 
 ## 选择你的 code agent
 
 | 平台 | 安装方式 |
 |---|---|
 | [atomcode](#atomcode) | git marketplace 或手动 clone |
-| [Claude Code](#claude-code) | git marketplace 或 `--plugin-dir` |
 | [Pi Agent](#pi-agent) | `pi install git:<repo-url>` |
 | [DeepSeek Harness (DSH)](#deepseek-harness-dsh) | Web 插件页 / `dsh plugin add` / `plugin_manager install_bundle` |
+
+> **Claude Code 不再支持**（2026-12-28 起）：本仓库已删除 `.claude-plugin/`，Claude Code 只通过该目录加载插件。已安装到 Claude Code 的旧副本仍可运行，但不再收到新版本。
 
 ---
 
@@ -41,23 +43,6 @@ atomcode plugin trust total-design
 ```
 
 不授权时 skills / commands 仍可用，只有会话结束时的 `.td-state/` 状态兜底不生效。
-
----
-
-## Claude Code
-
-```bash
-claude plugin marketplace add <this-repo-url>
-claude plugin install total-design
-```
-
-开发调试时可用 `--plugin-dir` 直接指向本仓库目录：
-
-```bash
-claude --plugin-dir <this-repo-path>
-```
-
-**hook 说明**：Claude Code 识别 `.claude-plugin/plugin.json` 的 `hooks` 字段，`hooks.json` 内的 `${CLAUDE_PLUGIN_ROOT}` 在此端有效；hook 生效需按 Claude Code 的 trust 机制单独授权。
 
 ---
 
@@ -94,7 +79,7 @@ DSH 通过根 `package.json` 的 `dsh` 字段识别本 plugin。机制与已知�
 
 **DSH 专属能力**（其它平台无）：① 第 19 个 skill `total-design-team`——在共享任务看板上编排专家子代理团队，Lead 走契约脊柱、teammate 并行化阶段内部；② 新根会话的 Agent preset 选择器里可选 **Total Design** preset（standard 工具目录 + Lead persona；新根会话默认开启 Agent Teams，可在模型与推理菜单手动关）。已知限制：`td-list` 命令在 DSH 下缺失（可用 `openspec list`）；`SessionEnd` 状态校正不生效。
 
-**hook 说明**：DSH 没有 `hooks.json` / `SessionEnd` 加载器，`hooks/` 仅对 atomcode / Claude Code 生效；DSH 下 `.td-state/` 校正只由 td-archive / td-system-audit 正文步骤承担。
+**hook 说明**：DSH 没有 `hooks.json` / `SessionEnd` 加载器，`hooks/` 仅对 atomcode 生效；DSH 下 `.td-state/` 校正只由 td-archive / td-system-audit 正文步骤承担。
 
 ---
 
@@ -107,4 +92,4 @@ DSH 通过根 `package.json` 的 `dsh` 字段识别本 plugin。机制与已知�
 ## 下一步
 
 - [命令与用法](../user/usage.md) —— 各平台调用差异、8 个命令、典型工作流
-- [平台加载机制](../maintainer/platforms.md) —— 维护者视角：四个平台分别怎么加载本 plugin
+- [平台加载机制](../maintainer/platforms.md) —— 维护者视角：各平台分别怎么加载本 plugin

@@ -6,8 +6,8 @@
 
 这是一个 **code agent skill plugin**，不是一个应用项目，也不是一个代码项目。
 
-- **产出形态**：一组 Markdown 文件（`SKILL.md` / 命令文件）+ 四处 manifest + 一个 `extensions/` 薄包装层
-- **运行方式**：atomcode / Claude Code / Pi Agent / DeepSeek Harness (DSH) 各自加载同一份 `skills/`。平台加载机制、安装路径、hook 支持差异见 [docs/maintainer/platforms.md](docs/maintainer/platforms.md)
+- **产出形态**：一组 Markdown 文件（`SKILL.md` / 命令文件）+ 三处 manifest（根 `plugin.json` + `.atomcode-plugin/marketplace.json` + `package.json`）+ 一个 `extensions/` 薄包装层
+- **运行方式**：atomcode / Pi Agent / DeepSeek Harness (DSH) 各自加载同一份 `skills/`（Claude Code 已不再支持，2026-12-28 起）。平台加载机制、安装路径、hook 支持差异见 [docs/maintainer/platforms.md](docs/maintainer/platforms.md)
 - **除各平台的包装层外没有可执行代码**：可执行代码全部集中在 `extensions/`（按平台分子目录）。包装层负责把同一份 `skills/` 接到各自平台上；不改流程语义（流程语义单一权威在 `skills/`）。DSH 子目录除此以外还承载**平台装配配置**（agent preset / persona / Host 行 override——见 `extensions/dsh/README.md`），它们描述"在 DSH 上怎么编排"，不定义新流程。**`skills/` 正文不含任何平台路径与平台名**——平台差异全部落在 [docs/maintainer/platforms.md](docs/maintainer/platforms.md)
 - **内容消费者**：这是 code agent skill plugin，需要考虑 SKILL 是否符合 LLM 的理解
 
@@ -16,7 +16,7 @@
 | 想知道 | 读 |
 |---|---|
 | 怎么装、怎么用 | [README.md](README.md) → [docs/user/install.md](docs/user/install.md) / [docs/user/usage.md](docs/user/usage.md) |
-| 四个平台怎么加载 | [docs/maintainer/platforms.md](docs/maintainer/platforms.md) |
+| 各平台怎么加载 | [docs/maintainer/platforms.md](docs/maintainer/platforms.md) |
 | manifest 字段、一致性、发版 | [docs/maintainer/manifests.md](docs/maintainer/manifests.md) |
 | SKILL / 命令编写细节 | [docs/maintainer/content-authoring.md](docs/maintainer/content-authoring.md) |
 | 为什么这样设计、依赖图谱、评估维度 | [docs/explanation/architecture.md](docs/explanation/architecture.md) |
@@ -53,23 +53,25 @@
 
 ```
 total-design/
-├── .claude-plugin/          ← Claude Code / atomcode 加载清单
 ├── README.md                ← 用户入口（安装矩阵、命令与 skill 清单）
 ├── AGENTS.md                ← 本文件：开发 agent 的 always-on 规则
 ├── CONTRIBUTING.md
 ├── CODE_OF_CONDUCT.md
 ├── LICENSE
 ├── .gitignore
-├── plugin.json              ← Agent Plugins 1.0.0 跨平台元数据
+├── plugin.json              ← Agent Plugins 1.0.0 跨平台元数据 + atomcode 加载清单（默认路径约定）
 ├── package.json             ← Pi Agent + DSH 共用
 │
+├── .atomcode-plugin/        ← atomcode marketplace 声明（marketplace.json；不可删，见 docs/maintainer/manifests.md）
 ├── skills/                  ← 18 个 skill（13 个带 `references/` 变体目录，各 skill 自带）
-├── commands/                ← 8 个 command（仅 atomcode / Claude Code 加载）
+├── commands/                ← 8 个 command（仅 atomcode 加载）
 ├── extensions/              ← 各平台包装层（pi-agent / dsh，按平台分子目录；dsh 另含 DSH 私有 skills/ 与装配配置）
-├── hooks/                   ← SessionEnd 状态兜底（仅 atomcode / Claude Code）
+├── hooks/                   ← SessionEnd 状态兜底（仅 atomcode）
 │
 └── docs/                    ← 深水区文档（user / maintainer / explanation）
 ```
+
+`.claude-plugin/` 已于 2026-12-28 删除——Claude Code 不再识别本插件；marketplace 声明迁至 `.atomcode-plugin/marketplace.json`（atomcode 加载器搜索顺序 `.atomcode-plugin` → `.claude-plugin`，前者排第一），故 atomcode 的 marketplace 身份与插件名 `total-design` 保持不变，插件本体仍走根 `plugin.json` 的默认路径约定加载（`skills/` `commands/` `hooks/hooks.json`）。
 
 ## 本仓库自身的开发流程
 
@@ -175,11 +177,11 @@ args: none|option|required
 
 其余命令文件遵循极薄模板——命令只是 slash 入口，逻辑在同名 skill。**例外：`td-list`** 只读，逻辑直接写在命令文件里。
 
-命令文件仅 atomcode / Claude Code 加载；平台差异见 [docs/maintainer/platforms.md](docs/maintainer/platforms.md)。
+命令文件仅 atomcode 加载；平台差异见 [docs/maintainer/platforms.md](docs/maintainer/platforms.md)。
 
 ### Manifest 编辑
 
-**一致性硬约束**：四处清单中本 plugin 的 `name` / `version` / `description` 必须完全一致，version bump 时同步；`description` 保持纯 ASCII。
+**一致性硬约束**：三处清单中本 plugin 的 `name` / `version` / `description` 必须完全一致，version bump 时同步；`description` 保持纯 ASCII。
 
 字段清单、合法 schema、Agent Plugins 1.0.0 约束、DSH 不新增清单的原因、自检命令见 [docs/maintainer/manifests.md](docs/maintainer/manifests.md)。
 
@@ -187,7 +189,7 @@ args: none|option|required
 
 **版本号是否 bump 是发布决策，不是改动的自动后果**——改 SKILL.md / 命令文件 / 文档不默认要求 bump；只有决定发布新版本时才 bump。
 
-决定 bump 时，四处清单的 `version`、`CHANGELOG.md`（顶部新增当前版本条目）、`RELEASE_NOTES.md`（更新为当前版本说明）必须在**同一个逻辑变更**内完成，不允许只 bump 不更新发布文档。详细格式见 [docs/maintainer/manifests.md](docs/maintainer/manifests.md#发布流程version-bump-与发布文档同步)。
+决定 bump 时，三处清单的 `version`、`CHANGELOG.md`（顶部新增当前版本条目）、`RELEASE_NOTES.md`（更新为当前版本说明）必须在**同一个逻辑变更**内完成，不允许只 bump 不更新发布文档。详细格式见 [docs/maintainer/manifests.md](docs/maintainer/manifests.md#发布流程version-bump-与发布文档同步)。
 
 ## 使用态 LLM 视角审核标准
 

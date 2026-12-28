@@ -8,9 +8,10 @@
 | 平台 | 命令前缀 | 例 |
 |---|---|---|
 | atomcode | `/td-propose` | `/td-propose add-x` |
-| Claude Code | `/total-design:td-propose` 或 `/td-propose`（plugin namespace 自动附加） | `/td-propose add-x` |
 | Pi Agent | `/td-propose`（extension 桥接）或 `/skill:td-propose`（skill 本体） | `/td-propose add-x` |
 | DeepSeek Harness (DSH) | `/td-propose`（user-invocable skill 的 `/名称` 手势） | `/td-propose add-x`（参数原样传入，无 `$ARGUMENTS` 替换） |
+
+Claude Code 已不再支持（2026-12-28 起）；已安装到 Claude Code 的旧副本仍可用原前缀运行。
 
 本文后续示例统一用 `/td-xxx` 简写，按你的平台加对应前缀即可。
 
@@ -37,7 +38,7 @@
 
 ### Claude Code
 
-插件命名空间自动附加，`/total-design:td-propose` 与 `/td-propose` 等价。
+**2026-12-28 起不再支持**：本仓库已删除 `.claude-plugin/`（Claude Code 只通过它加载插件）。已安装到 Claude Code 的旧副本仍可运行，`/total-design:td-propose` 与 `/td-propose` 等价；但不再收到新版本，恢复支持需重新引入该目录。
 
 ### Pi Agent
 
@@ -97,8 +98,8 @@ extension 注册了 8 个 `/td-*` 短命令——7 个桥接到同名 skill，�
 | 现象 | 原因与处理 |
 |---|---|
 | change 完成后 QA/验收发现个别地方要改 | 看是否已归档：**未归档** → 不新起，在本 change 内收口——实现缺陷直接修，spec/proposal 前提有误先请用户拍板再改 artifact，补回归测试、重跑完成验证后 `/td-archive`；**已归档** → 归档后只读，新起 change：`/td-propose fix-<name>` → `/td-apply` → `/td-archive`。新需求（非缺陷）→ 另立 change，不并入 |
-| `/td-propose` 找不到 | 确认已装好且新开会话；Claude Code 试 `/total-design:td-propose` |
-| hook 不生效（`.td-state/` 没校正） | atomcode：`atomcode plugin trust total-design`；Claude Code：按其 trust 机制授权；Pi：检查 extension 是否加载；DSH：无 hook，属预期 |
+| `/td-propose` 找不到 | 确认已装好且新开会话（Claude Code 已不再支持） |
+| hook 不生效（`.td-state/` 没校正） | atomcode：`atomcode plugin trust total-design`；Pi：检查 extension 是否加载；DSH：无 hook，属预期 |
 | DSH 下 `/td-list` 不可用 | 无同名 skill，直接用 `openspec list` |
 | DSH 下参数没被替换 | `/名称` 手势不做 `$ARGUMENTS` 替换，参数只是普通文本 |
 | skill 没出现（DSH） | 确认 `total-design-skill-provider` 行已启用；`dsh --profile <name> --dump-config` 查看 |
