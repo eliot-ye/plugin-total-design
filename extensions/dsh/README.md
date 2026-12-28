@@ -119,5 +119,6 @@ plugin_manager install_bundle target: /absolute/path/to/plugin-total-design
 ## 一致性
 
 - 根 `package.json` 的 `dsh.bundle.patch` 指向本目录 `cordis.patch.yml`。
-- DSH 只读根 `package.json` 的 `dsh` 字段；根 `plugin.json`（Agent Plugins
-  1.0.0）、`.claude-plugin/plugin.json`、`pi` 字段对 DSH 均不生效。
+- DSH 读根 `package.json` 的 `dsh` 字段与 `engines.dsh` 版本约束；根
+  `plugin.json`（Agent Plugins 1.0.0）、`.claude-plugin/plugin.json`、`pi`
+  字段对 DSH 均不生效。

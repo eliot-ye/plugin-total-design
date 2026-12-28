@@ -50,6 +50,9 @@
       "./extensions/pi-agent/index.ts"
     ]
   },
+  "engines": {
+    "dsh": "^0.4.0-rc.1"
+  },
   "dsh": {
     "bundle": {
       "patch": "./extensions/dsh/cordis.patch.yml"
