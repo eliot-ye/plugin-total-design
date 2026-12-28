@@ -1,20 +1,12 @@
 {
   "name": "total-design-marketplace",
   "description": "Development marketplace for Total Design skills library",
-  "owner": {
-    "name": "Eliot Ye",
-    "email": "eliot_ye@163.com"
-  },
   "plugins": [
     {
       "name": "total-design",
       "description": "A system-engineering design department for your coding agent. OpenSpec contract layer + Superpowers behavior layer + Qian Xuesen systems-engineering keynote.",
-      "version": "1.26.0",
-      "source": "./",
-      "author": {
-        "name": "Eliot Ye",
-        "email": "eliot_ye@163.com"
-      }
+      "version": "1.26.1",
+      "source": "./"
     }
   ]
 }

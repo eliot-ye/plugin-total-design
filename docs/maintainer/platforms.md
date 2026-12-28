@@ -1,7 +1,9 @@
 # 平台加载机制
 
 > **读者**：维护者——要新增平台、排查加载问题、或修改平台相关资产的人。
-> **读完应能**：说清四个平台各自如何加载本 plugin、命令前缀与 hook 差异、新增一个平台要动哪些文件。
+> **读完应能**：说清各平台如何加载本 plugin、命令前缀与 hook 差异、新增一个平台要动哪些文件。
+
+> **2026-12-28**：`.claude-plugin/` 已删除，Claude Code 不再识别本插件；atomcode 改用根 `plugin.json` 的默认路径约定加载。本页总表按删除后现状书写。
 
 本 plugin 走「多 manifest 并存」策略，同一份 `skills/` 资产由各平台原生加载器各自识别，不依赖任何单一平台的扩展能力。
 
@@ -11,21 +13,23 @@
 
 | 平台 | 加载清单 | 分发方式 | 加载组件 | 命令前缀 | hook |
 |---|---|---|---|---|---|
-| atomcode | `.claude-plugin/plugin.json`（走 CC 兼容路径） | git marketplace（`/plugin marketplace add`） | skills + commands + hooks | `/td-propose` | `SessionEnd`，需 trust |
-| Claude Code | `.claude-plugin/plugin.json` | git marketplace 或 `--plugin-dir` | skills + commands + hooks | `/total-design:td-propose` 或 `/td-propose` | `SessionEnd`，需 trust |
+| atomcode | 根 `plugin.json`（默认路径约定：`skills/` `commands/` `hooks/hooks.json`）+ `.atomcode-plugin/marketplace.json` | git marketplace（`/plugin marketplace add`）或 clone 到 `~/.atomcode/plugins/` | skills + commands + hooks | `/td-propose` | `SessionEnd`，需 trust |
+| Claude Code | ~~`.claude-plugin/plugin.json`~~ 已删除 → **不再识别** | — | — | — | — |
 | Pi Agent | `package.json` 的 `pi.skills` + `pi.extensions` | `pi install git:<repo-url>` | skills + extension | `/td-propose` 或 `/skill:td-propose` | 无原生 hook，extension `session_shutdown` 兜底 |
 | DeepSeek Harness (DSH) | `package.json` 的 `dsh.bundle.patch` → `extensions/dsh/cordis.patch.yml` | 插件页 / `dsh plugin add` / `plugin_manager install_bundle` | skills（provider 注册） | `/td-propose` | 无 |
 
 ## 共享与差异
 
 - **共享**：仓库根的 `skills/`（18 个 skill）——各平台各自扫描，不需要副本或 symlink。
-- **仅 atomcode / Claude Code**：`commands/`（8 个命令文件）通过 `.claude-plugin/plugin.json` 加载（Agent Plugins 1.0.0 v1 未定义 commands 组件）。
+- **仅 atomcode**：`commands/`（8 个命令文件）经根 `plugin.json` 的默认路径约定加载（Agent Plugins 1.0.0 v1 未定义 commands 组件）。
 - **Pi**：无 commands 目录概念，`/td-*` 短命令由 `extensions/pi-agent/index.ts` 注册生成（7 个桥接同名 skill、`td-list` 原生实现 `openspec list`）。
 - **DSH**：无 commands 目录加载，`/td-*` 由 user-invocable skill 的 `/名称` 手势承载（`td-list` 缺失）；无 hook。
+- **Claude Code**：`.claude-plugin/` 已删除，不再识别本插件（它只通过 `.claude-plugin/plugin.json` 加载）。已安装到 Claude Code 的旧副本不受影响，但更新时不再拉取新版本。
 
 ## atomcode
 
-- 加载器搜索顺序：`.atomcode-plugin` → `.claude-plugin`，本 plugin 只保留后者，走 CC 兼容路径。
+- 加载清单：根 `plugin.json`（Agent Plugins 1.0.0）。`load_plugin_manifest` 搜索顺序 `.atomcode-plugin/plugin.json` → `.claude-plugin/plugin.json` → 根 `plugin.json`——前两者本仓库都没有（`.atomcode-plugin/` 只放 `marketplace.json`，不放 `plugin.json`），故命中根 `plugin.json`；`skills` / `commands` 缺省回落到 `skills` / `commands` 目录，hooks 无声明字段时按 `hooks/hooks.json` → `hooks.json` 探测——本 plugin 目录布局恰好匹配，三类资产都能加载。
+- marketplace 身份：`.atomcode-plugin/marketplace.json` 声明 `total-design-marketplace` 与 inline plugin `total-design`（`source: "./"`，插件目录即克隆根）。**此文件不可删**——`load_marketplace_manifest` 两者皆无时走单插件 fallback，注册名与插件名都会退化为 URL 尾段 `plugin-total-design`，导致已装记录（plugin = `total-design`）与市场注册表失配、插件级更新报 `not found in marketplace`。
 - 手动安装路径：`~/.atomcode/plugins/total-design`。
 - hook schema（与 Claude Code 兼容，官方文档核实）：
 
@@ -42,9 +46,9 @@
 
 ## Claude Code
 
-- 安装：`claude plugin marketplace add <repo>` + `claude plugin install total-design`，或 `claude --plugin-dir <repo-path>`（开发调试）。
-- 命名空间：plugin namespace 自动附加，`/total-design:td-propose` 与 `/td-propose` 等价。
-- hook：识别 `.claude-plugin/plugin.json` 的 `hooks` 字段，`hooks.json` 内 `${CLAUDE_PLUGIN_ROOT}` 有效；生效需按其 trust 机制授权。
+- **2026-12-28 起不再支持**：`.claude-plugin/plugin.json` 已删除，Claude Code 只通过该文件加载插件，因此本仓库不再被 Claude Code 识别。
+- 之前安装到 Claude Code 的副本（`--plugin-dir` 或 marketplace clone）不受影响，仍按旧清单运行；但 `claude plugin marketplace update` 不再拉取新版本，也不会再有新版本可拉。
+- 若需恢复 Claude Code 支持，须重新引入 `.claude-plugin/plugin.json`（含 `skills` / `commands` / `hooks` 字段）与 `.claude-plugin/marketplace.json`。
 
 ## Pi Agent
 

@@ -31,7 +31,6 @@ disable-model-invocation: true # 可选；禁止 agent 自动触发，仅允许�
 | 平台 | 必填字段 | 未知字段（如 `argument-hint`） | 备注 |
 |---|---|---|---|
 | atomcode | `name` / `description` | 忽略 | 下划线变体字段被静默忽略；命名规则见下 |
-| Claude Code | `name` / `description` | 忽略 | 与 atomcode 走同一加载路径 |
 | Pi Agent | `name` / `description` | 按 skill 加载器解析 | 由 `pi.skills` 扫描目录 |
 | DSH | `name` / `description` | **静默忽略** | camelCase 旧键（`disableModelInvocation` 等）会导致整条 skill 被拒绝 |
 
@@ -46,11 +45,11 @@ disable-model-invocation: true # 可选；禁止 agent 自动触发，仅允许�
 
 - 放在 skill 目录下（如 `<skill>/references/<topic>.md`），随入口 skill 读取，不独立触发、不单独进目录。
 - SKILL.md 正文引用时写相对路径（如 `references/critical-buffer.md`），平台加载时会给出该 skill 的 base directory，模型据此解析。
-- DSH / Claude Code 等平台**不会自动注入** references，正文要明确"何时读哪份"。
+- DSH 等平台**不会自动注入** references，正文要明确"何时读哪份"。
 
 ## 命令文件模板
 
-`commands/<name>.md`（仅 atomcode / Claude Code 加载）：
+`commands/<name>.md`（仅 atomcode 加载）：
 
 ```markdown
 ---
@@ -87,7 +86,7 @@ args: none|option|required
 
 ## 各平台差异速查
 
-| 能力 | atomcode / Claude Code | Pi Agent | DSH |
+| 能力 | atomcode | Pi Agent | DSH |
 |---|---|---|---|
 | 命令文件 | 加载 `commands/` | extension 生成 `/td-*` | 不加载，`/名称` 手势 |
 | 参数替换 | `$ARGUMENTS` | extension 桥接保留 | 无替换 |

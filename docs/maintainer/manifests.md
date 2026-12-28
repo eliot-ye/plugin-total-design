@@ -1,32 +1,33 @@
 # Manifest 与发布
 
 > **读者**：维护者——要改 manifest、加平台、或发版的人。
-> **读完应能**：知道四处清单各自服务谁、合法字段、哪些必须一致、发版时同步改什么。
+> **读完应能**：知道各清单各自服务谁、合法字段、哪些必须一致、发版时同步改什么。
 
-## 四处清单
+## 清单
 
 | 位置 | 服务对象 | 角色 |
 |---|---|---|
-| `.claude-plugin/plugin.json` | Claude Code + atomcode | 加载清单（skills / commands / hooks 资产字段） |
-| `.claude-plugin/marketplace.json` | Claude Code + atomcode | git marketplace 声明 |
-| 根 `plugin.json` | Agent Plugins 1.0.0 生态 | 跨平台元数据（`$schema` / `name` / `version` / `description` / `author`），符合标准的客户端据此识别并加载 `skills/` |
+| 根 `plugin.json` | atomcode + Agent Plugins 1.0.0 生态 | 跨平台元数据 + 加载清单：`skills/` / `commands/` / `hooks/hooks.json` 走默认路径约定（见字段规则） |
+| `.atomcode-plugin/marketplace.json` | atomcode | git marketplace 声明（`name` / `plugins[0]` 含 `source: "./"`） |
 | `package.json` | Pi Agent + DeepSeek Harness (DSH) | `pi.skills` / `pi.extensions`；`dsh.bundle.patch` 指向 `extensions/dsh/cordis.patch.yml` |
 
-DSH 不新增清单文件——其 bundle 身份由 `package.json` 承载。
+`.claude-plugin/` 已删除（2026-12-28）——Claude Code 不再识别本插件（它只通过 `.claude-plugin/plugin.json` 加载）。marketplace 声明迁至 `.atomcode-plugin/`（atomcode 加载器搜索顺序 `.atomcode-plugin` → `.claude-plugin`，前者排第一），故 atomcode 的 marketplace 身份与插件名 `total-design` 保持不变。DSH 不新增清单文件——其 bundle 身份由 `package.json` 承载。
 
 ## 字段规则
 
 - 只接受 JSON（不接受 YAML）。
-- `.claude-plugin/plugin.json` 合法字段（Claude Code + atomcode 兼容并集）：`name` / `version` / `description` / `skills` / `commands` / `hooks`。
-- `skills` / `commands` 接受字符串或路径数组；本 plugin 用字符串 `"./skills"` / `"./commands"`（字符串形态是 atomcode 原生支持，Claude Code 识别为"追加默认路径"）。
+- 根 `plugin.json` 合法字段（Agent Plugins 1.0.0 官方 schema，**closed**）：`$schema` / `name` / `version` / `description` / `author` / `homepage` / `repository` / `license` / `keywords` / `extensions`。
+- v1 只定义 `skills/` + `mcp.json` 两种组件，`commands/` 与 `hooks/` 不在 schema 内——atomcode 通过默认路径约定加载它们（见下），其它遵循该标准的客户端只识别 `skills/`。
+- **默认路径约定**（atomcode 加载器）：`skills` 缺省 → `skills` 目录；`commands` 缺省 → `commands` 目录；hooks 无声明字段时按 `hooks/hooks.json` → `hooks.json` 顺序探测。本 plugin 的目录布局（`skills/` / `commands/` / `hooks/hooks.json`）恰好匹配，故根 `plugin.json` 不声明 `skills` / `commands` / `hooks` 字段也能被 atomcode 完整加载。
+- `.atomcode-plugin/marketplace.json` 合法字段：顶层 `name` / `description` / `plugins[]`；`plugins[]` 条目 `name` / `description` / `version` / `source`。`source: "./"` 表示 inline plugin——插件目录即 marketplace 克隆根，故本仓库根就是插件根。加载器搜索顺序 `.atomcode-plugin/marketplace.json` → `.claude-plugin/marketplace.json`，两者皆无时走单插件 fallback（注册名退化为 URL 尾段），**故本文件不可删**：删了 marketplace 身份与插件名 `total-design` 都会变。
+- **本文件不写 `author` / `owner`**：`PluginEntry` 只有 `name` / `source` / `description` / `version` 四个字段，`MarketplaceManifest` 只有 `name` / `plugins`——serde 无 `deny_unknown_fields`，写了会被静默忽略、不报错也不生效（那两个字段是 Claude Code schema 的残留）。**同理不要在此声明 `skills` / `commands` / `hooks`**：资产路径只由插件目录自己的 `plugin.json`（或默认路径约定）决定，marketplace 条目不参与，写了是死字段。
 - **没有** `constraints` / `profiles` / `tiers` 字段——这些必须以 skill 形态存在。
-- 根 `plugin.json` schema 是 **closed**（Agent Plugins 1.0.0 官方规范）：只允许 `$schema` / `name` / `version` / `description` / `author` / `homepage` / `repository` / `license` / `keywords` / `extensions`；v1 只定义 `skills/` + `mcp.json` 两种组件，因此 `commands/` 仅由 atomcode / Claude Code 通过 `.claude-plugin/plugin.json` 加载。
 
 ## 一致性硬约束
 
-- 四处清单中**描述本 plugin 的字段**必须一致：根 `plugin.json`、`.claude-plugin/plugin.json`、`.claude-plugin/marketplace.json` 的 `plugins[0]`、`package.json` 的 `name` / `version` / `description` 完全相同，version bump 时同步。
+- 三处清单中**描述本 plugin 的字段**必须一致：根 `plugin.json`、`.atomcode-plugin/marketplace.json` 的 `plugins[0]`、`package.json` 的 `name` / `version` / `description` 完全相同，version bump 时同步。
 - `description` 保持**纯 ASCII**——atomcode TUI plugin manager 按字节下标切截断，多字节字符会导致 panic。
-- `marketplace.json` 的顶层 `name`（`total-design-marketplace`）与 `description` 是 marketplace 自身身份，不要求与 plugin 条目一致。
+- `marketplace.json` 的顶层 `name`（`total-design-marketplace`）与 `description` 是 marketplace 自身身份，不要求与 plugin 条目一致；但 `plugins[0].name` 必须是 `total-design`——它是 atomcode 注册与更新时匹配插件名的依据。
 
 ## Agent Plugins 1.0.0
 
@@ -38,7 +39,7 @@ DSH 不新增清单文件——其 bundle 身份由 `package.json` 承载。
 
 决定 bump 时，以下必须在同一个逻辑变更内完成：
 
-1. **四处清单** `version` 同步（见上方一致性硬约束）。
+1. **三处清单** `version` 同步（见上方一致性硬约束）。
 2. **CHANGELOG.md**：按 Keep a Changelog 在顶部新增当前版本条目（最新在上），按 Added / Fixed / Changed / Docs 分类；历史条目只读。
 3. **RELEASE_NOTES.md**：更新为当前版本说明——本版本定位、行为变更表（升级用户感知差异）、升级步骤、完整变更列表指向 CHANGELOG 对应条目。
 
@@ -49,7 +50,7 @@ DSH 不新增清单文件——其 bundle 身份由 `package.json` 承载。
 一致性由开发态断言强制（不再是文档里的 inline 脚本——单源在 `tests/test-manifest-consistency.mjs`，`npm test` 与 CI 都跑它）：
 
 ```bash
-# 四处清单 name / version / description 一致且 description 纯 ASCII
+# 三处清单 name / version / description 一致且 description 纯 ASCII
 npm test            # 跑全部开发态断言（含本项）
 # 或单独跑本项
 node tests/test-manifest-consistency.mjs

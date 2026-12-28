@@ -8,7 +8,7 @@
 
 先读 `AGENTS.md` 了解项目身份和结构。简单说：
 
-- 这是一个 **code agent plugin**（atomcode / Claude Code / Pi Agent / DeepSeek Harness (DSH) 等均可加载），不是应用项目
+- 这是一个 **code agent plugin**（atomcode / Pi Agent / DeepSeek Harness (DSH) 等均可加载；Claude Code 已不再支持，2026-12-28 起），不是应用项目
 - 产出形态：一组 Markdown 文件（`SKILL.md` / 命令文件）+ manifest
 - **除 DSH 薄包装层外没有可执行代码**：`extensions/dsh/index.mjs` 是唯一新增 JS（约 152 行，只做 skill 注册，无业务逻辑；`hooks/td_state_sync.js` 是原有状态兜底脚本），其余"逻辑"都是 Markdown 指令
 
@@ -194,11 +194,11 @@ Superpowers 的"触发式"哲学保留：skill 靠 agent 根据上下文判读�
 
 ## 加载器规范（贡献前必读）
 
-本 plugin 同时服务 atomcode / Claude Code / Pi Agent / DeepSeek Harness (DSH)，各平台的加载清单、合法字段、命名与 frontmatter 规则、以及 DSH 的不支持项统一维护在 docs：
+本 plugin 同时服务 atomcode / Pi Agent / DeepSeek Harness (DSH)（Claude Code 已不再支持），各平台的加载清单、合法字段、命名与 frontmatter 规则、以及 DSH 的不支持项统一维护在 docs：
 
-- [docs/maintainer/platforms.md](docs/maintainer/platforms.md) —— 四平台加载机制、分发、命令前缀、hook 差异
+- [docs/maintainer/platforms.md](docs/maintainer/platforms.md) —— 平台加载机制、分发、命令前缀、hook 差异
 - [docs/maintainer/content-authoring.md](docs/maintainer/content-authoring.md) —— SKILL / 命令编写细节、命名规则、references 约定
-- [docs/maintainer/manifests.md](docs/maintainer/manifests.md) —— 四处 manifest 字段、一致性与发版同步
+- [docs/maintainer/manifests.md](docs/maintainer/manifests.md) —— 三处 manifest 字段、一致性与发版同步
 
 贡献前至少读 platforms.md 的「总表」与 content-authoring.md 的「命名规则」；不要在本文件或 README 复制平台规则，避免两处维护。
 

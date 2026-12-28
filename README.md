@@ -4,7 +4,7 @@
 
 把 **OpenSpec**（契约层）+ **Superpowers**（行为层）+ **钱学森系统工程**（约束层主基调）封装成一个 code agent skill plugin，让装了它的 agent 从"写代码很快的AI助手"变成"一个有工程纪律的协作者"。
 
-支持 **atomcode / Claude Code / Pi Agent / DeepSeek Harness (DSH)**，符合 [Agent Plugins 1.0.0](https://agent-plugins.org/specification) 规范（其他遵循该标准的客户端可通过根 `plugin.json` 自动识别）。
+支持 **atomcode / Pi Agent / DeepSeek Harness (DSH)**（Claude Code 已不再支持，2026-12-28 起——本仓库删除了它只认的 `.claude-plugin/`），符合 [Agent Plugins 1.0.0](https://agent-plugins.org/specification) 规范（其他遵循该标准的客户端可通过根 `plugin.json` 自动识别）。
 
 ---
 
@@ -50,12 +50,11 @@ AI coding agent 的失控不是"模型不够强"，是**没有工程纪律**：
 | 平台 | 安装 |
 |---|---|
 | atomcode | `/plugin marketplace add <repo>` → `/plugin install total-design`（或 clone 到 `~/.atomcode/plugins/`） |
-| Claude Code | `claude plugin marketplace add <repo>` → `claude plugin install total-design`（或 `--plugin-dir`） |
 | Pi Agent | `pi install git:<repo-url>` |
 | DeepSeek Harness (DSH) | 侧边栏「插件 → 添加插件」填仓库绝对路径，或 `dsh plugin --profile <name> add <path>` |
 | npm | `npm install total-design` → 在 agent 配置里把 plugin 路径指到 `node_modules/total-design/`（`skills/` + `commands/` + `extensions/`） |
 
-各平台的详细步骤、hook 授权（atomcode / Claude Code）、DSH 安装细节见 **[docs/user/install.md](docs/user/install.md)**。
+各平台的详细步骤、hook 授权（仅 atomcode）、DSH 安装细节见 **[docs/user/install.md](docs/user/install.md)**。
 
 ---
 
@@ -65,7 +64,7 @@ AI coding agent 的失控不是"模型不够强"，是**没有工程纪律**：
 |---|---|
 | 用户：安装 | [docs/user/install.md](docs/user/install.md) |
 | 用户：命令用法、各平台差异、常见问题 | [docs/user/usage.md](docs/user/usage.md) |
-| 维护者：四个平台怎么加载、新增平台要动哪里 | [docs/maintainer/platforms.md](docs/maintainer/platforms.md) |
+| 维护者：各平台怎么加载、新增平台要动哪里 | [docs/maintainer/platforms.md](docs/maintainer/platforms.md) |
 | 维护者：manifest 字段、一致性、发版流程 | [docs/maintainer/manifests.md](docs/maintainer/manifests.md) |
 | 维护者：SKILL / 命令编写细节 | [docs/maintainer/content-authoring.md](docs/maintainer/content-authoring.md) |
 | 维护者：架构、依赖图谱、设计评估维度 | [docs/explanation/architecture.md](docs/explanation/architecture.md) |
