@@ -12,7 +12,7 @@
 
 1. **协调成本的四个真实来源**：
    - **同一 codebase 的冲突窗口**：改动落点重叠时合并冲突、语义冲突、重复实现的概率随并行数上升。
-   - **project buffer 的抢占**：多条关键链同时争抢同一份稀缺资源（回合预算 / 根上下文余量），每条链实际可用的 buffer 被摊薄（参考同目录 `critical-buffer.md`）。
+   - **project buffer 的抢占**：多条关键链同时争抢同一份稀缺资源（轮次预算 / 根上下文余量），每条链实际可用的 buffer 被摊薄（参考同目录 `critical-buffer.md`）。
    - **review 阶段的串行化**：每个 subagent 的产出都要回到作者上下文过 `requesting-review` 的隔离闸门——**派发可以并行，review 回传与裁决是串行的**，这是并行加速的天花板。
    - **同时持有的相互作用**：单个 context window 无法同时持有 N 个 change 的全部相互作用，注意力被 1/N 摊薄，每个 change 更易半途而废。
 
