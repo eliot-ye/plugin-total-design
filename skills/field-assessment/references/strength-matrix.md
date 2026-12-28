@@ -23,9 +23,9 @@ constraint 列为子约束逻辑名，路径为 `constraints` 的 `references/<n
 
 ### 表 1 critical-buffer 行计算基准
 
-**project buffer = 关键链总估时 × 表 1 critical-buffer 行比例**（按当前 tier）。不是单个任务估时的累加，不是项目总工期的比例。
+**project buffer = 关键链总轮次 × 表 1 critical-buffer 行比例**（按当前 tier；轮次=调用数）。不是单个任务轮次的累加，不是项目总轮次的比例。
 
-**feeding buffer**：支流汇入点的 feeding buffer 比例 = **支流链估时 × 表 1 critical-buffer 行同 tier 比例**。feeding buffer 与 project buffer 用同一比例，只是计算基准换成支流链估时。
+**feeding buffer**：支流汇入点的 feeding buffer 比例 = **支流链轮次 × 表 1 critical-buffer 行同 tier 比例**。feeding buffer 与 project buffer 用同一比例，只是计算基准换成支流链轮次。
 
 tier-small 20% project buffer 偏低于 CCPM 标准（通常 30%）。tier-small 保留 20% 是基于小系统低不确定性的假设；如果 tier-small 项目实际有高不确定性（如新技术栈、不熟悉的 domain），agent 应主动建议提升 buffer 比例到 30%。
 
