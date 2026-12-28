@@ -12,7 +12,7 @@ user-invocable: false
 
 **系统工程主基调第 4 条：开放的复杂巨系统。** 复杂巨系统不能套同一套 constraint 强度——必须按系统规模（tier）和现场状态（profile）分层对待。
 
-## 如何被引用
+## 读取策略
 
 实际内容在 `references/` 下十二个文件：四个机制文件（识别判据 / 判读持久化 / 强度矩阵 / audit 频率）+ 子系统独立定 tier + 七个流程/变体文件（config context 引导 + 3 profile + 3 tier，承载流程侧重与特殊规则）。每个 td-* skill 的"步骤 1"按以下读取策略判读并注入（判据与重判策略的权威分别在 `references/identify.md` 与 `references/persistence.md`）：
 

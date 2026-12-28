@@ -90,6 +90,6 @@ argument-hint: "<scope: current-change | project>  (optional, default current-ch
 
 ## Guardrails
 
-- audit 的定位是"总体设计部的周期性自检"，不是找错问责——语气要建设性
+- audit 的定位是"总体设计部的周期性自检"，不是问责——语气要有建设性
 - audit 报告必须包含"建议的下一步动作"，不只是"你这里错了"
 - **频率纪律**：实际执行 audit 频率不超表 3（表 3 见 `field-assessment/references/audit-frequency.md`；tier-medium 的 current-change 按关键链任务粒度触发是合法频率）——"建议动作本身不限频，实际执行频率不超表 3"。信号触发（用户表达"感觉最近推进不顺利"、关键链缓冲被压缩 2 次以上，触发来源为使用态 LLM 判读本 skill description 与 `executing-plans` 步骤 1）与步骤 7 的修复闭环重跑**不受此限**——过频会变成形式主义

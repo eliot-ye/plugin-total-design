@@ -1,6 +1,6 @@
 # 识别判据（profile × tier）
 
-本文件只放判据：怎么判 profile、怎么判 tier。判读结果的写回与重判时机在 `persistence.md`；强度值与变体文件的读取策略在入口 `field-assessment` 的「如何被引用」节，此处不复述。
+本文件只放判据：怎么判 profile、怎么判 tier。判读结果的写回与重判时机在 `persistence.md`；强度值与变体文件的读取策略在入口 `field-assessment` 的「读取策略」节，此处不复述。
 
 判读结果写入工作上下文（变量名建议 `$_TD_PROFILE` / `$_TD_TIER`），后续步骤据此查表 1 / 表 2 的强度（见 `strength-matrix.md`）与表 3 的 system-audit 频率（见 `audit-frequency.md`）。
 

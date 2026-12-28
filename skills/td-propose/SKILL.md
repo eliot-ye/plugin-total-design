@@ -7,7 +7,7 @@ argument-hint: <change-name or description>
 
 # td-propose
 
-OpenSpec 契约层入口。在写代码之前，让人和 AI 对"建什么、为什么这样建"达成契约。
+OpenSpec 契约层入口。在写代码之前，让用户和 agent 对"建什么、为什么这样建"达成契约。
 
 ## 依赖技能
 

@@ -65,9 +65,9 @@ openspec archive "<name>" --yes
 
 **归档成功后 TODO 子项勾选** — 触发 `todo-pool` 的「勾选子项」子流程（传入本次归档的 change 名）。
 
-**Purpose TBD housekeeping** — sync 主 spec 时 `## Purpose` 节会残留模板默认值 TBD（已知 sync 副作用），不能留到下次 audit。**检测（CLI ≥ v1.11）**：`openspec validate --specs` 报告仍携带 Purpose 占位符的 capability（默认 warning；命中以输出中的 warning 为准，不看退出码）→ 基于已归档 change 的 proposal「What Changes」节为该主 spec 补写一句话 Purpose，复检无残留。CLI < v1.11 → 按 `references/purpose-tbd-housekeeping.md` 的人工 grep 步骤执行同等检查与补写。
+**Purpose TBD housekeeping** — sync 主 spec 时 `## Purpose` 节会残留模板默认值 TBD（已知 sync 副作用），不能留到下次 audit。**检测（CLI ≥ v1.11）**：`openspec validate --specs` 报告仍携带 Purpose 占位符的 capability（默认 warning；命中以输出中的 warning 为准，不看退出码）→ 基于已归档 change 的 proposal「What Changes」节为该主 spec 补写一句话 Purpose，复检无残留。CLI < v1.11 → 按 `references/purpose-tbd-housekeeping.md` 的降级 grep 步骤执行同等检查与补写。
 
-**归档完整性自证** — sync 后跑 `openspec validate --archived`（CLI ≥ v1.9，由 CLI 校验 `archive/` 下每个 change 的 tasks.md 全部 `[x]`）。通过 → 完整性有命令背书，不靠人工目测；不通过 → 本次或历史归档存在未完成任务混入，停下报给用户，不带病继续。CLI < v1.9（无此 flag）→ 跳过本自证，完整性由步骤 2 单独承担，不阻塞。
+**归档完整性自证** — sync 后跑 `openspec validate --archived`（CLI ≥ v1.9，由 CLI 校验 `archive/` 下每个 change 的 tasks.md 全部 `[x]`）。通过 → 完整性有命令背书，不靠目测；不通过 → 本次或历史归档存在未完成任务混入，停下报给用户，不带病继续。CLI < v1.9（无此 flag）→ 跳过本自证，完整性由步骤 2 单独承担，不阻塞。
 
 **全库结构校验（gate 收口）** — `openspec validate --all --json`：归档是契约层闭合点，全库一致性在此一次性校验。报出其他 change / 主 spec 的问题 → 提示用户，**不阻塞**但必须记录；报出本次归档引入的问题（如 sync 后主 spec 结构损坏）→ **阻塞**，修复后重跑。
 
