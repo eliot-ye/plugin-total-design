@@ -134,6 +134,20 @@ AI coding agent 的失控不是"模型不够强"，是**没有工程纪律**：
 
 ---
 
+## Goal 模式：自动推进 todo 池
+
+当 `openspec/todo.md` 待办池里有一批未完成任务时，可以用 **goal 模式** 让 agent 跨多轮自动推进，而不必每完成一条就回来问你要下一步。goal 模式在同一会话内自动续跑，直到目标达成或需要你拍板。
+
+### 可粘贴的 goal 文本
+
+把下面**一行**作为 goal 的 objective：
+
+```text
+无人值守推进 openspec/todo.md 全部未勾选主条目，每条按「explore → propose → apply → archive → commit」五步自动推进；某条目在探索或提案阶段出现需人拍板的问题时，记录问题、标记该条目为「待用户拍板」、跳过并继续下一条目、不阻塞整个 goal；全部完成或已标记「待用户拍板」后标记 goal 完成，同一阻塞条件连续 3 轮无变化则标记 goal 阻塞。
+```
+
+---
+
 ## 贡献
 
 见 [CONTRIBUTING.md](CONTRIBUTING.md)。平台规范与编写细则见 [docs/maintainer](docs/maintainer)。
